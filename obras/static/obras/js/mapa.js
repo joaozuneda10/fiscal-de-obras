@@ -32,8 +32,11 @@
       showCoverageOnHover: false, maxClusterRadius: 40, chunkedLoading: true,
       iconCreateFunction: function (grupo) {
         var n = grupo.getChildCount();
-        var tamanho = n < 10 ? 30 : n < 100 ? 36 : 44;
-        return L.divIcon({ html: "<span>" + n + "</span>", className: "fiscal-grupo", iconSize: L.point(tamanho, tamanho) });
+        var tamanho = n < 10 ? 26 : n < 100 ? 32 : 38;
+        // A borda mostra a situação mais grave dentro do grupo; o número continua sendo o total.
+        var cats = grupo.getAllChildMarkers().map(function (m) { return m.options.categoria; });
+        var pior = ["parada", "atrasada", "sem_inicio"].filter(function (c) { return cats.indexOf(c) >= 0; })[0] || "outra";
+        return L.divIcon({ html: "<span>" + n + "</span>", className: "fiscal-grupo fiscal-grupo--" + pior, iconSize: L.point(tamanho, tamanho) });
       }
     });
     var cores = {};
@@ -41,7 +44,7 @@
     var url = dados.url_detalhe;
     dados.pontos.forEach(function (p) {
       var m = L.circleMarker([p.lat, p.lon], {
-        radius: 7, weight: 1.5, color: cor("--saep-color-surface"), fillColor: cores[p.c], fillOpacity: 0.95
+        radius: 6, weight: 1.5, color: cor("--saep-color-surface"), fillColor: cores[p.c], fillOpacity: 0.95, categoria: p.c
       });
       m.bindPopup(
         '<div class="fiscal-popup"><strong>' + escapar(ROTULOS[p.c] || p.c) + "</strong><br>" + escapar(p.n) +
@@ -106,8 +109,12 @@
     var el = document.getElementById("mapa-obras");
     if (!el || mapa) return;
     mapa = L.map(el, { scrollWheelZoom: true, preferCanvas: true }).setView([-24.7, -51.5], 7);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 18, attribution: '&copy; colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Malha municipal: IBGE'
+    // Fundo claro e neutro (CARTO Positron, dados do OpenStreetMap), gratuito com atribuição.
+    // referrerPolicy: o Django usa "same-origin" e não mandaria o Referer; sem ele os servidores
+    // de mapa recusam as imagens (era o "403 Access blocked" do OpenStreetMap).
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      maxZoom: 19, subdomains: "abcd", referrerPolicy: "strict-origin-when-cross-origin",
+      attribution: '&copy; colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> · Malha municipal: IBGE'
     }).addTo(mapa);
     fetch(el.dataset.malha).then(function (r) { return r.json(); }).then(function (g) {
       malha = g;

@@ -77,15 +77,18 @@
 .htmx-request .fiscal-mapa-resultados, .fiscal-mapa-resultados.htmx-request { opacity: 0.6; }
 
 /* Grupos de obras no mapa (substitui as cores padrão do Leaflet.markercluster). */
-.fiscal-grupo {
+.leaflet-marker-icon.fiscal-grupo {
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--saep-radius-full);
-  background: var(--saep-color-primary);
-  color: var(--saep-color-on-primary);
-  border: var(--saep-dimension-3) solid var(--saep-color-surface);
+  background: var(--saep-color-surface);
+  color: var(--saep-color-text-primary);
+  border: var(--saep-dimension-3) solid var(--fiscal-cat-outra);
   box-shadow: var(--saep-elevation-2);
   font-weight: 700;
-  font-size: var(--saep-font-size-chip);
+  font-size: var(--saep-font-size-2xs);
 }
+.leaflet-marker-icon.fiscal-grupo--parada { border-color: var(--fiscal-cat-parada); }
+.leaflet-marker-icon.fiscal-grupo--atrasada { border-color: var(--fiscal-cat-atrasada); }
+.leaflet-marker-icon.fiscal-grupo--sem_inicio { border-color: var(--fiscal-cat-sem_inicio); }

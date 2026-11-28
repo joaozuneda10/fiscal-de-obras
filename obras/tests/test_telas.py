@@ -70,3 +70,13 @@ class TelasTest(TestCase):
         Obra.objects.filter(pk="A").update(ativa_na_fonte=False)
         r = self.client.get(reverse("obras:mapa"))
         self.assertNotIn("A", {p["id"] for p in r.context["dados_mapa"]["pontos"]})
+
+    def test_opcoes_de_municipio_e_ano_sem_separador_de_milhar(self):
+        r = self.client.get(reverse("obras:mapa"))
+        self.assertContains(r, 'value="4128104"')
+        self.assertNotContains(r, "4.128.104")
+        self.assertContains(r, ">2023</option>")
+
+    def test_filtro_por_municipio(self):
+        r = self.client.get(reverse("obras:mapa"), {"municipio": "4106902"})
+        self.assertEqual({p["id"] for p in r.context["dados_mapa"]["pontos"]}, {"D"})
