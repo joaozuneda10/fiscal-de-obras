@@ -192,6 +192,8 @@
     botao.addEventListener("click", function () {
       var ativo = document.documentElement.classList.toggle("fiscal-apresentacao");
       botao.setAttribute("aria-pressed", String(ativo));
+      var rotulo = botao.querySelector("[data-fiscal-apresentacao-rotulo]");
+      if (rotulo) rotulo.textContent = ativo ? "Sair da apresentação" : "Modo apresentação";
       if (mapa) setTimeout(function () { mapa.invalidateSize(); }, 0);
     });
   }

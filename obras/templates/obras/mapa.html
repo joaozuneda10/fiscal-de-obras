@@ -12,7 +12,7 @@
 {% block page_title %}Onde há obras paradas ou atrasadas{% endblock %}
 {% block page_subtitle_wrap %}<p class="saep-page-header__subtitle">Obras com recurso federal no estado, do cadastro oficial Obrasgov.br. Clique num município para filtrar.</p>{% endblock %}
 {% block page_actions %}
-<button type="button" class="saep-btn saep-btn--text" data-fiscal-apresentacao aria-pressed="false" hidden>{% include "saep_ds/components/icon.html" with name="eye" %}Modo apresentação</button>
+<button type="button" class="saep-btn saep-btn--text" data-fiscal-apresentacao aria-pressed="false" hidden>{% include "saep_ds/components/icon.html" with name="eye" %}<span data-fiscal-apresentacao-rotulo>Modo apresentação</span></button>
 <a class="saep-btn saep-btn--outlined" href="{{ url_lista }}">{% include "saep_ds/components/icon.html" with name="file-text" %}Ver em lista</a>
 {% endblock %}
 {% block content %}
