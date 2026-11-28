@@ -1,15 +1,24 @@
 {% extends "saep_ds/components/filterbar.html" %}
 {# Parâmetros extras: alvo (id do contêiner trocado pelo HTMX), acao (URL). #}
-{% block filter_attributes %}hx-get="{{ acao }}" hx-target="#{{ alvo }}" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change, submit" hx-indicator="#{{ alvo }}"{% endblock %}
+{# Linha principal com os 4 filtros mais usados; pesquisa e demais filtros em "Mais filtros" (details nativo, sem JS). #}
+{% block filter_attributes %}hx-get="{{ acao }}" hx-target="#{{ alvo }}" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change, submit" hx-indicator="#{{ alvo }}, #mapa-obras"{% endblock %}
+{% block search %}
+  <div class="fiscal-filtros-principais">
+    {% for campo in form.principais %}{% include "obras/_campo_select.html" %}{% endfor %}
+  </div>
+{% endblock %}
 {% block fields %}
-  {% include "obras/_campo_select.html" with campo=form.categoria %}
-  {% include "obras/_campo_select.html" with campo=form.regiao %}
-  {% include "obras/_campo_select.html" with campo=form.municipio %}
-  {% include "obras/_campo_select.html" with campo=form.tipo %}
-  {% include "obras/_campo_select.html" with campo=form.orgao %}
-  {% include "obras/_campo_select.html" with campo=form.valor %}
-  {% include "obras/_campo_select.html" with campo=form.ano %}
-  {% include "obras/_campo_select.html" with campo=form.sistema %}
+  <details class="fiscal-mais-filtros"{% if form.secundarios_ativos %} open{% endif %}>
+    <summary class="saep-btn saep-btn--text saep-btn--small">{% include "saep_ds/components/icon.html" with name="funnel" size="sm" %}Mais filtros</summary>
+    <div class="fiscal-mais-filtros__campos">
+      <div class="saep-textfield saep-textfield--small"><div class="saep-textfield__control">
+        <label class="saep-textfield__label" for="{{ uid }}-query">Pesquisar por nome, ID ou executor</label>
+        <input class="saep-textfield__input" id="{{ uid }}-query" type="search" name="q" value="{{ filter_query|default:'' }}" placeholder=" ">
+        <fieldset class="saep-textfield__outline" aria-hidden="true"><legend><span>Pesquisar por nome, ID ou executor</span></legend></fieldset>
+      </div></div>
+      {% for campo in form.secundarios %}{% include "obras/_campo_select.html" %}{% endfor %}
+    </div>
+  </details>
   {% if ordering %}<input type="hidden" name="ordem" value="{{ ordering }}">{% endif %}
 {% endblock %}
 {% block active_filters %}{% include "obras/_filtros_ativos.html" %}{% endblock %}

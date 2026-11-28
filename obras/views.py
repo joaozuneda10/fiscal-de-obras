@@ -3,7 +3,8 @@ from django.db.models import Avg, Count, F, Q, Sum
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
-from .filtros import PROBLEMATICAS, FiltroObras
+from .filtros import FiltroObras
+from .models import Municipio
 from .models import Obra, Sincronizacao
 
 POR_PAGINA = (20, 50, 100)
@@ -59,11 +60,17 @@ def mapa(request):
     base = FiltroObras({**request.GET.dict(), "categoria": "todas"}).aplicar(ativas)
     ind = _indicadores(qs, base)
 
-    pontos = qs.exclude(lat=None).values_list("id_projeto", "lat", "lon", "categoria", "nome", "origem_localizacao")
+    pontos = qs.exclude(lat=None).values_list("id_projeto", "lat", "lon", "categoria", "origem_localizacao")
+    # Mapa de calor e ranking seguem exatamente o que está filtrado (o que se vê no mapa).
     por_municipio = list(
-        base.filter(categoria__in=PROBLEMATICAS).exclude(municipio=None).values("municipio_id", "municipio__nome")
+        qs.exclude(municipio=None).values("municipio_id", "municipio__nome")
         .annotate(n=Count("id_projeto", distinct=True)).order_by("-n", "municipio__nome")
     )
+    por_categoria = dict(qs.values_list("categoria").annotate(n=Count("id_projeto", distinct=True)).order_by())
+    rotulos = dict(Obra.Categoria.choices)
+    ordem_legenda = ["parada", "atrasada", "sem_inicio", "em_execucao", "cadastrada", "concluida", "cancelada", "outra"]
+    municipio_ativo = form.valores().get("municipio")
+    maior = por_municipio[0]["n"] if por_municipio else 1
     parcial = bool(request.headers.get("HX-Request"))
     contexto = {
         **_contexto_filtros(request, form, reverse("obras:mapa")),
@@ -71,18 +78,26 @@ def mapa(request):
         "meta_atrasadas": f"Atraso médio de {ind['atraso_medio']:,} dias".replace(",", ".") if ind["atraso_medio"] else "Em execução com prazo vencido",
         "urls_kpi": {c: _url_com(request, categoria=c) for c in ("parada", "atrasada", "sem_inicio")},
         "dados_mapa": {
-            "pontos": [{"id": p[0], "lat": round(p[1], 5), "lon": round(p[2], 5), "c": p[3], "n": p[4][:90], "aprox": p[5] != "fonte"} for p in pontos],
+            "pontos": [{"id": p[0], "lat": round(p[1], 5), "lon": round(p[2], 5), "c": p[3]} for p in pontos],
             "por_municipio": {str(m["municipio_id"]): m["n"] for m in por_municipio},
-            "url_detalhe": reverse("obras:detalhe", args=["__ID__"]),
+            "legenda": [{"c": c, "rotulo": rotulos[c], "n": por_categoria[c]} for c in ordem_legenda if por_categoria.get(c)],
+            "url_resumo": reverse("obras:resumo", args=["__ID__"]),
+            "municipio_ativo": Municipio.objects.filter(pk=municipio_ativo).values_list("nome", flat=True).first() if municipio_ativo else None,
         },
         "fora_do_mapa": qs.filter(lat=None).count(),
-        "ranking": [{**m, "url": _url_com(request, municipio=m["municipio_id"])} for m in por_municipio[:10]],
+        "ranking": [{**m, "url": _url_com(request, municipio=m["municipio_id"]), "pct": round(100 * m["n"] / maior)} for m in por_municipio[:10]],
         "sinc": _ultima_sincronizacao(),
         "parcial": parcial,
         "url_lista": reverse("obras:lista") + ("?" + request.GET.urlencode() if request.GET else ""),
     }
     template = "obras/_mapa_resultados.html" if parcial else "obras/mapa.html"
     return render(request, template, contexto)
+
+
+def resumo(request, id_projeto):
+    """Conteúdo do balão do mapa (carregado ao clicar na obra, para não pesar o JSON do mapa)."""
+    obra = get_object_or_404(Obra.objects.select_related("municipio"), pk=id_projeto)
+    return render(request, "obras/_resumo.html", {"obra": obra})
 
 
 def lista(request):

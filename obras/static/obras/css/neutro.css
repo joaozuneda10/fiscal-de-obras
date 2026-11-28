@@ -11,7 +11,8 @@
   --fiscal-cat-concluida: var(--saep-color-success);
   --fiscal-cat-cancelada: var(--saep-grey-300);
   --fiscal-cat-outra: var(--saep-grey-500);
-  --fiscal-mapa-altura: calc(var(--saep-dimension-340) * 1.6);
+  /* Mapa ocupa a tela abaixo do cabeçalho e dos filtros, com altura mínima para telas baixas. */
+  --fiscal-mapa-altura: max(calc(var(--saep-dimension-340) * 1.55), calc(100dvh - var(--saep-dimension-340) * 0.75));
 }
 
 /* Espaço reservado para o logotipo (pedido do cliente: neutro, pontilhado). */
@@ -36,22 +37,69 @@
   font-size: var(--saep-font-size-sm);
 }
 
+/* Barra de filtros: 4 filtros principais numa linha; o resto em "Mais filtros". */
+/* O DS divide a barra em pesquisa (2fr) e campos (3fr); aqui a linha principal ocupa a largura toda. */
+.saep-filterbar:has(.fiscal-filtros-principais) { display: flex; flex-direction: column; }
+.fiscal-filtros-principais { display: grid; gap: var(--saep-space-1); grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--saep-dimension-240) * 0.8)), 1fr)); }
+.fiscal-mais-filtros { flex: 1 1 0; min-inline-size: 0; }
+.saep-filterbar:has(.fiscal-mais-filtros) .saep-filterbar__actions { align-self: flex-start; }
+.fiscal-mais-filtros > summary { list-style: none; cursor: pointer; inline-size: fit-content; }
+.fiscal-mais-filtros > summary::-webkit-details-marker { display: none; }
+.fiscal-mais-filtros__campos { display: flex; flex-wrap: wrap; gap: var(--saep-space-1); padding-block-start: var(--saep-space-1); }
+.fiscal-mais-filtros__campos > .saep-textfield { flex: 1 1 calc(var(--saep-dimension-240) * 0.8); }
+
+/* Indicadores compactos acima do mapa. */
+.fiscal-kpis .saep-kpi { padding: var(--saep-space-1) var(--saep-space-2); gap: 0; }
+.fiscal-kpis .saep-kpi__label { min-block-size: 0; }
+.fiscal-kpis .saep-kpi__value { font-size: var(--saep-font-size-xl); line-height: 1.25; }
+.fiscal-kpis .saep-kpi__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 1024px) { .fiscal-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Indicador clicável: seta e sublinhado no hover deixam claro que filtra o mapa. */
+a.saep-kpi .saep-kpi__label::after { content: "→"; margin-inline-start: auto; color: var(--saep-color-text-secondary); }
+a.saep-kpi:hover .saep-kpi__label, a.saep-kpi:focus-visible .saep-kpi__label { text-decoration: underline; }
+.fiscal-mapa-resultados.htmx-request { opacity: 0.6; }
+
 /* Mapa */
 .fiscal-mapa-layout { display: grid; gap: var(--saep-space-3); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 1200px) {
   .fiscal-mapa-layout { grid-template-columns: minmax(0, 1fr) minmax(0, var(--saep-dimension-340)); }
 }
 .fiscal-mapa {
+  position: relative;
   block-size: var(--fiscal-mapa-altura);
   border: var(--saep-dimension-1) solid var(--saep-color-divider);
   border-radius: var(--saep-radius-12);
   background: var(--saep-color-surface);
   z-index: 0;
+  font: inherit;
 }
 /* Fundo do mapa em cinza claro: as cores ficam só para as situações das obras. */
 .fiscal-mapa .leaflet-tile-pane { filter: grayscale(1) contrast(0.9) brightness(1.05); opacity: 0.75; }
-.fiscal-legenda { display: flex; flex-wrap: wrap; gap: var(--saep-space-1) var(--saep-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--saep-font-size-sm); }
-.fiscal-legenda li { display: inline-flex; align-items: center; gap: var(--saep-space-0-5); }
+/* Carregando: o HTMX marca o mapa com .htmx-request enquanto busca o novo filtro. */
+.fiscal-mapa.htmx-request::after {
+  content: "Atualizando…";
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--saep-color-surface) 55%, transparent);
+  color: var(--saep-color-text-primary);
+  font-weight: 500;
+}
+.fiscal-mapa .leaflet-popup-content { margin: var(--saep-space-1-5); font-size: var(--saep-font-size-sm); line-height: 1.4; }
+
+.fiscal-legenda-mapa {
+  padding: var(--saep-space-1) var(--saep-space-1-5);
+  border-radius: var(--saep-radius-10);
+  background: var(--saep-color-surface);
+  box-shadow: var(--saep-elevation-2);
+  color: var(--saep-color-text-primary);
+  font-size: var(--saep-font-size-md);
+}
+.fiscal-legenda-mapa__titulo { margin: 0 0 var(--saep-space-0-5); font-weight: 700; }
+.fiscal-legenda-mapa ul { display: grid; gap: var(--saep-space-0-5); margin: 0; padding: 0; list-style: none; }
+.fiscal-legenda-mapa li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--saep-space-1); }
 .fiscal-legenda__cor {
   inline-size: var(--saep-dimension-14);
   block-size: var(--saep-dimension-14);
@@ -60,37 +108,89 @@
   border: var(--saep-dimension-1) solid var(--saep-color-surface);
   box-shadow: 0 0 0 var(--saep-dimension-1) var(--saep-color-divider);
 }
-.fiscal-legenda__cor--parada { --fiscal-cor: var(--fiscal-cat-parada); }
+.fiscal-legenda__cor--parada { --fiscal-cor: var(--fiscal-cat-parada); inline-size: var(--saep-dimension-18); block-size: var(--saep-dimension-18); border: var(--saep-dimension-2) solid var(--saep-color-text-primary); box-shadow: none; }
 .fiscal-legenda__cor--atrasada { --fiscal-cor: var(--fiscal-cat-atrasada); }
 .fiscal-legenda__cor--sem_inicio { --fiscal-cor: var(--fiscal-cat-sem_inicio); }
 .fiscal-legenda__cor--em_execucao { --fiscal-cor: var(--fiscal-cat-em_execucao); }
 .fiscal-legenda__cor--cadastrada { --fiscal-cor: var(--fiscal-cat-cadastrada); }
 .fiscal-legenda__cor--concluida { --fiscal-cor: var(--fiscal-cat-concluida); }
-.fiscal-legenda__cor--cancelada { --fiscal-cor: var(--fiscal-cat-cancelada); }
+.fiscal-legenda__cor--cancelada { --fiscal-cor: var(--saep-color-surface); border: var(--saep-dimension-2) solid var(--saep-grey-700); box-shadow: none; }
 .fiscal-legenda__cor--outra { --fiscal-cor: var(--fiscal-cat-outra); }
+.fiscal-voltar { box-shadow: var(--saep-elevation-2); background: var(--saep-color-surface); }
+.fiscal-voltar[hidden] { display: none; }
 
 .fiscal-ranking { margin: 0; padding: 0; list-style: none; }
-.fiscal-ranking li { display: flex; justify-content: space-between; gap: var(--saep-space-1); padding-block: var(--saep-space-0-5); border-block-end: var(--saep-dimension-1) solid var(--saep-color-divider-soft); }
+.fiscal-ranking li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--saep-space-0-5) var(--saep-space-1);
+  padding-block: var(--saep-space-0-5);
+  border-block-end: var(--saep-dimension-1) solid var(--saep-color-divider-soft);
+}
+.fiscal-ranking__barra {
+  grid-column: 1 / -1;
+  block-size: var(--saep-dimension-5);
+  border-radius: var(--saep-radius-full);
+  background: linear-gradient(to right, var(--saep-color-primary) var(--fiscal-pct), var(--saep-color-divider-soft) var(--fiscal-pct));
+}
 .fiscal-explica { margin: 0; color: var(--saep-color-text-secondary); font-size: var(--saep-font-size-sm); }
 .fiscal-explica dt { font-weight: 500; color: var(--saep-color-text-primary); }
 .fiscal-explica dd { margin: 0 0 var(--saep-space-1); }
-.fiscal-popup a { font-weight: 500; }
 
-.htmx-request .fiscal-mapa-resultados, .fiscal-mapa-resultados.htmx-request { opacity: 0.6; }
+/* Balão da obra (conteúdo de /obras/<id>/resumo/). */
+.fiscal-resumo { display: grid; gap: var(--saep-space-1); }
+.fiscal-resumo > .saep-badge { justify-self: start; }
+.fiscal-resumo__nome { margin: 0; font-weight: 700; color: var(--saep-color-text-primary); }
+.fiscal-resumo__dados { display: grid; gap: var(--saep-space-0-5); margin: 0; }
+.fiscal-resumo__dados div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--saep-space-1); }
+.fiscal-resumo__dados dt { color: var(--saep-color-text-secondary); }
+.fiscal-resumo__dados dd { margin: 0; }
+.fiscal-resumo__nota { margin: 0; color: var(--saep-color-text-secondary); }
+.fiscal-resumo a { font-weight: 500; }
 
-/* Grupos de obras no mapa (substitui as cores padrão do Leaflet.markercluster). */
-.leaflet-marker-icon.fiscal-grupo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Grupos de obras: anel com a proporção de cada situação e o total no centro. */
+.leaflet-marker-icon.fiscal-grupo { background: none; border: 0; }
+.fiscal-grupo__anel {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--saep-dimension-5);
+  border-radius: var(--saep-radius-full);
+  box-shadow: var(--saep-elevation-2);
+  box-sizing: border-box;
+}
+.fiscal-grupo__n {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
   border-radius: var(--saep-radius-full);
   background: var(--saep-color-surface);
   color: var(--saep-color-text-primary);
-  border: var(--saep-dimension-3) solid var(--fiscal-cat-outra);
-  box-shadow: var(--saep-elevation-2);
   font-weight: 700;
-  font-size: var(--saep-font-size-2xs);
+  font-size: var(--saep-font-size-md);
 }
-.leaflet-marker-icon.fiscal-grupo--parada { border-color: var(--fiscal-cat-parada); }
-.leaflet-marker-icon.fiscal-grupo--atrasada { border-color: var(--fiscal-cat-atrasada); }
-.leaflet-marker-icon.fiscal-grupo--sem_inicio { border-color: var(--fiscal-cat-sem_inicio); }
+
+/* Modo apresentação: esconde a barra lateral (o espaço do logotipo vai para o topo). */
+.fiscal-topo-marca { display: none; }
+@media (min-width: 1024px) {
+  .fiscal-apresentacao .saep-sidebar { display: none; }
+  .fiscal-apresentacao .saep-app { padding-inline-start: 0; }
+  .fiscal-apresentacao .saep-topbar { margin-inline-start: 0; }
+  .fiscal-apresentacao .fiscal-topo-marca {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--saep-space-0-5) var(--saep-space-2);
+    border: var(--saep-dimension-2) dashed currentColor;
+    border-radius: var(--saep-radius-10);
+    font-size: var(--saep-font-size-chip);
+    opacity: 0.8;
+  }
+}
+@media (max-width: 1023.98px) {
+  [data-fiscal-apresentacao] { display: none; }
+}
+@media (max-width: 767.98px) {
+  .saep-filterbar__main:has(.fiscal-filtros-principais) { grid-template-columns: minmax(0, 1fr); }
+}

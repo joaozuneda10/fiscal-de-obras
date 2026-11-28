@@ -1,6 +1,6 @@
 # Fiscal de Obras
 
-Mapa das obras federais no Paraná: onde há obras **paradas**, **atrasadas** ou **sem início**, separando as executadas por órgão federal das feitas por convênio ou repasse a município e estado. Protótipo de uso interno, com identidade visual neutra.
+Mapa das obras federais no Paraná: onde há obras **paradas**, **atrasadas** ou **sem início**, separando as executadas por órgão federal das executadas por prefeitura ou estado com recurso federal (convênio ou repasse). Protótipo de uso interno, com identidade visual neutra.
 
 - Fonte: [Obrasgov.br](https://www.gov.br/obrasgov/pt-br) (MGI), pela API pública `api-publica.obrasgov.gestao.gov.br/obras/`.
 - Stack: Django 6, SQLite, [saep-ds](https://github.com/joaorighetto/saep-ds) v0.4.1 (com htmx 2), Leaflet 1.9.4 e Leaflet.markercluster 1.5.3 guardados em `obras/static/obras/vendor/`.
@@ -57,10 +57,12 @@ Levantadas no teste com as 6.798 obras do PR em 28/11/2026. Cada correção deix
 
 Dias de atraso = data da sincronização menos o prazo final previsto, só para as três primeiras categorias.
 
-**Órgão federal x convênio ou repasse**
+**Filtro padrão das telas**, mudado em 28/11/2026 (auditoria de UI/UX, aprovada pelo usuário): o mapa e a lista abrem só com **paradas e atrasadas**. "Sem início" saiu do padrão porque pode ser cadastro desatualizado; fica a um clique (opção "Com sem início" no filtro de situação ou no indicador "Sem início (a confirmar)"). Antes o padrão somava as três categorias. A regra está em `obras/filtros.py` (`PADRAO`).
 
-- Sistemas de transferência (Transferegov.br, SISMOB, SIMEC-FNDE, SIMEC-MCID): convênio ou repasse.
-- Demais sistemas (CIPI, SUPRA, OPUS): decide o executor. Município, fundo municipal, consórcio, estado ou entidade estadual é convênio ou repasse; órgão federal é execução direta. O repassador não decide, porque no CIPI ele aparece também quando o executor é federal.
+**Quem executa: órgão federal x prefeitura ou estado** (convênio ou repasse)
+
+- Sistemas de transferência (Transferegov.br, SISMOB, SIMEC-FNDE, SIMEC-MCID): prefeitura ou estado.
+- Demais sistemas (CIPI, SUPRA, OPUS): decide o executor. Município, fundo municipal, consórcio, estado ou entidade estadual é prefeitura ou estado; órgão federal é execução direta. O repassador não decide, porque no CIPI ele aparece também quando o executor é federal.
 
 **Correções do dado da fonte**
 
@@ -82,3 +84,5 @@ Dias de atraso = data da sincronização menos o prazo final previsto, só para 
 - `obras/static/obras/css/marca-neutra.css`: troca a cor da marca SAEP por cinza-ardósia. É a única exceção à regra de tokens; para adotar a identidade do cliente, troque só esse arquivo.
 - `FISCAL_NOME_PROJETO` (variável de ambiente) substitui o espaço pontilhado do logotipo por um nome.
 - Leaflet e Leaflet.markercluster são as únicas dependências JS fora do DS: o mapa não tem equivalente no design system.
+- Modo apresentação (botão no mapa): esconde a barra lateral e mostra o espaço do logotipo na barra superior.
+- Proposta para o DS (não feita aqui): um bloco ou parâmetro de marca (`SAEP_DS["BRAND"]` com nome, logotipo e favicon) evitaria sobrescrever `base.html`, `sidebar.html` e `topbar.html` em cada projeto neutro.

@@ -33,3 +33,8 @@ def reais_curto(valor):
 @register.filter
 def percentual(valor):
     return "Não informado" if valor is None else f"{_br(Decimal(valor), 1)}%"
+
+
+@register.filter
+def reais_curto_ou_vazio(valor):
+    return "Não informado" if valor is None else reais_curto(valor)

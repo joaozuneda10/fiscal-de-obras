@@ -7,10 +7,17 @@ from django.db.models import Q
 
 from .models import Municipio, Obra
 
+# Filtro padrão (decisão de 28/11/2026, auditoria de UI/UX): só paradas e atrasadas.
+# "Sem início" fica a um clique, porque pode ser cadastro desatualizado.
+PADRAO = [Obra.Categoria.PARADA, Obra.Categoria.ATRASADA]
 PROBLEMATICAS = [Obra.Categoria.PARADA, Obra.Categoria.ATRASADA, Obra.Categoria.SEM_INICIO]
 
-REGIOES = [("", "Todo o Paraná"), ("rmc", "Curitiba e Região Metropolitana"), ("curitiba", "Somente Curitiba")]
-CATEGORIAS = [("problemas", "Paradas, atrasadas e sem início"), ("todas", "Todas as situações")] + list(Obra.Categoria.choices)
+REGIOES = [("", "Todo o PR"), ("rmc", "Grande Curitiba"), ("curitiba", "Só Curitiba")]
+CATEGORIAS = [
+    ("problemas", "Paradas e atrasadas"),
+    ("com_sem_inicio", "Com sem início"),
+    ("todas", "Todas"),
+] + list(Obra.Categoria.choices)
 TIPOS = [("", "Todos"), *Obra.TipoExecucao.choices]
 FAIXAS_VALOR = [
     ("", "Qualquer valor"),
@@ -25,11 +32,15 @@ LIMITES_VALOR = {"ate1": (None, MILHAO), "1a10": (MILHAO, 10 * MILHAO), "10a50":
 
 
 class FiltroObras(forms.Form):
+    # Linha principal da barra; os demais ficam em "Mais filtros".
+    PRINCIPAIS = ("categoria", "regiao", "municipio", "tipo")
+    SECUNDARIOS = ("orgao", "valor", "ano", "sistema")
+
     q = forms.CharField(label="Pesquisar", required=False)
     regiao = forms.ChoiceField(label="Região", choices=REGIOES, required=False)
     municipio = forms.TypedChoiceField(label="Município", required=False, coerce=int, empty_value=None)
     categoria = forms.ChoiceField(label="Situação", choices=CATEGORIAS, required=False)
-    tipo = forms.ChoiceField(label="Execução", choices=TIPOS, required=False)
+    tipo = forms.ChoiceField(label="Quem executa", choices=TIPOS, required=False)
     orgao = forms.ChoiceField(label="Órgão responsável", required=False)
     valor = forms.ChoiceField(label="Valor previsto", choices=FAIXAS_VALOR, required=False)
     ano = forms.TypedChoiceField(label="Ano de cadastro", required=False, coerce=int, empty_value=None)
@@ -63,6 +74,8 @@ class FiltroObras(forms.Form):
             qs = qs.filter(municipios__cod_ibge=f["municipio"])
         cat = f.get("categoria") or "problemas"
         if cat == "problemas":
+            qs = qs.filter(categoria__in=PADRAO)
+        elif cat == "com_sem_inicio":
             qs = qs.filter(categoria__in=PROBLEMATICAS)
         elif cat != "todas":
             qs = qs.filter(categoria=cat)
@@ -84,6 +97,16 @@ class FiltroObras(forms.Form):
             qs = qs.filter(sistema_origem=f["sistema"])
         # Os filtros por município passam por uma relação muitos-para-muitos: evita obra repetida.
         return qs.distinct()
+
+    def principais(self):
+        return [self[n] for n in self.PRINCIPAIS]
+
+    def secundarios(self):
+        return [self[n] for n in self.SECUNDARIOS]
+
+    def secundarios_ativos(self):
+        f = self.valores()
+        return any(f.get(n) not in (None, "") for n in self.SECUNDARIOS) or bool(f.get("q"))
 
     def ativos(self):
         """Rótulos dos filtros ativos, para os chips da barra de filtros."""

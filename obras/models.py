@@ -63,7 +63,7 @@ class Obra(models.Model):
 
     class TipoExecucao(models.TextChoices):
         DIRETA = "direta", "Órgão federal"
-        TRANSFERENCIA = "transferencia", "Convênio ou repasse"
+        TRANSFERENCIA = "transferencia", "Prefeitura ou estado"
 
     class OrigemLocalizacao(models.TextChoices):
         FONTE = "fonte", "Coordenada informada pela fonte"

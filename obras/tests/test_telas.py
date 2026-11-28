@@ -27,13 +27,15 @@ class TelasTest(TestCase):
         r = self.client.get(reverse("obras:mapa"))
         self.assertEqual(r.status_code, 200)
         ids = {p["id"] for p in r.context["dados_mapa"]["pontos"]}
-        self.assertEqual(ids, {"A", "B", "D"})
+        # Padrão de 28/11/2026: só paradas e atrasadas; "sem início" continua contado no indicador.
+        self.assertEqual(ids, {"A", "B"})
         self.assertEqual((r.context["ind"]["paradas"], r.context["ind"]["atrasadas"], r.context["ind"]["sem_inicio"]), (1, 1, 1))
+        self.assertContains(r, "Sem início (a confirmar)")
         self.assertNotContains(r, "SAEP")
         self.assertContains(r, "Espaço para o logotipo")
 
     def test_filtro_rmc(self):
-        r = self.client.get(reverse("obras:mapa"), {"regiao": "rmc"})
+        r = self.client.get(reverse("obras:mapa"), {"regiao": "rmc", "categoria": "com_sem_inicio"})
         self.assertEqual({p["id"] for p in r.context["dados_mapa"]["pontos"]}, {"D"})
 
     def test_htmx_devolve_so_o_fragmento(self):
@@ -78,11 +80,33 @@ class TelasTest(TestCase):
         self.assertContains(r, ">2023</option>")
 
     def test_filtro_por_municipio(self):
-        r = self.client.get(reverse("obras:mapa"), {"municipio": "4106902"})
+        r = self.client.get(reverse("obras:mapa"), {"municipio": "4106902", "categoria": "com_sem_inicio"})
         self.assertEqual({p["id"] for p in r.context["dados_mapa"]["pontos"]}, {"D"})
 
     def test_htmx_atualiza_os_filtros_ativos(self):
         for nome in ("obras:mapa", "obras:lista"):
             r = self.client.get(reverse(nome), {"regiao": "rmc"}, headers={"HX-Request": "true"})
             self.assertContains(r, 'id="filtros-ativos" class="saep-cluster" hx-swap-oob="true"')
-            self.assertContains(r, "Região: Curitiba e Região Metropolitana")
+            self.assertContains(r, "Região: Grande Curitiba")
+
+    def test_com_sem_inicio_inclui_as_tres_categorias(self):
+        r = self.client.get(reverse("obras:mapa"), {"categoria": "com_sem_inicio"})
+        self.assertEqual({p["id"] for p in r.context["dados_mapa"]["pontos"]}, {"A", "B", "D"})
+
+    def test_municipio_ativo_e_legenda(self):
+        r = self.client.get(reverse("obras:mapa"), {"municipio": "4106902", "categoria": "todas"})
+        self.assertEqual(r.context["dados_mapa"]["municipio_ativo"], "Curitiba")
+        self.assertEqual([i["c"] for i in r.context["dados_mapa"]["legenda"]], ["sem_inicio"])
+
+    def test_resumo_do_balao(self):
+        r = self.client.get(reverse("obras:resumo", args=["A"]))
+        self.assertEqual(r.status_code, 200)
+        self.assertNotContains(r, "<html")
+        self.assertContains(r, "Parada")
+        self.assertContains(r, reverse("obras:detalhe", args=["A"]))
+        self.assertEqual(self.client.get(reverse("obras:resumo", args=["nao-existe"])).status_code, 404)
+
+    def test_htmx_anuncia_so_um_resumo(self):
+        r = self.client.get(reverse("obras:mapa"), {"categoria": "todas"}, headers={"HX-Request": "true"})
+        self.assertContains(r, 'id="mapa-anuncio" hx-swap-oob="innerHTML">Mostrando 4 obras com estes filtros.')
+        self.assertContains(r, 'id="mapa-rodape"')

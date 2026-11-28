@@ -4,11 +4,10 @@
 (function () {
   "use strict";
 
-  var mapa, camadaPontos, camadaMunicipios, malha;
-  var ROTULOS = {
-    parada: "Parada", atrasada: "Atrasada", sem_inicio: "Sem início", em_execucao: "Em execução no prazo",
-    cadastrada: "Cadastrada no prazo", concluida: "Concluída", cancelada: "Cancelada", outra: "Outra situação"
-  };
+  var mapa, camadaPontos, camadaMunicipios, malha, legenda, voltar;
+  // Ordem de gravidade: usada no anel dos grupos e na legenda.
+  var ORDEM = ["parada", "atrasada", "sem_inicio", "em_execucao", "cadastrada", "concluida", "cancelada", "outra"];
+  var resumos = {};
 
   function cor(nome) {
     return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
@@ -25,32 +24,64 @@
     return d.innerHTML;
   }
 
+  function formatar(n) {
+    return Number(n).toLocaleString("pt-BR");
+  }
+
+  // Anel do grupo: cada situação ocupa a fração do círculo proporcional ao número de obras.
+  function anel(cats) {
+    var conta = {}, total = cats.length, inicio = 0, partes = [];
+    cats.forEach(function (c) { conta[c] = (conta[c] || 0) + 1; });
+    ORDEM.forEach(function (c) {
+      if (!conta[c]) return;
+      var fim = inicio + (100 * conta[c]) / total;
+      partes.push("var(--fiscal-cat-" + c + ") " + inicio.toFixed(2) + "% " + fim.toFixed(2) + "%");
+      inicio = fim;
+    });
+    return "conic-gradient(" + partes.join(", ") + ")";
+  }
+
+  function estiloPonto(c) {
+    var borda = cor("--saep-color-surface");
+    if (c === "parada") {
+      // Segunda codificação além da cor: maior e com contorno escuro.
+      return { radius: 10, weight: 2.5, color: cor("--saep-color-text-primary"), fillColor: cor("--fiscal-cat-parada"), fillOpacity: 1 };
+    }
+    if (c === "cancelada") {
+      return { radius: 7, weight: 2, color: cor("--saep-grey-700"), fillColor: borda, fillOpacity: 1 };
+    }
+    return { radius: 8, weight: 1.5, color: borda, fillColor: cor("--fiscal-cat-" + c), fillOpacity: 0.95 };
+  }
+
+  function carregarResumo(popup, id, url) {
+    if (resumos[id]) { popup.setContent(resumos[id]); return; }
+    fetch(url.replace("__ID__", encodeURIComponent(id)), { headers: { "HX-Request": "true" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (html) { resumos[id] = html; popup.setContent(html); popup.update(); })
+      .catch(function () { popup.setContent('<p class="fiscal-resumo__nota">Não foi possível carregar o resumo. Tente de novo.</p>'); });
+  }
+
   function desenharPontos(dados) {
     if (camadaPontos) mapa.removeLayer(camadaPontos);
-    // Agrupamento neutro: a cor do grupo não pode sugerir situação (o verde padrão parecia "tudo certo").
     camadaPontos = L.markerClusterGroup({
       showCoverageOnHover: false, maxClusterRadius: 40, chunkedLoading: true,
       iconCreateFunction: function (grupo) {
         var n = grupo.getChildCount();
-        var tamanho = n < 10 ? 26 : n < 100 ? 32 : 38;
-        // A borda mostra a situação mais grave dentro do grupo; o número continua sendo o total.
+        var tamanho = n < 10 ? 36 : n < 100 ? 42 : 50;
         var cats = grupo.getAllChildMarkers().map(function (m) { return m.options.categoria; });
-        var pior = ["parada", "atrasada", "sem_inicio"].filter(function (c) { return cats.indexOf(c) >= 0; })[0] || "outra";
-        return L.divIcon({ html: "<span>" + n + "</span>", className: "fiscal-grupo fiscal-grupo--" + pior, iconSize: L.point(tamanho, tamanho) });
+        return L.divIcon({
+          html: '<span class="fiscal-grupo__anel" style="background:' + anel(cats) + '"><span class="fiscal-grupo__n">' + formatar(n) + "</span></span>",
+          className: "fiscal-grupo", iconSize: L.point(tamanho, tamanho)
+        });
       }
     });
-    var cores = {};
-    Object.keys(ROTULOS).forEach(function (c) { cores[c] = cor("--fiscal-cat-" + c); });
-    var url = dados.url_detalhe;
     dados.pontos.forEach(function (p) {
-      var m = L.circleMarker([p.lat, p.lon], {
-        radius: 6, weight: 1.5, color: cor("--saep-color-surface"), fillColor: cores[p.c], fillOpacity: 0.95, categoria: p.c
-      });
-      m.bindPopup(
-        '<div class="fiscal-popup"><strong>' + escapar(ROTULOS[p.c] || p.c) + "</strong><br>" + escapar(p.n) +
-        (p.aprox ? "<br><small>Localização aproximada (centro do município)</small>" : "") +
-        '<br><a href="' + url.replace("__ID__", encodeURIComponent(p.id)) + '">Ver detalhes da obra</a></div>'
-      );
+      var opcoes = estiloPonto(p.c);
+      opcoes.categoria = p.c;
+      var m = L.circleMarker([p.lat, p.lon], opcoes);
+      // O conteúdo do balão vem do servidor só ao clicar, para não pesar o JSON do mapa.
+      m.bindPopup('<p class="fiscal-resumo__nota">Carregando…</p>', { maxWidth: 320, minWidth: 240, autoPanPadding: [56, 56] });
+      m.on("popupopen", function (e) { carregarResumo(e.popup, p.id, dados.url_resumo); });
       camadaPontos.addLayer(m);
     });
     mapa.addLayer(camadaPontos);
@@ -60,17 +91,18 @@
     if (!malha) return;
     var contagem = dados.por_municipio || {};
     var maximo = Math.max.apply(null, [1].concat(Object.keys(contagem).map(function (k) { return contagem[k]; })));
-    var corProblema = cor("--saep-color-error");
+    // Cor neutra: vermelho fica reservado às obras paradas.
+    var corFundo = cor("--saep-color-primary");
     var corBorda = cor("--saep-color-text-secondary");
     if (camadaMunicipios) mapa.removeLayer(camadaMunicipios);
     camadaMunicipios = L.geoJSON(malha, {
       style: function (f) {
         var n = contagem[String(f.properties.cod_ibge)] || 0;
-        return { color: corBorda, weight: 0.5, opacity: 0.5, fillColor: corProblema, fillOpacity: n ? 0.08 + 0.45 * Math.sqrt(n / maximo) : 0 };
+        return { color: corBorda, weight: 0.5, opacity: 0.5, fillColor: corFundo, fillOpacity: n ? 0.05 + 0.25 * Math.sqrt(n / maximo) : 0 };
       },
       onEachFeature: function (f, layer) {
         var n = contagem[String(f.properties.cod_ibge)] || 0;
-        layer.bindTooltip(escapar(f.properties.nome) + ": " + n + (n === 1 ? " obra com problema" : " obras com problema"), { sticky: true });
+        layer.bindTooltip(escapar(f.properties.nome) + ": " + formatar(n) + (n === 1 ? " obra mostrada" : " obras mostradas"), { sticky: true });
         layer.on("click", function () { filtrarMunicipio(f.properties.cod_ibge); });
       }
     });
@@ -78,13 +110,59 @@
     camadaMunicipios.bringToBack();
   }
 
+  function formulario() {
+    var campos = document.getElementById("filtros-obras-fields");
+    return campos && campos.closest("form");
+  }
+
   function filtrarMunicipio(codigo) {
-    var form = document.querySelector("#filtros-obras-fields") && document.querySelector("#filtros-obras-fields").closest("form");
+    var form = formulario();
     var campo = form && form.querySelector("[name=municipio]");
     if (!campo) return;
     campo.value = String(codigo);
     form.requestSubmit();
   }
+
+  // Legenda dentro do mapa: só as situações presentes no filtro, com a contagem.
+  var Legenda = L.Control.extend({
+    options: { position: "bottomright" },
+    onAdd: function () {
+      this._div = L.DomUtil.create("div", "fiscal-legenda-mapa");
+      L.DomEvent.disableClickPropagation(this._div);
+      return this._div;
+    },
+    atualizar: function (itens) {
+      if (!itens.length) { this._div.hidden = true; return; }
+      this._div.hidden = false;
+      this._div.innerHTML = '<p class="fiscal-legenda-mapa__titulo">Situação</p><ul>' + itens.map(function (i) {
+        return '<li><span class="fiscal-legenda__cor fiscal-legenda__cor--' + escapar(i.c) + '" aria-hidden="true"></span>' +
+          escapar(i.rotulo) + '<span class="saep-u-num">' + formatar(i.n) + "</span></li>";
+      }).join("") + "</ul>";
+    }
+  });
+
+  // "Voltar ao Paraná": aparece quando há município filtrado; limpa só esse filtro.
+  var Voltar = L.Control.extend({
+    options: { position: "topright" },
+    onAdd: function () {
+      var b = L.DomUtil.create("button", "saep-btn saep-btn--outlined saep-btn--small fiscal-voltar");
+      b.type = "button";
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, "click", function () {
+        var form = formulario();
+        var campo = form && form.querySelector("[name=municipio]");
+        if (!campo) return;
+        campo.value = "";
+        form.requestSubmit();
+      });
+      this._b = b;
+      return b;
+    },
+    atualizar: function (nome) {
+      this._b.hidden = !nome;
+      this._b.textContent = nome ? "Voltar ao Paraná (sair de " + nome + ")" : "";
+    }
+  });
 
   function enquadrar(dados) {
     // Recalcula o tamanho antes de enquadrar: se a página carregou com o mapa oculto ou sem
@@ -102,10 +180,24 @@
     if (!dados || !mapa) return;
     desenharMunicipios(dados);
     desenharPontos(dados);
+    legenda.atualizar(dados.legenda || []);
+    voltar.atualizar(dados.municipio_ativo);
     if (enquadrarMapa) enquadrar(dados);
   }
 
+  function modoApresentacao() {
+    var botao = document.querySelector("[data-fiscal-apresentacao]");
+    if (!botao) return;
+    botao.hidden = false;
+    botao.addEventListener("click", function () {
+      var ativo = document.documentElement.classList.toggle("fiscal-apresentacao");
+      botao.setAttribute("aria-pressed", String(ativo));
+      if (mapa) setTimeout(function () { mapa.invalidateSize(); }, 0);
+    });
+  }
+
   function iniciar() {
+    modoApresentacao();
     var el = document.getElementById("mapa-obras");
     if (!el || mapa) return;
     mapa = L.map(el, { scrollWheelZoom: true, preferCanvas: true }).setView([-24.7, -51.5], 7);
@@ -117,6 +209,8 @@
       maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin",
       attribution: '&copy; colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Malha municipal: IBGE'
     }).addTo(mapa);
+    legenda = new Legenda().addTo(mapa);
+    voltar = new Voltar().addTo(mapa);
     fetch(el.dataset.malha).then(function (r) { return r.json(); }).then(function (g) {
       malha = g;
       desenharMunicipios(lerDados() || {});

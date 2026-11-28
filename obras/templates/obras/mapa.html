@@ -4,32 +4,26 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'obras/vendor/leaflet/leaflet.css' %}">
 <link rel="stylesheet" href="{% static 'obras/vendor/markercluster/MarkerCluster.css' %}">
-<link rel="stylesheet" href="{% static 'obras/vendor/markercluster/MarkerCluster.Default.css' %}">
 <script src="{% static 'obras/vendor/leaflet/leaflet.js' %}" defer></script>
 <script src="{% static 'obras/vendor/markercluster/leaflet.markercluster.js' %}" defer></script>
 <script src="{% static 'obras/js/mapa.js' %}" defer></script>
 {% endblock %}
 {% block page_eyebrow %}<span class="saep-page-eyebrow">Obras federais no Paraná</span>{% endblock %}
-{% block page_title %}Onde há obras paradas, atrasadas ou sem início{% endblock %}
+{% block page_title %}Onde há obras paradas ou atrasadas{% endblock %}
 {% block page_subtitle_wrap %}<p class="saep-page-header__subtitle">Obras com recurso federal no estado, do cadastro oficial Obrasgov.br. Clique num município para filtrar.</p>{% endblock %}
-{% block page_actions %}<a class="saep-btn saep-btn--outlined" href="{{ url_lista }}">{% include "saep_ds/components/icon.html" with name="file-text" %}Ver em lista</a>{% endblock %}
+{% block page_actions %}
+<button type="button" class="saep-btn saep-btn--text" data-fiscal-apresentacao aria-pressed="false" hidden>{% include "saep_ds/components/icon.html" with name="eye" %}Modo apresentação</button>
+<a class="saep-btn saep-btn--outlined" href="{{ url_lista }}">{% include "saep_ds/components/icon.html" with name="file-text" %}Ver em lista</a>
+{% endblock %}
 {% block content %}
 {% include "obras/_filtros.html" with alvo="mapa-resultados" acao=request.path %}
 {% include "obras/_mapa_resultados.html" %}
 <div class="fiscal-mapa-layout">
   <div class="saep-stack">
     <div id="mapa-obras" class="fiscal-mapa" data-malha="{% static 'obras/municipios-pr.geojson' %}" role="region" aria-label="Mapa das obras filtradas. A mesma informação está na lista de obras."></div>
-    <ul class="fiscal-legenda" aria-label="Legenda do mapa">
-      <li><span class="fiscal-legenda__cor fiscal-legenda__cor--parada" aria-hidden="true"></span>Parada</li>
-      <li><span class="fiscal-legenda__cor fiscal-legenda__cor--atrasada" aria-hidden="true"></span>Atrasada</li>
-      <li><span class="fiscal-legenda__cor fiscal-legenda__cor--sem_inicio" aria-hidden="true"></span>Sem início</li>
-      <li><span class="fiscal-legenda__cor fiscal-legenda__cor--em_execucao" aria-hidden="true"></span>Em execução no prazo</li>
-      <li><span class="fiscal-legenda__cor fiscal-legenda__cor--concluida" aria-hidden="true"></span>Concluída</li>
-      <li><span class="fiscal-legenda__cor fiscal-legenda__cor--cadastrada" aria-hidden="true"></span>Cadastrada no prazo</li>
-      <li><span class="fiscal-legenda__cor fiscal-legenda__cor--cancelada" aria-hidden="true"></span>Cancelada</li>
-    </ul>
-    <p class="fiscal-explica">Os círculos com número agrupam obras próximas. A cor da borda mostra a situação mais grave dentro do grupo. Aproxime o mapa para ver cada obra.</p>
+    {% include "obras/_mapa_rodape.html" %}
   </div>
   {% include "obras/_mapa_lateral.html" %}
 </div>
+<p id="mapa-anuncio" class="saep-visually-hidden" aria-live="polite">{% include "obras/_mapa_anuncio.html" %}</p>
 {% endblock %}
