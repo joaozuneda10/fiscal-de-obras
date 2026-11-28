@@ -84,6 +84,11 @@
   }
 
   function enquadrar(dados) {
+    // Recalcula o tamanho antes de enquadrar: se a página carregou com o mapa oculto ou sem
+    // tamanho, o fitBounds aproximava demais (zoom máximo num ponto qualquer).
+    mapa.invalidateSize();
+    var tamanho = mapa.getSize();
+    if (!tamanho.x || !tamanho.y) return;
     if (dados.pontos.length && camadaPontos.getBounds().isValid()) {
       mapa.fitBounds(camadaPontos.getBounds(), { padding: [24, 24], maxZoom: 12 });
     }
@@ -109,6 +114,19 @@
       desenharMunicipios(lerDados() || {});
     });
     atualizar(true);
+    // Mapa que nasceu sem tamanho (aba ou painel oculto): enquadra quando ganhar tamanho.
+    if (window.ResizeObserver) {
+      var semTamanho = !el.clientWidth || !el.clientHeight;
+      new ResizeObserver(function () {
+        if (semTamanho && el.clientWidth && el.clientHeight) {
+          semTamanho = false;
+          var dados = lerDados();
+          if (dados) enquadrar(dados);
+        } else {
+          mapa.invalidateSize();
+        }
+      }).observe(el);
+    }
   }
 
   document.addEventListener("DOMContentLoaded", iniciar);
