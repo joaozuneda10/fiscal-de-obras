@@ -1,0 +1,38 @@
+{% load humanize obras_formato %}
+<div id="lista-resultados" class="saep-stack">
+{% if page_obj.paginator.count %}
+<div class="saep-table-wrap saep-region" tabindex="0" role="region" aria-labelledby="cap-obras">
+  <div class="saep-table-toolbar"><div><h2 class="saep-table-toolbar__title">Obras do recorte</h2><span class="saep-table-toolbar__count"><strong>{{ page_obj.paginator.count|intcomma }}</strong> obra{{ page_obj.paginator.count|pluralize }}</span></div></div>
+  <table class="saep-table saep-table--stack">
+    <caption id="cap-obras" class="saep-visually-hidden">Obras do recorte filtrado</caption>
+    <thead><tr>
+      {% include "saep_ds/components/th_sort.html" with field="nome" label="Obra" ordering=ordering %}
+      <th scope="col">Município</th>
+      <th scope="col">Situação</th>
+      {% include "saep_ds/components/th_sort.html" with field="dias_atraso" label="Dias de atraso" ordering=ordering %}
+      {% include "saep_ds/components/th_sort.html" with field="percentual_fisico" label="Execução física" ordering=ordering %}
+      {% include "saep_ds/components/th_sort.html" with field="valor_previsto" label="Valor previsto" ordering=ordering %}
+      <th scope="col">Execução</th>
+      <th scope="col"><span class="saep-visually-hidden">Ações</span></th>
+    </tr></thead>
+    <tbody>
+    {% for obra in page_obj %}
+      <tr>
+        <td data-label="Obra">{{ obra.nome|truncatechars:90 }}<br><small class="saep-u-text-secondary">{{ obra.orgao_responsavel|title }}</small></td>
+        <td data-label="Município">{{ obra.municipio.nome|default:"Não identificado" }}</td>
+        <td data-label="Situação">{% include "obras/_badge_categoria.html" %}</td>
+        <td data-label="Dias de atraso" class="saep-u-num">{{ obra.dias_atraso|default_if_none:"—"|intcomma }}</td>
+        <td data-label="Execução física" class="saep-u-num">{{ obra.percentual_fisico|percentual }}</td>
+        <td data-label="Valor previsto" class="saep-u-num saep-u-nowrap">{{ obra.valor_previsto|reais }}</td>
+        <td data-label="Execução">{{ obra.get_tipo_execucao_display }}</td>
+        <td data-label="Ações">{% url 'obras:detalhe' obra.id_projeto as url_obra %}{% include "saep_ds/components/row_action.html" with url=url_obra label="Ver detalhes" description=obra.nome|truncatechars:60 %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% include "saep_ds/components/table_pagination.html" with page_obj=page_obj per_page_options=per_page_options %}
+</div>
+{% else %}
+  {% include "saep_ds/components/empty_state.html" with title="Nenhuma obra neste recorte" text="Tente outra combinação de filtros ou limpe os filtros." action_label="Limpar filtros" action_url=filter_clear_url %}
+{% endif %}
+</div>

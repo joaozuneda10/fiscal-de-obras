@@ -1,0 +1,91 @@
+/* Fiscal de Obras: estilos do app sobre o saep-ds v0.4.1.
+   Fora de camadas, este arquivo vence o CSS do DS sem !important.
+   Só tokens: as cores literais da identidade neutra ficam isoladas em marca-neutra.css. */
+:root {
+  /* Cores das categorias no mapa (sempre acompanhadas de texto na legenda e no detalhe). */
+  --fiscal-cat-parada: var(--saep-color-error);
+  --fiscal-cat-atrasada: var(--saep-color-warning);
+  --fiscal-cat-sem_inicio: var(--saep-grey-700);
+  --fiscal-cat-em_execucao: var(--saep-color-info);
+  --fiscal-cat-cadastrada: var(--saep-grey-500);
+  --fiscal-cat-concluida: var(--saep-color-success);
+  --fiscal-cat-cancelada: var(--saep-grey-300);
+  --fiscal-cat-outra: var(--saep-grey-500);
+  --fiscal-mapa-altura: calc(var(--saep-dimension-340) * 1.6);
+}
+
+/* Espaço reservado para o logotipo (pedido do cliente: neutro, pontilhado). */
+.fiscal-brand__reserva {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  border: var(--saep-dimension-2) dashed var(--saep-color-border-input);
+  border-radius: var(--saep-radius-10);
+  color: var(--saep-color-text-secondary);
+  font-size: var(--saep-font-size-chip);
+}
+.fiscal-brand__nome { font-weight: 700; color: var(--saep-color-primary); }
+
+.fiscal-fonte {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--saep-space-0-5);
+  color: var(--saep-color-text-secondary);
+  font-size: var(--saep-font-size-sm);
+}
+
+/* Mapa */
+.fiscal-mapa-layout { display: grid; gap: var(--saep-space-3); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1200px) {
+  .fiscal-mapa-layout { grid-template-columns: minmax(0, 1fr) minmax(0, var(--saep-dimension-340)); }
+}
+.fiscal-mapa {
+  block-size: var(--fiscal-mapa-altura);
+  border: var(--saep-dimension-1) solid var(--saep-color-divider);
+  border-radius: var(--saep-radius-12);
+  background: var(--saep-color-surface);
+  z-index: 0;
+}
+.fiscal-legenda { display: flex; flex-wrap: wrap; gap: var(--saep-space-1) var(--saep-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--saep-font-size-sm); }
+.fiscal-legenda li { display: inline-flex; align-items: center; gap: var(--saep-space-0-5); }
+.fiscal-legenda__cor {
+  inline-size: var(--saep-dimension-14);
+  block-size: var(--saep-dimension-14);
+  border-radius: var(--saep-radius-full);
+  background: var(--fiscal-cor);
+  border: var(--saep-dimension-1) solid var(--saep-color-surface);
+  box-shadow: 0 0 0 var(--saep-dimension-1) var(--saep-color-divider);
+}
+.fiscal-legenda__cor--parada { --fiscal-cor: var(--fiscal-cat-parada); }
+.fiscal-legenda__cor--atrasada { --fiscal-cor: var(--fiscal-cat-atrasada); }
+.fiscal-legenda__cor--sem_inicio { --fiscal-cor: var(--fiscal-cat-sem_inicio); }
+.fiscal-legenda__cor--em_execucao { --fiscal-cor: var(--fiscal-cat-em_execucao); }
+.fiscal-legenda__cor--cadastrada { --fiscal-cor: var(--fiscal-cat-cadastrada); }
+.fiscal-legenda__cor--concluida { --fiscal-cor: var(--fiscal-cat-concluida); }
+.fiscal-legenda__cor--cancelada { --fiscal-cor: var(--fiscal-cat-cancelada); }
+.fiscal-legenda__cor--outra { --fiscal-cor: var(--fiscal-cat-outra); }
+
+.fiscal-ranking { margin: 0; padding: 0; list-style: none; }
+.fiscal-ranking li { display: flex; justify-content: space-between; gap: var(--saep-space-1); padding-block: var(--saep-space-0-5); border-block-end: var(--saep-dimension-1) solid var(--saep-color-divider-soft); }
+.fiscal-explica { margin: 0; color: var(--saep-color-text-secondary); font-size: var(--saep-font-size-sm); }
+.fiscal-explica dt { font-weight: 500; color: var(--saep-color-text-primary); }
+.fiscal-explica dd { margin: 0 0 var(--saep-space-1); }
+.fiscal-popup a { font-weight: 500; }
+
+.htmx-request .fiscal-mapa-resultados, .fiscal-mapa-resultados.htmx-request { opacity: 0.6; }
+
+/* Grupos de obras no mapa (substitui as cores padrão do Leaflet.markercluster). */
+.fiscal-grupo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--saep-radius-full);
+  background: var(--saep-color-primary);
+  color: var(--saep-color-on-primary);
+  border: var(--saep-dimension-3) solid var(--saep-color-surface);
+  box-shadow: var(--saep-elevation-2);
+  font-weight: 700;
+  font-size: var(--saep-font-size-chip);
+}

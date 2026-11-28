@@ -1,0 +1,15 @@
+{% load humanize %}
+<aside id="mapa-lateral" class="saep-stack"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <section class="saep-card" aria-labelledby="ranking-titulo">
+    <header class="saep-card__header"><h2 class="saep-card__title" id="ranking-titulo">Municípios com mais obras com problema</h2></header>
+    <div class="saep-card__body">
+      {% if ranking %}<ol class="fiscal-ranking">{% for m in ranking %}<li><a href="{{ m.url }}">{{ m.municipio__nome }}</a><span class="saep-u-num">{{ m.n|intcomma }}</span></li>{% endfor %}</ol>
+      {% else %}<p>Nenhuma obra parada, atrasada ou sem início neste recorte.</p>{% endif %}
+    </div>
+  </section>
+  <section class="saep-card" aria-labelledby="explica-titulo">
+    <header class="saep-card__header"><h2 class="saep-card__title" id="explica-titulo">Como cada obra é classificada</h2></header>
+    <div class="saep-card__body">{% include "obras/_explicacao_categorias.html" %}</div>
+    <footer class="saep-card__footer"><a class="saep-btn saep-btn--text saep-btn--small" href="{% url 'obras:sobre' %}">Sobre os dados</a></footer>
+  </section>
+</aside>

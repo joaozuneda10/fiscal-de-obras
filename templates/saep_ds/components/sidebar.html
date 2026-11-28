@@ -1,0 +1,19 @@
+{% load static %}
+{# Sobrescreve a barra lateral do DS v0.4.1: troca o logotipo SAEP por um espaço reservado neutro. #}
+<nav class="saep-sidebar" id="saep-sidebar" aria-label="Menu principal">
+  <a href="#" class="saep-icon-btn saep-sidebar__close" data-saep-drawer-close aria-label="Fechar menu">{% include "saep_ds/components/icon.html" with name="x" %}</a>
+  <a class="saep-brand fiscal-brand" href="{{ saep.home_url }}">
+    {% if fiscal.NOME_PROJETO %}<span class="fiscal-brand__nome">{{ fiscal.NOME_PROJETO }}</span>
+    {% else %}<span class="fiscal-brand__reserva">Espaço para o logotipo<span class="saep-visually-hidden"> · página inicial</span></span>{% endif %}
+  </a>
+  <div class="saep-workspace"><span>{{ saep.app_name }}<small>Obras federais no Paraná</small></span></div>
+  {% for g in saep.menu %}
+    {% if g.group %}<p class="saep-nav__group" id="nav-g{{ forloop.counter }}">{{ g.group }}</p>{% endif %}
+    <ul class="saep-nav"{% if g.group %} aria-labelledby="nav-g{{ forloop.counter }}"{% endif %}>
+      {% for it in g.items %}
+        <li><a class="saep-nav__link" href="{{ it.url }}"{% if it.current %} aria-current="page"{% endif %}>{% if it.icon %}{% include "saep_ds/components/icon.html" with name=it.icon %}{% endif %} {{ it.label }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endfor %}
+</nav>
+<a href="#" class="saep-drawer-scrim" data-saep-drawer-close tabindex="-1" aria-hidden="true"></a>

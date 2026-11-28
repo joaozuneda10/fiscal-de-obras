@@ -1,0 +1,12 @@
+{% load humanize obras_formato %}
+<div id="mapa-resultados" class="saep-stack fiscal-mapa-resultados" aria-live="polite">
+  <div class="saep-grid saep-grid--kpi">
+    {% include "saep_ds/components/kpi.html" with label="Obras paradas" icon="circle-x" value=ind.paradas|intcomma meta="Paralisadas ou inacabadas" meta_level="error" url=urls_kpi.parada %}
+    {% include "saep_ds/components/kpi.html" with label="Obras atrasadas" icon="clock" value=ind.atrasadas|intcomma meta=meta_atrasadas meta_level="warning" url=urls_kpi.atrasada %}
+    {% include "saep_ds/components/kpi.html" with label="Sem início" icon="circle-alert" value=ind.sem_inicio|intcomma meta="Prazo vencido sem início registrado" url=urls_kpi.sem_inicio %}
+    {% include "saep_ds/components/kpi.html" with label="Valor previsto no recorte" icon="file-text" value=ind.valor|reais_curto meta=ind.total|intcomma|add:" obras no recorte" %}
+  </div>
+  {% if fora_do_mapa %}<p class="saep-u-text-secondary saep-u-text-sm">{{ fora_do_mapa|intcomma }} obra{{ fora_do_mapa|pluralize }} do recorte não aparece{{ fora_do_mapa|pluralize:"m" }} no mapa por falta de localização confiável; ela{{ fora_do_mapa|pluralize }} est{{ fora_do_mapa|pluralize:"á,ão" }} na lista.</p>{% endif %}
+  {{ dados_mapa|json_script:"obras-dados" }}
+</div>
+{% if parcial %}{% include "obras/_mapa_lateral.html" with oob=True %}{% endif %}

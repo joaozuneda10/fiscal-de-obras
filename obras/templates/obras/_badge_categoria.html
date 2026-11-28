@@ -1,0 +1,7 @@
+{# Situação calculada, com texto e ícone (nunca só cor). Parâmetro: obra. #}
+{% if obra.categoria == "parada" %}<span class="saep-badge saep-badge--error">{% include "saep_ds/components/icon.html" with name="circle-x" %}Parada</span>
+{% elif obra.categoria == "atrasada" %}<span class="saep-badge saep-badge--warning">{% include "saep_ds/components/icon.html" with name="clock" %}Atrasada</span>
+{% elif obra.categoria == "sem_inicio" %}<span class="saep-badge">{% include "saep_ds/components/icon.html" with name="circle-alert" %}Sem início</span>
+{% elif obra.categoria == "em_execucao" %}<span class="saep-badge saep-badge--info">{% include "saep_ds/components/icon.html" with name="wrench" %}Em execução no prazo</span>
+{% elif obra.categoria == "concluida" %}<span class="saep-badge saep-badge--success">{% include "saep_ds/components/icon.html" with name="circle-check" %}Concluída</span>
+{% else %}<span class="saep-badge">{{ obra.get_categoria_display }}</span>{% endif %}

@@ -1,0 +1,7 @@
+{% extends "saep_ds/layouts/list.html" %}
+{% block title %}Lista de obras{% endblock %}
+{% block page_eyebrow %}<span class="saep-page-eyebrow">Obras federais no Paraná</span>{% endblock %}
+{% block page_title %}Lista de obras{% endblock %}
+{% block page_actions %}<a class="saep-btn saep-btn--outlined" href="{{ url_mapa }}">{% include "saep_ds/components/icon.html" with name="map-pin" %}Ver no mapa</a>{% endblock %}
+{% block filters %}{% include "obras/_filtros.html" with alvo="lista-resultados" acao=request.path %}{% endblock %}
+{% block results %}{% include "obras/_lista_resultados.html" %}{% endblock %}

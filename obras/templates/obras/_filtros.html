@@ -1,0 +1,15 @@
+{% extends "saep_ds/components/filterbar.html" %}
+{# Parâmetros extras: alvo (id do contêiner trocado pelo HTMX), acao (URL). #}
+{% block filter_attributes %}hx-get="{{ acao }}" hx-target="#{{ alvo }}" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change, submit" hx-indicator="#{{ alvo }}"{% endblock %}
+{% block fields %}
+  {% include "obras/_campo_select.html" with campo=form.categoria %}
+  {% include "obras/_campo_select.html" with campo=form.regiao %}
+  {% include "obras/_campo_select.html" with campo=form.municipio %}
+  {% include "obras/_campo_select.html" with campo=form.tipo %}
+  {% include "obras/_campo_select.html" with campo=form.orgao %}
+  {% include "obras/_campo_select.html" with campo=form.valor %}
+  {% include "obras/_campo_select.html" with campo=form.ano %}
+  {% include "obras/_campo_select.html" with campo=form.sistema %}
+  {% if ordering %}<input type="hidden" name="ordem" value="{{ ordering }}">{% endif %}
+{% endblock %}
+{% block active_filters %}{% for f in filtros_ativos %}<span class="saep-badge saep-badge--outlined">{{ f }}</span>{% empty %}<span class="saep-filterbar__active-label">Sem filtros adicionais</span>{% endfor %}{% endblock %}

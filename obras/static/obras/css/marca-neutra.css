@@ -1,0 +1,13 @@
+/* Identidade neutra. Única exceção à regra de tokens do saep-ds: redefine as cores da marca SAEP
+   (azul-marinho #010044) por um cinza-ardósia, para o protótipo não carregar a marca da autarquia.
+   Ao adotar a identidade do cliente, troque só este arquivo. */
+:root {
+  --saep-navy-900: #1e293b;
+  --saep-navy-950: #0f172a;
+  --saep-navy-overlay-04: rgba(30, 41, 59, 0.04);
+  --saep-navy-overlay-08: rgba(30, 41, 59, 0.08);
+  --saep-navy-overlay-12: rgba(30, 41, 59, 0.12);
+  --saep-navy-overlay-24: rgba(30, 41, 59, 0.24);
+  --saep-navy-overlay-50: rgba(30, 41, 59, 0.5);
+  --saep-palette-primary-selected: #eef1f5;
+}

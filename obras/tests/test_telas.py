@@ -1,0 +1,72 @@
+from datetime import date
+
+from django.test import TestCase
+from django.urls import reverse
+
+from obras.models import Municipio, Obra
+from obras.sync.servico import sincronizar
+
+from .fixtures import ClienteFalso, geometria, projeto
+
+
+class TelasTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        Municipio.objects.create(cod_ibge=4128104, nome="Umuarama", nome_normalizado="umuarama", lat=-23.76, lon=-53.32)
+        Municipio.objects.create(cod_ibge=4106902, nome="Curitiba", nome_normalizado="curitiba", rmc=True, lat=-25.47, lon=-49.27)
+        projetos = [
+            projeto("A", situacao="Paralisada"),
+            projeto("B", situacao="Em execução", dt_final_prevista="2025-01-01"),
+            projeto("C", situacao="Concluída"),
+            projeto("D", situacao="Cadastrada", dt_final_prevista="2024-01-01", pins=[{"pin": "POINT (-49.27 -25.43)"}]),
+        ]
+        geos = [geometria(p["id_projeto_investimento"]) for p in projetos[:3]] + [geometria("D", 4106902, "Curitiba")]
+        sincronizar(cliente=ClienteFalso(projetos, geometrias=geos), hoje=date(2026, 11, 28))
+
+    def test_mapa_mostra_indicadores_e_so_problemas_por_padrao(self):
+        r = self.client.get(reverse("obras:mapa"))
+        self.assertEqual(r.status_code, 200)
+        ids = {p["id"] for p in r.context["dados_mapa"]["pontos"]}
+        self.assertEqual(ids, {"A", "B", "D"})
+        self.assertEqual((r.context["ind"]["paradas"], r.context["ind"]["atrasadas"], r.context["ind"]["sem_inicio"]), (1, 1, 1))
+        self.assertNotContains(r, "SAEP")
+        self.assertContains(r, "Espaço para o logotipo")
+
+    def test_filtro_rmc(self):
+        r = self.client.get(reverse("obras:mapa"), {"regiao": "rmc"})
+        self.assertEqual({p["id"] for p in r.context["dados_mapa"]["pontos"]}, {"D"})
+
+    def test_htmx_devolve_so_o_fragmento(self):
+        r = self.client.get(reverse("obras:mapa"), {"categoria": "todas"}, headers={"HX-Request": "true"})
+        self.assertNotContains(r, "<html")
+        self.assertContains(r, 'id="mapa-resultados"')
+        self.assertContains(r, 'hx-swap-oob="true"')
+        self.assertEqual(len(r.context["dados_mapa"]["pontos"]), 4)
+
+    def test_parametro_invalido_e_ignorado(self):
+        r = self.client.get(reverse("obras:mapa"), {"municipio": "abc", "ano": "xyz"})
+        self.assertEqual(r.status_code, 200)
+
+    def test_lista_ordenada_por_atraso(self):
+        r = self.client.get(reverse("obras:lista"), {"categoria": "todas"})
+        self.assertEqual(r.status_code, 200)
+        ids = [o.id_projeto for o in r.context["page_obj"]]
+        self.assertEqual(ids[0], "D")  # maior atraso primeiro
+        self.assertEqual(len(ids), 4)
+
+    def test_lista_ordem_invalida_usa_padrao(self):
+        r = self.client.get(reverse("obras:lista"), {"ordem": "dados_fonte"})
+        self.assertEqual(r.context["ordering"], "-dias_atraso")
+
+    def test_detalhe(self):
+        r = self.client.get(reverse("obras:detalhe", args=["A"]))
+        self.assertContains(r, "Parada")
+        self.assertEqual(self.client.get(reverse("obras:detalhe", args=["nao-existe"])).status_code, 404)
+
+    def test_sobre(self):
+        self.assertContains(self.client.get(reverse("obras:sobre")), "Obrasgov.br")
+
+    def test_obra_removida_da_fonte_some_das_telas(self):
+        Obra.objects.filter(pk="A").update(ativa_na_fonte=False)
+        r = self.client.get(reverse("obras:mapa"))
+        self.assertNotIn("A", {p["id"] for p in r.context["dados_mapa"]["pontos"]})
