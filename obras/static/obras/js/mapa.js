@@ -109,12 +109,13 @@
     var el = document.getElementById("mapa-obras");
     if (!el || mapa) return;
     mapa = L.map(el, { scrollWheelZoom: true, preferCanvas: true }).setView([-24.7, -51.5], 7);
-    // Fundo claro e neutro (CARTO Positron, dados do OpenStreetMap), gratuito com atribuição.
-    // referrerPolicy: o Django usa "same-origin" e não mandaria o Referer; sem ele os servidores
-    // de mapa recusam as imagens (era o "403 Access blocked" do OpenStreetMap).
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      maxZoom: 19, subdomains: "abcd", referrerPolicy: "strict-origin-when-cross-origin",
-      attribution: '&copy; colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> · Malha municipal: IBGE'
+    // Fundo do OpenStreetMap (gratuito, sem chave; uso leve, adequado ao protótipo).
+    // referrerPolicy: o Django usa "same-origin" e não mandaria o Referer; sem ele o OSM recusa
+    // as imagens ("403 Access blocked"). Assim vai só a origem, sem caminho nem filtros.
+    // O tom neutro (cinza) vem do CSS (.fiscal-mapa .leaflet-tile-pane).
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin",
+      attribution: '&copy; colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Malha municipal: IBGE'
     }).addTo(mapa);
     fetch(el.dataset.malha).then(function (r) { return r.json(); }).then(function (g) {
       malha = g;

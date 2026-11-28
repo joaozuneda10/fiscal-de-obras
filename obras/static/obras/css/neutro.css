@@ -48,6 +48,8 @@
   background: var(--saep-color-surface);
   z-index: 0;
 }
+/* Fundo do mapa em cinza claro: as cores ficam só para as situações das obras. */
+.fiscal-mapa .leaflet-tile-pane { filter: grayscale(1) contrast(0.9) brightness(1.05); opacity: 0.75; }
 .fiscal-legenda { display: flex; flex-wrap: wrap; gap: var(--saep-space-1) var(--saep-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--saep-font-size-sm); }
 .fiscal-legenda li { display: inline-flex; align-items: center; gap: var(--saep-space-0-5); }
 .fiscal-legenda__cor {
