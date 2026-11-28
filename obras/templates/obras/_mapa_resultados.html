@@ -9,4 +9,4 @@
   {% if fora_do_mapa %}<p class="saep-u-text-secondary saep-u-text-sm">{{ fora_do_mapa|intcomma }} obra{{ fora_do_mapa|pluralize }} do recorte não aparece{{ fora_do_mapa|pluralize:"m" }} no mapa por falta de localização confiável; ela{{ fora_do_mapa|pluralize }} est{{ fora_do_mapa|pluralize:"á,ão" }} na lista.</p>{% endif %}
   {{ dados_mapa|json_script:"obras-dados" }}
 </div>
-{% if parcial %}{% include "obras/_mapa_lateral.html" with oob=True %}{% endif %}
+{% if parcial %}{% include "obras/_mapa_lateral.html" with oob=True %}{% include "obras/_filtros_ativos.html" with oob=True %}{% endif %}

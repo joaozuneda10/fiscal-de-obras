@@ -12,4 +12,4 @@
   {% include "obras/_campo_select.html" with campo=form.sistema %}
   {% if ordering %}<input type="hidden" name="ordem" value="{{ ordering }}">{% endif %}
 {% endblock %}
-{% block active_filters %}{% for f in filtros_ativos %}<span class="saep-badge saep-badge--outlined">{{ f }}</span>{% empty %}<span class="saep-filterbar__active-label">Sem filtros adicionais</span>{% endfor %}{% endblock %}
+{% block active_filters %}{% include "obras/_filtros_ativos.html" %}{% endblock %}

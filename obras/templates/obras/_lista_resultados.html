@@ -36,3 +36,4 @@
   {% include "saep_ds/components/empty_state.html" with title="Nenhuma obra neste recorte" text="Tente outra combinação de filtros ou limpe os filtros." action_label="Limpar filtros" action_url=filter_clear_url %}
 {% endif %}
 </div>
+{% if request.headers.HX_Request %}{% include "obras/_filtros_ativos.html" with oob=True %}{% endif %}

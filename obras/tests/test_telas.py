@@ -80,3 +80,9 @@ class TelasTest(TestCase):
     def test_filtro_por_municipio(self):
         r = self.client.get(reverse("obras:mapa"), {"municipio": "4106902"})
         self.assertEqual({p["id"] for p in r.context["dados_mapa"]["pontos"]}, {"D"})
+
+    def test_htmx_atualiza_os_filtros_ativos(self):
+        for nome in ("obras:mapa", "obras:lista"):
+            r = self.client.get(reverse(nome), {"regiao": "rmc"}, headers={"HX-Request": "true"})
+            self.assertContains(r, 'id="filtros-ativos" class="saep-cluster" hx-swap-oob="true"')
+            self.assertContains(r, "Região: Curitiba e Região Metropolitana")

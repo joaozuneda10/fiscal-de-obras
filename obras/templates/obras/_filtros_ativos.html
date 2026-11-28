@@ -1,0 +1,2 @@
+{# Chips dos filtros ativos. Nas respostas HTMX vai com oob=True, porque a barra de filtros não é trocada. #}
+<span id="filtros-ativos" class="saep-cluster"{% if oob %} hx-swap-oob="true"{% endif %}>{% for f in filtros_ativos %}<span class="saep-badge saep-badge--outlined">{{ f }}</span>{% empty %}<span class="saep-filterbar__active-label">Sem filtros adicionais</span>{% endfor %}</span>
