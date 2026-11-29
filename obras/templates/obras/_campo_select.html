@@ -1,8 +1,0 @@
-{% load l10n %}{# Select no padrão saep-textfield small. Parâmetros: campo (BoundField), uid. #}
-<div class="saep-textfield saep-textfield--select saep-textfield--small"><div class="saep-textfield__control">
-  <label class="saep-textfield__label" for="{{ uid }}-{{ campo.name }}">{{ campo.label }}</label>
-  <select class="saep-textfield__input" name="{{ campo.name }}" id="{{ uid }}-{{ campo.name }}">
-    {% for valor, rotulo in campo.field.choices %}<option value="{{ valor|unlocalize }}"{% if campo.value|stringformat:"s" == valor|stringformat:"s" %} selected{% endif %}>{{ rotulo|unlocalize }}</option>{% endfor %}
-  </select>
-  <fieldset class="saep-textfield__outline" aria-hidden="true"><legend><span>{{ campo.label }}</span></legend></fieldset>
-</div></div>

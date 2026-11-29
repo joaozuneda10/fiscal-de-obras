@@ -1,0 +1,19 @@
+{
+  "name": "fiscal-de-obras",
+  "private": true,
+  "description": "Só para compilar o CSS (Tailwind) e copiar os JS de terceiros. O resultado fica commitado em obras/static; para rodar o site não precisa de Node.",
+  "scripts": {
+    "css": "tailwindcss -i assets/app.css -o obras/static/obras/css/app.css --minify",
+    "css:watch": "tailwindcss -i assets/app.css -o obras/static/obras/css/app.css --watch",
+    "vendor": "node assets/vendor.mjs"
+  },
+  "devDependencies": {
+    "@alpinejs/collapse": "3.17.5",
+    "@alpinejs/focus": "3.17.5",
+    "@tailwindcss/cli": "4.3.5",
+    "alpinejs": "3.17.5",
+    "htmx.org": "2.0.11",
+    "lucide-static": "1.70.0",
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -1,0 +1,9 @@
+<c-vars :obra />
+{# Situação calculada, com texto e ícone (nunca só cor). #}
+{% if obra.categoria == "parada" %}<c-ui.badge color="red"><c-icone nome="circle-x" class="size-3.5" />Parada</c-ui.badge>
+{% elif obra.categoria == "atrasada" %}<c-ui.badge color="orange"><c-icone nome="clock" class="size-3.5" />Atrasada</c-ui.badge>
+{% elif obra.categoria == "sem_inicio" %}<c-ui.badge color="ink"><c-icone nome="circle-alert" class="size-3.5" />Sem início</c-ui.badge>
+{% elif obra.categoria == "em_execucao" %}<c-ui.badge color="sky"><c-icone nome="wrench" class="size-3.5" />Em execução no prazo</c-ui.badge>
+{% elif obra.categoria == "concluida" %}<c-ui.badge color="green"><c-icone nome="circle-check" class="size-3.5" />Concluída</c-ui.badge>
+{% elif obra.categoria == "cancelada" %}<c-ui.badge color="ink"><c-icone nome="ban" class="size-3.5" />Cancelada</c-ui.badge>
+{% else %}<c-ui.badge color="ink">{{ obra.get_categoria_display }}</c-ui.badge>{% endif %}

@@ -1,49 +1,45 @@
-{% extends "saep_ds/layouts/app.html" %}
+{% extends "base.html" %}
 {% load humanize %}
 {% block title %}Sobre os dados{% endblock %}
 {% block page_title %}Sobre os dados{% endblock %}
-{% block page_subtitle_wrap %}<p class="saep-page-header__subtitle">De onde vêm as informações, como são tratadas e quando foram atualizadas.</p>{% endblock %}
+{% block subtitle %}<p class="text-ink-600">De onde vêm as informações, como são tratadas e quando foram atualizadas.</p>{% endblock %}
 {% block content %}
-<div class="saep-grid saep-grid--2">
-<section class="saep-card" aria-labelledby="t-fonte">
-  <header class="saep-card__header"><h2 class="saep-card__title" id="t-fonte">Fonte</h2></header>
-  <div class="saep-card__body">
-    <p>Cadastro oficial de obras e projetos de investimento com recurso federal: <strong>Obrasgov.br</strong>, mantido pelo Ministério da Gestão e da Inovação em Serviços Públicos, pela API pública de dados abertos.</p>
-    <p>Uma cópia local é atualizada uma vez por dia. A tela nunca consulta a fonte na hora, para não depender da disponibilidade dela.</p>
-    {% if sinc %}<dl class="saep-dl">
-      <div class="saep-dl__item"><dt>Base da fonte atualizada em</dt><dd>{{ sinc.data_atualizacao_fonte|date:"d/m/Y"|default:"Não informado" }}</dd></div>
-      <div class="saep-dl__item"><dt>Última cópia local</dt><dd>{{ sinc.concluida_em|date:"d/m/Y H:i" }}</dd></div>
-      <div class="saep-dl__item"><dt>Obras do Paraná</dt><dd class="saep-u-num">{{ sinc.totais.obras|intcomma }}</dd></div>
-    </dl>{% endif %}
-  </div>
-</section>
-<section class="saep-card" aria-labelledby="t-class">
-  <header class="saep-card__header"><h2 class="saep-card__title" id="t-class">Como cada obra é classificada</h2></header>
-  <div class="saep-card__body">{% include "obras/_explicacao_categorias.html" %}
-    <p class="fiscal-explica">"Órgão federal" é a obra executada diretamente por um órgão da União. "Prefeitura ou estado" é a obra executada por município ou estado com recurso federal transferido (convênio ou repasse).</p></div>
-</section>
-<section class="saep-card" aria-labelledby="t-trat">
-  <header class="saep-card__header"><h2 class="saep-card__title" id="t-trat">Correções aplicadas ao dado da fonte</h2></header>
-  <div class="saep-card__body"><ul>
-    <li>Escolas e creches do FNDE que a fonte posiciona todas no centro de Curitiba são levadas ao município indicado no nome da obra.</li>
-    <li>Coordenadas fora do Paraná ou ausentes são trocadas pelo centro do município da obra.</li>
-    <li>Prazos com data anterior a 1990 (preenchimento da fonte) não entram no cálculo de atraso.</li>
-    <li>Valores previstos simbólicos (como R$ 0,01) são tratados como não informados.</li>
-  </ul><p>Cada obra corrigida mostra no detalhe o que foi alterado.</p></div>
-</section>
-<section class="saep-card" aria-labelledby="t-sinc">
-  <header class="saep-card__header"><h2 class="saep-card__title" id="t-sinc">Últimas atualizações</h2></header>
-  <div class="saep-card__body">
-  <table class="saep-table saep-table--stack"><caption class="saep-visually-hidden">Últimas sincronizações</caption>
-    <thead><tr><th scope="col">Início</th><th scope="col">Resultado</th><th scope="col">Obras</th><th scope="col">Mudanças</th></tr></thead>
-    <tbody>{% for s in historico_sinc %}<tr>
-      <td data-label="Início">{{ s.iniciada_em|date:"d/m/Y H:i" }}</td>
-      <td data-label="Resultado">{% if s.status == "ok" %}<span class="saep-badge saep-badge--success">Concluída</span>{% elif s.status == "falha" %}<span class="saep-badge saep-badge--error">Falhou</span>{% else %}<span class="saep-badge">Em execução</span>{% endif %}</td>
-      <td data-label="Obras" class="saep-u-num">{{ s.totais.obras|default:"—"|intcomma }}</td>
-      <td data-label="Mudanças" class="saep-u-num">{{ s.totais.mudancas_registradas|default_if_none:"—"|intcomma }}</td>
-    </tr>{% endfor %}</tbody>
-  </table>
-  </div>
-</section>
+<div class="grid items-start gap-6 lg:grid-cols-2">
+  <c-cartao titulo="Fonte">
+    <div class="space-y-3 text-sm text-ink-700">
+      <p>Cadastro oficial de obras e projetos de investimento com recurso federal: <strong class="text-ink-900">Obrasgov.br</strong>, mantido pelo Ministério da Gestão e da Inovação em Serviços Públicos, pela API pública de dados abertos.</p>
+      <p>Uma cópia local é atualizada uma vez por dia. A tela nunca consulta a fonte na hora, para não depender da disponibilidade dela.</p>
+      {% if sinc %}<dl class="grid gap-3 border-t border-ink-100 pt-3 sm:grid-cols-3">
+        <div><dt class="text-ink-500">Base da fonte atualizada em</dt><dd class="font-medium text-ink-900">{{ sinc.data_atualizacao_fonte|date:"d/m/Y"|default:"Não informado" }}</dd></div>
+        <div><dt class="text-ink-500">Última cópia local</dt><dd class="font-medium text-ink-900">{{ sinc.concluida_em|date:"d/m/Y H:i" }}</dd></div>
+        <div><dt class="text-ink-500">Obras do Paraná</dt><dd class="font-medium text-ink-900 tabular-nums">{{ sinc.totais.obras|intcomma }}</dd></div>
+      </dl>{% endif %}
+    </div>
+  </c-cartao>
+  <c-cartao titulo="Como cada obra é classificada">
+    {% include "obras/_explicacao_categorias.html" %}
+    <p class="mt-3 text-sm text-ink-600">"Órgão federal" é a obra executada diretamente por um órgão da União. "Prefeitura ou estado" é a obra executada por município ou estado com recurso federal transferido (convênio ou repasse).</p>
+  </c-cartao>
+  <c-cartao titulo="Correções aplicadas ao dado da fonte">
+    <ul class="list-disc space-y-1.5 pl-5 text-sm text-ink-700">
+      <li>Escolas e creches do FNDE que a fonte posiciona todas no centro de Curitiba são levadas ao município indicado no nome da obra.</li>
+      <li>Coordenadas fora do Paraná ou ausentes são trocadas pelo centro do município da obra.</li>
+      <li>Prazos com data anterior a 1990 (preenchimento da fonte) não entram no cálculo de atraso.</li>
+      <li>Valores previstos simbólicos (como R$ 0,01) são tratados como não informados.</li>
+    </ul>
+    <p class="mt-3 text-sm text-ink-600">Cada obra corrigida mostra no detalhe o que foi alterado.</p>
+  </c-cartao>
+  <c-cartao titulo="Últimas atualizações" corpo="">
+    <c-ui.table>
+      <caption class="sr-only">Últimas sincronizações</caption>
+      <thead><tr><th scope="col">Início</th><th scope="col">Resultado</th><th scope="col" class="text-right">Obras</th><th scope="col" class="text-right">Mudanças</th></tr></thead>
+      <tbody>{% for s in historico_sinc %}<tr>
+        <td class="whitespace-nowrap">{{ s.iniciada_em|date:"d/m/Y H:i" }}</td>
+        <td>{% if s.status == "ok" %}<c-ui.badge color="green">Concluída</c-ui.badge>{% elif s.status == "falha" %}<c-ui.badge color="red">Falhou</c-ui.badge>{% else %}<c-ui.badge color="ink">Em execução</c-ui.badge>{% endif %}</td>
+        <td class="text-right tabular-nums">{{ s.totais.obras|default:"—"|intcomma }}</td>
+        <td class="text-right tabular-nums">{{ s.totais.mudancas_registradas|default_if_none:"—"|intcomma }}</td>
+      </tr>{% endfor %}</tbody>
+    </c-ui.table>
+  </c-cartao>
 </div>
 {% endblock %}

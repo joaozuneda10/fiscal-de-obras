@@ -122,7 +122,7 @@ def lista(request):
         **_contexto_filtros(request, form, reverse("obras:lista")),
         "page_obj": pagina,
         "ordering": ordem,
-        "per_page_options": ",".join(map(str, POR_PAGINA)),
+        "per_page_options_list": POR_PAGINA,
         "sinc": _ultima_sincronizacao(),
         "url_mapa": reverse("obras:mapa") + ("?" + request.GET.urlencode() if request.GET else ""),
     }

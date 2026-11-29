@@ -3,7 +3,7 @@
 Mapa das obras federais no Paraná: onde há obras **paradas**, **atrasadas** ou **sem início**, separando as executadas por órgão federal das executadas por prefeitura ou estado com recurso federal (convênio ou repasse). Protótipo de uso interno, com identidade visual neutra.
 
 - Fonte: [Obrasgov.br](https://www.gov.br/obrasgov/pt-br) (MGI), pela API pública `api-publica.obrasgov.gestao.gov.br/obras/`.
-- Stack: Django 6, SQLite, [saep-ds](https://github.com/joaorighetto/saep-ds) v0.4.1 (com htmx 2), Leaflet 1.9.4 e Leaflet.markercluster 1.5.3 guardados em `obras/static/obras/vendor/`.
+- Stack: Django 6, SQLite, [django-cotton](https://github.com/wrabit/django-cotton) 2.9 e [django-cotton-ui](https://github.com/wrabit/django-cotton-ui) 0.3.4 (Tailwind CSS 4 e Alpine.js 3), htmx 2, Leaflet 1.9.4 e Leaflet.markercluster 1.5.3. Os JS de terceiros ficam em `obras/static/obras/vendor/`, sem CDN.
 - A tela nunca consulta a API na hora: lê a cópia local, atualizada pelo comando de sincronização.
 
 ## Rodar
@@ -28,8 +28,21 @@ Agende `python manage.py sync_obras` uma vez por dia. No Windows, pelo Agendador
 
 ```bash
 python manage.py test obras
-python ../saep-ds/scripts/lint_literals.py obras/static/obras/css/neutro.css
 ```
+
+### CSS (só para quem muda o visual)
+
+O CSS compilado (`obras/static/obras/css/app.css`) fica no repositório, então **rodar o site não precisa de Node**. Para mudar classes ou cores:
+
+```bash
+npm install
+npm run css          # compila assets/app.css (Tailwind 4) para obras/static/obras/css/app.css
+npm run css:watch    # recompila a cada mudança, durante o desenvolvimento
+npm run vendor       # recopia Alpine, htmx e os ícones Lucide para o projeto
+python manage.py cotton_ui_sources -o assets/cotton-ui.sources.css   # depois de atualizar o django-cotton-ui
+```
+
+Commite o `app.css` gerado junto com a mudança. O Tailwind só gera as classes que encontra nos templates, então classe montada por concatenação de texto não funciona.
 
 ## Como a sincronização protege o dado
 
@@ -78,11 +91,13 @@ Dias de atraso = data da sincronização menos o prazo final previsto, só para 
 - Obras lineares (rodovias do DNIT, por exemplo) costumam vir com o ponto da sede regional, não do trecho.
 - "Sem início" pode ser obra que não saiu do papel ou cadastro desatualizado pelo órgão; a tela diz isso.
 
-## Identidade neutra sobre o saep-ds
+## Visual neutro (django-cotton-ui)
 
-- `templates/saep_ds/`: sobrescreve `base.html`, `components/sidebar.html` e `components/topbar.html` do DS v0.4.1 para tirar o nome, o logotipo e o favicon do SAEP. Ao atualizar o DS, compare esses três arquivos com os originais.
-- `obras/static/obras/css/marca-neutra.css`: troca a cor da marca SAEP por cinza-ardósia. É a única exceção à regra de tokens; para adotar a identidade do cliente, troque só esse arquivo.
+- Trocado do saep-ds para django-cotton + django-cotton-ui em 29/11/2026, a pedido do usuário. A versão com o saep-ds está no PR #1.
+- `templates/base.html`: esqueleto das telas (menu lateral com o espaço pontilhado do logotipo, barra superior, cabeçalho). `templates/cotton/`: componentes do projeto (`<c-kpi>`, `<c-cartao>`, `<c-badge-categoria>`, `<c-campo-select>`, `<c-icone>`). Os do kit são usados como `<c-ui.card>`, `<c-ui.badge>`, `<c-ui.button>`, `<c-ui.table>`, `<c-ui.alert>`, `<c-ui.navlist>`.
+- `assets/app.css`: paleta neutra (o "ink" do kit trocado de zinco para ardósia, sem modo escuro) e as cores das situações (`--color-cat-*`). Para adotar a identidade do cliente, troque `--color-accent` e a paleta `ink` ali e recompile.
 - `FISCAL_NOME_PROJETO` (variável de ambiente) substitui o espaço pontilhado do logotipo por um nome.
-- Leaflet e Leaflet.markercluster são as únicas dependências JS fora do DS: o mapa não tem equivalente no design system.
-- Modo apresentação (botão no mapa): esconde a barra lateral e mostra o espaço do logotipo na barra superior.
-- Proposta para o DS (não feita aqui): um bloco ou parâmetro de marca (`SAEP_DS["BRAND"]` com nome, logotipo e favicon) evitaria sobrescrever `base.html`, `sidebar.html` e `topbar.html` em cada projeto neutro.
+- Modo apresentação (botão no mapa): esconde o menu lateral e mostra o espaço do logotipo na barra superior.
+- Caixas de seleção dos filtros: componente próprio (`<c-campo-select>` com `obras/static/obras/js/campos.js`, em Alpine), no visual do kit, com busca nas listas longas (municípios, órgãos). O kit não tem uma seleção simples que guarde valor e rótulo e avise o HTMX da troca. O `<select>` nativo fica por baixo e guarda o valor; sem JavaScript, ele aparece e funciona sozinho.
+- Ícones: [Lucide](https://lucide.dev) (licença ISC), copiados para `obras/templates/icones/`.
+- O django-cotton-ui ainda não chegou à versão 1: ao atualizar, confira as telas, porque pode haver mudança incompatível. A versão está fixada em `requirements.txt`.

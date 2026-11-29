@@ -1,0 +1,8 @@
+{# Cabeçalho ordenável. Parâmetros: campo, rotulo, ordering. Mantém os filtros e volta à página 1. #}
+{% with desc="-"|add:campo %}
+<th scope="col" aria-sort="{% if ordering == campo %}ascending{% elif ordering == desc %}descending{% else %}none{% endif %}">
+  <a href="{% if ordering == desc %}{% querystring ordem=campo page=None %}{% else %}{% querystring ordem=desc page=None %}{% endif %}" class="inline-flex items-center gap-1 hover:text-ink-900">{{ rotulo }}
+    {% if ordering == campo %}<c-icone nome="chevron-up" class="size-3.5" />{% elif ordering == desc %}<c-icone nome="chevron-down" class="size-3.5" />{% else %}<c-icone nome="chevrons-up-down" class="size-3.5 opacity-50" />{% endif %}
+  </a>
+</th>
+{% endwith %}

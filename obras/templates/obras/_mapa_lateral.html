@@ -1,18 +1,14 @@
 {% load humanize %}
-<aside id="mapa-lateral" class="saep-stack"{% if oob %} hx-swap-oob="true"{% endif %}>
-  <section class="saep-card" aria-labelledby="ranking-titulo">
-    <header class="saep-card__header"><h2 class="saep-card__title" id="ranking-titulo">Municípios com mais obras mostradas</h2></header>
-    <div class="saep-card__body">
-      {% if ranking %}<ol class="fiscal-ranking">{% for m in ranking %}<li>
-        <a href="{{ m.url }}">{{ m.municipio__nome }}</a><span class="saep-u-num">{{ m.n|intcomma }}</span>
-        <span class="fiscal-ranking__barra" style="--fiscal-pct: {{ m.pct }}%" aria-hidden="true"></span>
-      </li>{% endfor %}</ol>
-      {% else %}<p>Nenhuma obra com estes filtros.</p>{% endif %}
-    </div>
-  </section>
-  <section class="saep-card" aria-labelledby="explica-titulo">
-    <header class="saep-card__header"><h2 class="saep-card__title" id="explica-titulo">Como cada obra é classificada</h2></header>
-    <div class="saep-card__body">{% include "obras/_explicacao_categorias.html" %}</div>
-    <footer class="saep-card__footer"><a class="saep-btn saep-btn--text saep-btn--small" href="{% url 'obras:sobre' %}">Sobre os dados</a></footer>
-  </section>
+<aside id="mapa-lateral" class="space-y-6"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <c-cartao titulo="Municípios com mais obras mostradas">
+    {% if ranking %}<ol class="space-y-2.5">{% for m in ranking %}<li class="text-sm">
+      <div class="flex items-baseline justify-between gap-2"><a href="{{ m.url }}" class="truncate text-ink-800 underline-offset-2 hover:underline">{{ m.municipio__nome }}</a><span class="tabular-nums font-medium text-ink-900">{{ m.n|intcomma }}</span></div>
+      <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true"><div class="h-full rounded-full bg-ink-700" style="width: {{ m.pct }}%"></div></div>
+    </li>{% endfor %}</ol>
+    {% else %}<p class="text-sm text-ink-600">Nenhuma obra com estes filtros.</p>{% endif %}
+  </c-cartao>
+  <c-cartao titulo="Como cada obra é classificada">
+    {% include "obras/_explicacao_categorias.html" %}
+    <a href="{% url 'obras:sobre' %}" class="mt-4 inline-block text-sm font-medium text-ink-700 underline-offset-2 hover:underline">Sobre os dados</a>
+  </c-cartao>
 </aside>

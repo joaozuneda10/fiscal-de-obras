@@ -1,7 +1,0 @@
-{# Sobrescreve a barra superior do DS v0.4.1: contexto neutro e data dos dados no lugar do menu de usuário. #}
-<header class="saep-topbar">
-  <a href="#saep-sidebar" class="saep-icon-btn saep-icon-btn--inverse saep-topbar__menu" data-saep-drawer-toggle aria-controls="saep-sidebar" aria-expanded="false" aria-label="Abrir menu">{% include "saep_ds/components/icon.html" with name="menu" %}</a>
-  <span class="fiscal-topo-marca" aria-hidden="true">Espaço para o logotipo</span>
-  <div class="saep-app-context"><span>Fiscalização</span>{% include "saep_ds/components/icon.html" with name="chevron-right" %}<strong>{{ saep.app_name }}</strong></div>
-  <div class="saep-topbar__end">{% if sinc %}<span class="fiscal-fonte">{% include "saep_ds/components/icon.html" with name="refresh-cw" size="sm" %} Dados do Obrasgov.br de {{ sinc.data_atualizacao_fonte|default:sinc.concluida_em|date:"d/m/Y" }}</span>{% endif %}</div>
-</header>

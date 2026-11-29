@@ -1,3 +1,4 @@
 Django>=6.0,<6.1
-# Design system (repositório privado; exige acesso a joaorighetto/saep-ds).
-saep-ds @ git+https://github.com/joaorighetto/saep-ds@v0.4.1
+# Componentes de template e kit de UI (Tailwind 4 + Alpine). O CSS compilado fica em obras/static.
+django-cotton==2.9.0
+django-cotton-ui==0.3.4

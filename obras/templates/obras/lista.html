@@ -1,7 +1,9 @@
-{% extends "saep_ds/layouts/list.html" %}
+{% extends "base.html" %}
 {% block title %}Lista de obras{% endblock %}
-{% block page_eyebrow %}<span class="saep-page-eyebrow">Obras federais no Paraná</span>{% endblock %}
+{% block eyebrow %}<p class="text-xs font-semibold tracking-wider text-ink-500 uppercase">Obras federais no Paraná</p>{% endblock %}
 {% block page_title %}Lista de obras{% endblock %}
-{% block page_actions %}<a class="saep-btn saep-btn--outlined" href="{{ url_mapa }}">{% include "saep_ds/components/icon.html" with name="map-pin" %}Ver no mapa</a>{% endblock %}
-{% block filters %}{% include "obras/_filtros.html" with alvo="lista-resultados" acao=request.path %}{% endblock %}
-{% block results %}{% include "obras/_lista_resultados.html" %}{% endblock %}
+{% block actions %}<c-ui.button href="{{ url_mapa }}" class="inline-flex! items-center gap-2"><c-icone nome="map-pin" class="size-4" />Ver no mapa</c-ui.button>{% endblock %}
+{% block content %}
+{% include "obras/_filtros.html" with alvo="lista-resultados" acao=request.path %}
+{% include "obras/_lista_resultados.html" %}
+{% endblock %}
