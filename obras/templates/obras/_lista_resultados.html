@@ -1,0 +1,63 @@
+{% load humanize obras_formato %}
+{# hx-boost: ordenação e paginação trocam só este bloco e mantêm os filtros na URL. #}
+<div id="lista-resultados" hx-boost="true" hx-target="#lista-resultados" hx-swap="outerHTML" class="transition-opacity [&.htmx-request]:opacity-60">
+{# Ligados à barra de filtros pelo atributo form: trocados a cada resposta, mantêm a ordem e as linhas por página quando um filtro muda. #}
+<input type="hidden" name="ordem" value="{{ ordering }}" form="filtros-obras">
+{% if page_obj.paginator.count %}
+<div class="overflow-hidden rounded-box border border-box-border bg-surface shadow-[var(--shadow-box)]">
+  <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-200 px-4 py-3">
+    <h2 class="font-semibold text-ink-900">Obras mostradas</h2>
+    <p class="text-sm text-ink-600"><strong class="text-ink-900 tabular-nums">{{ page_obj.paginator.count|intcomma }}</strong> obra{{ page_obj.paginator.count|pluralize }}</p>
+  </div>
+  <c-ui.table>
+    <caption class="sr-only">Obras com os filtros escolhidos</caption>
+    <thead><tr>
+      {% include "obras/_th_ordem.html" with campo="nome" rotulo="Obra" %}
+      <th scope="col">Município</th>
+      <th scope="col">Situação</th>
+      {% include "obras/_th_ordem.html" with campo="dias_atraso" rotulo="Dias de atraso" %}
+      {% include "obras/_th_ordem.html" with campo="percentual_fisico" rotulo="Execução física" %}
+      {% include "obras/_th_ordem.html" with campo="valor_previsto" rotulo="Valor previsto" %}
+      <th scope="col">Quem executa</th>
+    </tr></thead>
+    <tbody>
+    {% for obra in page_obj %}
+      <tr>
+        <td class="max-w-md"><a href="{% url 'obras:detalhe' obra.id_projeto %}" class="font-medium text-ink-900 underline-offset-2 hover:underline" hx-boost="false">{{ obra.nome|truncatechars:90 }}</a><span class="block text-xs text-ink-500">{{ obra.orgao_responsavel|title }}</span></td>
+        <td>{{ obra.municipio.nome|default:"Não identificado" }}</td>
+        <td class="whitespace-nowrap"><c-badge-categoria :obra="obra" /></td>
+        <td class="text-right tabular-nums">{{ obra.dias_atraso|default_if_none:"—"|intcomma }}</td>
+        <td class="text-right tabular-nums">{{ obra.percentual_fisico|percentual }}</td>
+        <td class="text-right whitespace-nowrap tabular-nums">{{ obra.valor_previsto|reais }}</td>
+        <td>{{ obra.get_tipo_execucao_display }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </c-ui.table>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-ink-200 px-4 py-3 text-sm">
+    <label class="flex items-center gap-2 text-ink-600">Linhas por página
+      <select name="por_pagina" form="filtros-obras" hx-get="{{ request.path }}" hx-include="#filtros-obras" hx-push-url="true" class="rounded-control border border-ink-300 bg-white py-1 pr-7 pl-2 text-sm focus-ring">
+        {% for n in per_page_options_list %}<option value="{{ n }}"{% if n == page_obj.paginator.per_page %} selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select>
+    </label>
+    <p class="text-ink-600 tabular-nums">{{ page_obj.start_index|intcomma }}–{{ page_obj.end_index|intcomma }} de {{ page_obj.paginator.count|intcomma }}</p>
+    <nav aria-label="Paginação"><ul class="flex items-center gap-1">
+      <li>{% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}" class="inline-flex h-9 min-w-9 items-center justify-center rounded-control px-2 text-ink-600 hover:bg-ink-100 focus-ring" aria-label="Página anterior"><c-icone nome="chevron-left" class="size-4" /></a>{% else %}<span class="inline-flex h-9 min-w-9 items-center justify-center px-2 text-ink-300" aria-hidden="true"><c-icone nome="chevron-left" class="size-4" /></span>{% endif %}</li>
+      {% for num in page_obj|elided_page_range %}
+        {% if num == "..." %}<li class="px-1 text-ink-400" aria-hidden="true">…</li>
+        {% elif num == page_obj.number %}<li><a href="{% querystring page=num %}" aria-current="page" class="inline-flex h-9 min-w-9 items-center justify-center rounded-control bg-accent px-3 text-accent-foreground tabular-nums">{{ num }}</a></li>
+        {% else %}<li><a href="{% querystring page=num %}" class="inline-flex h-9 min-w-9 items-center justify-center rounded-control px-3 text-ink-600 tabular-nums hover:bg-ink-100 focus-ring">{{ num }}</a></li>{% endif %}
+      {% endfor %}
+      <li>{% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}" class="inline-flex h-9 min-w-9 items-center justify-center rounded-control px-2 text-ink-600 hover:bg-ink-100 focus-ring" aria-label="Próxima página"><c-icone nome="chevron-right" class="size-4" /></a>{% else %}<span class="inline-flex h-9 min-w-9 items-center justify-center px-2 text-ink-300" aria-hidden="true"><c-icone nome="chevron-right" class="size-4" /></span>{% endif %}</li>
+    </ul></nav>
+  </div>
+</div>
+{% else %}
+<div class="rounded-box border border-dashed border-ink-300 bg-surface px-6 py-12 text-center">
+  <p class="font-semibold text-ink-900">Nenhuma obra com estes filtros</p>
+  <p class="mt-1 text-sm text-ink-600">Tente outra combinação ou limpe os filtros.</p>
+  <c-ui.button href="{{ filter_clear_url }}" class="mt-4" hx-boost="false">Limpar filtros</c-ui.button>
+</div>
+{% endif %}
+</div>
+{% if request.headers.HX_Request %}{% include "obras/_filtros_ativos.html" with oob=True %}{% endif %}

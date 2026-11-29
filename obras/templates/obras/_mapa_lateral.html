@@ -1,0 +1,14 @@
+{% load humanize %}
+<aside id="mapa-lateral" class="space-y-6"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <c-cartao titulo="Municípios com mais obras mostradas">
+    {% if ranking %}<ol class="space-y-2.5">{% for m in ranking %}<li class="text-sm">
+      <div class="flex items-baseline justify-between gap-2"><a href="{{ m.url }}" class="truncate text-ink-800 underline-offset-2 hover:underline">{{ m.municipio__nome }}</a><span class="tabular-nums font-medium text-ink-900">{{ m.n|intcomma }}</span></div>
+      <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true"><div class="h-full rounded-full bg-ink-700" style="width: {{ m.pct }}%"></div></div>
+    </li>{% endfor %}</ol>
+    {% else %}<p class="text-sm text-ink-600">Nenhuma obra com estes filtros.</p>{% endif %}
+  </c-cartao>
+  <c-cartao titulo="Como cada obra é classificada">
+    {% include "obras/_explicacao_categorias.html" %}
+    <a href="{% url 'obras:sobre' %}" class="mt-4 inline-block text-sm font-medium text-ink-700 underline-offset-2 hover:underline">Sobre os dados</a>
+  </c-cartao>
+</aside>

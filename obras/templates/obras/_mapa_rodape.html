@@ -1,0 +1,5 @@
+{% load humanize %}
+<div id="mapa-rodape" class="space-y-1 text-sm text-ink-600"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <p>Os círculos com número agrupam obras próximas. O anel mostra quanto de cada situação há no grupo. Aproxime o mapa para ver cada obra.</p>
+  {% if fora_do_mapa %}<p>{{ fora_do_mapa|intcomma }} obra{{ fora_do_mapa|pluralize }} mostrada{{ fora_do_mapa|pluralize }} não aparece{{ fora_do_mapa|pluralize:"m" }} no mapa por falta de localização confiável; ela{{ fora_do_mapa|pluralize }} est{{ fora_do_mapa|pluralize:"á,ão" }} na <a class="font-medium text-ink-900 underline" href="{{ url_lista }}">lista</a>.</p>{% endif %}
+</div>

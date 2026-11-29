@@ -1,0 +1,17 @@
+{% load humanize obras_formato %}
+{# Contêiner trocado pelo HTMX a cada filtro. Rodapé, lateral, chips e anúncio vão por OOB. #}
+<div id="mapa-resultados" class="transition-opacity [&.htmx-request]:opacity-60">
+  <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <c-kpi rotulo="Obras paradas" icone="circle-x" valor="{{ ind.paradas|intcomma }}" meta="Paralisadas ou inacabadas" nivel="erro" href="{{ urls_kpi.parada }}" />
+    <c-kpi rotulo="Obras atrasadas" icone="clock" valor="{{ ind.atrasadas|intcomma }}" meta="{{ meta_atrasadas }}" nivel="alerta" href="{{ urls_kpi.atrasada }}" />
+    <c-kpi rotulo="Sem início (a confirmar)" icone="circle-alert" valor="{{ ind.sem_inicio|intcomma }}" meta="Prazo vencido; pode ser cadastro desatualizado" href="{{ urls_kpi.sem_inicio }}" />
+    <c-kpi rotulo="Valor das obras mostradas" icone="landmark" valor="{{ ind.valor|reais_curto }}" meta="{{ ind.total|intcomma }} obras mostradas" />
+  </div>
+  {{ dados_mapa|json_script:"obras-dados" }}
+</div>
+{% if parcial %}
+  {% include "obras/_mapa_lateral.html" with oob=True %}
+  {% include "obras/_mapa_rodape.html" with oob=True %}
+  {% include "obras/_filtros_ativos.html" with oob=True %}
+  <p id="mapa-anuncio" hx-swap-oob="innerHTML">{% include "obras/_mapa_anuncio.html" %}</p>
+{% endif %}

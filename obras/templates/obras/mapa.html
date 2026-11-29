@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Mapa das obras{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'obras/vendor/leaflet/leaflet.css' %}">
+<link rel="stylesheet" href="{% static 'obras/vendor/markercluster/MarkerCluster.css' %}">
+<script src="{% static 'obras/vendor/leaflet/leaflet.js' %}" defer></script>
+<script src="{% static 'obras/vendor/markercluster/leaflet.markercluster.js' %}" defer></script>
+<script src="{% static 'obras/js/mapa.js' %}" defer></script>
+{% endblock %}
+{% block eyebrow %}<p class="text-xs font-semibold tracking-wider text-ink-500 uppercase">Obras federais no Paraná</p>{% endblock %}
+{% block page_title %}Onde há obras paradas ou atrasadas{% endblock %}
+{% block subtitle %}<p class="text-ink-600">Obras com recurso federal no estado, do cadastro oficial Obrasgov.br. Clique num município para filtrar.</p>{% endblock %}
+{% block actions %}
+<button type="button" data-fiscal-apresentacao aria-pressed="false" hidden class="hidden items-center gap-2 rounded-button px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-100 focus-ring lg:inline-flex"><c-icone nome="presentation" class="size-4" /><span data-fiscal-apresentacao-rotulo>Modo apresentação</span></button>
+<c-ui.button href="{{ url_lista }}" class="inline-flex! items-center gap-2"><c-icone nome="file-text" class="size-4" />Ver em lista</c-ui.button>
+{% endblock %}
+{% block content %}
+{% include "obras/_filtros.html" with alvo="mapa-resultados" acao=request.path %}
+{% include "obras/_mapa_resultados.html" %}
+<div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+  <div class="space-y-3">
+    <div class="overflow-hidden rounded-box border border-box-border bg-white shadow-[var(--shadow-box)]">
+      <div id="mapa-obras" class="fiscal-mapa" data-malha="{% static 'obras/municipios-pr.geojson' %}" role="region" aria-label="Mapa das obras filtradas. A mesma informação está na lista de obras."></div>
+    </div>
+    {% include "obras/_mapa_rodape.html" %}
+  </div>
+  {% include "obras/_mapa_lateral.html" %}
+</div>
+<p id="mapa-anuncio" class="sr-only" aria-live="polite">{% include "obras/_mapa_anuncio.html" %}</p>
+{% endblock %}

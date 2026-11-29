@@ -1,0 +1,15 @@
+{% load humanize obras_formato %}
+<div class="fiscal-resumo space-y-2">
+  <c-badge-categoria :obra="obra" />
+  <p class="font-semibold text-ink-900">{{ obra.nome|truncatechars:120 }}</p>
+  <dl>
+    <div><dt>Município</dt><dd>{{ obra.municipio.nome|default:"Não identificado" }}</dd></div>
+    <div><dt>Órgão</dt><dd>{{ obra.orgao_responsavel|title|truncatechars:60 }}</dd></div>
+    <div><dt>Quem executa</dt><dd>{{ obra.get_tipo_execucao_display }}</dd></div>
+    <div><dt>Valor previsto</dt><dd class="tabular-nums">{{ obra.valor_previsto|reais_curto_ou_vazio }}</dd></div>
+    {% if obra.dias_atraso is not None %}<div><dt>Atraso</dt><dd class="tabular-nums">{{ obra.dias_atraso|intcomma }} dias</dd></div>{% endif %}
+    <div><dt>Execução física</dt><dd class="tabular-nums">{{ obra.percentual_fisico|percentual }}</dd></div>
+  </dl>
+  {% if obra.origem_localizacao != "fonte" %}<p class="text-ink-500">Localização aproximada: centro do município.</p>{% endif %}
+  <a href="{% url 'obras:detalhe' obra.id_projeto %}" class="inline-block font-medium text-ink-900 underline">Ver detalhes da obra</a>
+</div>

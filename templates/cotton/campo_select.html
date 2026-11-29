@@ -1,0 +1,46 @@
+{% load l10n %}<c-vars :campo uid="filtros-obras" />
+{# Filtro de lista. Sem JS: o <select> nativo. Com JS (static/obras/js/campos.js): caixa no visual do kit, com busca nas listas longas. #}
+{# unlocalize: sem ponto de milhar no código IBGE e no ano. #}
+<div class="relative min-w-0" x-data="fiscalSelect" x-id="['opcao']" @keydown.escape.stop="fechar(true)" @click.outside="fechar(false)" @keydown="repassarTecla($event)">
+  <label id="{{ uid }}-{{ campo.name }}-rotulo" for="{{ uid }}-{{ campo.name }}" @click="if (pronto) { $event.preventDefault(); $refs.botao.focus() }" class="mb-1 block text-sm font-medium text-ink-700">{{ campo.label }}</label>
+  <select x-ref="nativo" name="{{ campo.name }}" id="{{ uid }}-{{ campo.name }}" :class="pronto && 'sr-only'" :tabindex="pronto ? -1 : 0" :aria-hidden="pronto" class="block w-full appearance-none rounded-control border border-ink-300 bg-white bg-[right_0.625rem_center] bg-no-repeat py-2 pr-9 pl-3 text-sm text-ink-900 shadow-[var(--shadow-input)] focus-ring" style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2364748b%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e'); background-size: 1rem;">
+    {% for valor, rotulo in campo.field.choices %}<option value="{{ valor|unlocalize }}"{% if campo.value|stringformat:"s" == valor|stringformat:"s" %} selected{% endif %}>{{ rotulo|unlocalize }}</option>{% endfor %}
+  </select>
+  <button type="button" x-ref="botao" x-show="pronto" x-cloak @click="alternar()" @keydown.down.prevent="abrir()" @keydown.up.prevent="abrir()"
+          aria-haspopup="listbox" :aria-expanded="aberto" aria-labelledby="{{ uid }}-{{ campo.name }}-rotulo {{ uid }}-{{ campo.name }}-valor"
+          :class="aberto && 'border-accent! ring-[length:var(--focus-ring-width)] ring-[var(--focus-ring-color)]'"
+          class="flex w-full items-center justify-between gap-2 rounded-control border border-ink-300 bg-white py-2 pr-2.5 pl-3 text-left text-sm text-ink-900 shadow-[var(--shadow-input)] transition-colors hover:border-ink-400 focus-ring">
+    <span id="{{ uid }}-{{ campo.name }}-valor" class="truncate" x-text="rotuloAtual"></span>
+    <svg class="size-4 shrink-0 text-ink-500 transition-transform" :class="aberto && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div x-show="aberto" x-cloak
+       x-transition:enter="transition ease-out duration-100" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+       x-transition:leave="transition ease-in duration-75" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+       class="absolute z-50 mt-1 w-full min-w-60 overflow-hidden rounded-box border border-box-border bg-white shadow-lg">
+    <div x-show="comBusca" class="border-b border-ink-100 p-2">
+      <div class="relative">
+        <c-icone nome="search" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-400" />
+        <input x-ref="busca" x-model="busca" @change.stop type="text" autocomplete="off" placeholder="Buscar {{ campo.label|lower }}"
+               role="combobox" aria-autocomplete="list" :aria-expanded="aberto" :aria-controls="$id('opcao') + '-lista'" :aria-activedescendant="filtradas.length ? idOpcao(destaque) : null"
+               aria-label="Buscar {{ campo.label|lower }}"
+               @keydown.down.prevent="mover(1)" @keydown.up.prevent="mover(-1)" @keydown.enter.prevent="escolherDestacada()" @keydown.tab="fechar(false)"
+               class="w-full rounded-control border border-ink-300 py-1.5 pr-2 pl-8 text-sm placeholder:text-ink-400 focus-ring">
+      </div>
+    </div>
+    <ul x-ref="lista" role="listbox" tabindex="-1" :id="$id('opcao') + '-lista'" aria-labelledby="{{ uid }}-{{ campo.name }}-rotulo"
+        :aria-activedescendant="!comBusca && filtradas.length ? idOpcao(destaque) : null"
+        @keydown.down.prevent="mover(1)" @keydown.up.prevent="mover(-1)" @keydown.enter.prevent="escolherDestacada()" @keydown.space.prevent="escolherDestacada()" @keydown.tab="fechar(false)"
+        class="max-h-72 overflow-y-auto py-1 outline-none">
+      <template x-for="(op, i) in filtradas" :key="op.valor">
+        <li role="option" :id="idOpcao(i)" :aria-selected="op.valor === valor" :data-destaque="i === destaque"
+            @click="escolher(op)" @mousemove="destaque = i"
+            :class="{ 'bg-ink-100': i === destaque, 'font-semibold text-ink-900': op.valor === valor }"
+            class="flex cursor-pointer items-center justify-between gap-3 px-3 py-2 text-sm text-ink-800">
+          <span x-text="op.rotulo"></span>
+          <svg x-show="op.valor === valor" class="size-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        </li>
+      </template>
+      <li x-show="!filtradas.length" class="px-3 py-4 text-center text-sm text-ink-500">Nada encontrado</li>
+    </ul>
+  </div>
+</div>
