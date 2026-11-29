@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 from django.test import SimpleTestCase
 
+from obras.sync.limite_pr import dentro_do_pr
 from obras.sync.normalizacao import categoria, municipio_pelo_nome, normalizar, normalizar_nome, ponto_wkt, tipo_execucao
 
 from .fixtures import geometria, projeto
@@ -43,6 +44,23 @@ class CoordenadaTest(SimpleTestCase):
         self.assertEqual((campos["lat"], campos["lon"]), (UMUARAMA.lat, UMUARAMA.lon))
         self.assertEqual(campos["origem_localizacao"], "centro_municipio")
         self.assertTrue(any("fora do Paraná" in a for a in alertas))
+
+    def test_coordenada_na_argentina_dentro_do_retangulo_do_pr_e_recusada(self):
+        # Caso real (obra 48240.41-45): o ponto cai perto de Andresito, na Argentina, que
+        # fica dentro do retângulo em volta do PR. Sem município, a obra sai do mapa.
+        campos, _, alertas = rodar(projeto(pins=[{"pin": "POINT (-54.18326 -25.8358)"}]), geos=[])
+        self.assertIsNone(campos["lat"])
+        self.assertEqual(campos["origem_localizacao"], "sem")
+        campos, _, alertas = rodar(projeto(pins=[{"pin": "POINT (-54.18326 -25.8358)"}]))
+        self.assertEqual(campos["origem_localizacao"], "centro_municipio")
+        self.assertTrue(any("fora do Paraná" in a for a in alertas))
+
+    def test_limite_pelo_desenho_do_estado(self):
+        self.assertTrue(dentro_do_pr(-49.27, -25.43))     # Curitiba
+        self.assertTrue(dentro_do_pr(-54.588, -25.408))   # Itaipu, na divisa (tolerância)
+        self.assertFalse(dentro_do_pr(-54.62, -25.51))    # Ciudad del Este, Paraguai
+        self.assertFalse(dentro_do_pr(-48.85, -26.30))    # Joinville, SC
+        self.assertFalse(dentro_do_pr(-53.98694, -25.71555))  # Argentina
 
     def test_sem_coordenada_nem_municipio_fica_fora_do_mapa(self):
         campos, codigos, _ = rodar(projeto(pins=[]), geos=[])
