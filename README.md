@@ -81,7 +81,7 @@ Dias de atraso = data da sincronização menos o prazo final previsto, só para 
 
 - Coordenada lida do campo WKT `pin`: os campos `latitude`/`longitude` vêm quebrados em ~770 registros.
 - SIMEC-FNDE: 1.227 escolas e creches vêm no mesmo ponto no centro de Curitiba e com a geometria marcada como Curitiba. O município é tirado do fim do nome da obra ("Escola X - Cambira - PR") e a obra vai para o centro desse município. Sem município no nome, a obra fica fora do mapa e sem município (cerca de 410 obras), em vez de inflar Curitiba.
-- Coordenada fora do Paraná ou ausente: centro do município da obra.
+- Coordenada fora do Paraná ou ausente: centro do município da obra; sem município, a obra fica fora do mapa. "Fora do Paraná" é fora do desenho dos 399 municípios (malha do IBGE), com tolerância de cerca de 1,5 km na divisa, porque a malha é simplificada. Até 29/11/2026 o teste era um retângulo em volta do estado, que deixava passar pontos na Argentina, no Paraguai, em SC e em SP.
 - Prazo anterior a 1990 (há prazos em 1900): sem cálculo de atraso.
 - Valor previsto abaixo de R$ 1 (o SIMEC-FNDE informa R$ 0,01): não informado.
 

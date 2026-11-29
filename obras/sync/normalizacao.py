@@ -10,10 +10,11 @@ import unicodedata
 from datetime import date
 from decimal import Decimal
 
+from .limite_pr import dentro_do_pr
+
 # Ponto em que a fonte joga obras do SIMEC-FNDE sem coordenada própria (centro de Curitiba).
 PONTO_GENERICO_FNDE = (-49.27306, -25.42778)
 # Caixa envolvente do Paraná, com folga.
-LIMITES_PR = {"lon": (-54.70, -47.95), "lat": (-26.75, -22.45)}
 # Datas anteriores a isto são preenchimento da fonte (há prazos em 1900), não prazos reais.
 DATA_MINIMA_VALIDA = date(1990, 1, 1)
 # Valores simbólicos (o SIMEC-FNDE informa R$ 0,01) não são valor previsto.
@@ -50,10 +51,6 @@ def ponto_wkt(pins):
         if m:
             return float(m[1]), float(m[2])
     return None
-
-
-def dentro_do_pr(lon, lat):
-    return LIMITES_PR["lon"][0] <= lon <= LIMITES_PR["lon"][1] and LIMITES_PR["lat"][0] <= lat <= LIMITES_PR["lat"][1]
 
 
 def municipio_pelo_nome(nome_obra, municipios_por_nome):
