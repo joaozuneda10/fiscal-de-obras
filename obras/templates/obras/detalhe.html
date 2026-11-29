@@ -1,73 +1,71 @@
-{% extends "saep_ds/layouts/detail.html" %}
+{% extends "base.html" %}
 {% load humanize obras_formato %}
 {% block title %}{{ obra.nome|truncatechars:60 }}{% endblock %}
-{% block page_eyebrow %}<span class="saep-page-eyebrow">Obra {{ obra.id_projeto }}</span>{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="Caminho" class="text-sm"><ol class="flex flex-wrap items-center gap-1.5 text-ink-500">
+  {% for rotulo, url in breadcrumbs %}<li class="flex items-center gap-1.5">{% if url %}<a href="{{ url }}" class="hover:text-ink-900 hover:underline">{{ rotulo }}</a><c-icone nome="chevron-right" class="size-3.5 text-ink-400" />{% else %}<span aria-current="page" class="text-ink-700">{{ rotulo }}</span>{% endif %}</li>{% endfor %}
+</ol></nav>
+{% endblock %}
+{% block eyebrow %}<p class="text-xs font-semibold tracking-wider text-ink-500 uppercase">Obra {{ obra.id_projeto }}</p>{% endblock %}
 {% block page_title %}{{ obra.nome }}{% endblock %}
-{% block page_subtitle_wrap %}<p class="saep-page-header__subtitle">{% include "obras/_badge_categoria.html" %} · {{ obra.get_tipo_execucao_display }} · {{ obra.municipio.nome|default:"Município não identificado" }}</p>{% endblock %}
-{% block status %}
+{% block subtitle %}<p class="flex flex-wrap items-center gap-2 text-ink-600"><c-badge-categoria :obra="obra" /><span>{{ obra.get_tipo_execucao_display }}</span><span aria-hidden="true">·</span><span>{{ obra.municipio.nome|default:"Município não identificado" }}</span></p>{% endblock %}
+{% block content %}
 {% if obra.alertas %}
-<div class="saep-alert saep-alert--warning" role="status">{% include "saep_ds/components/icon.html" with name="triangle-alert" %}<div class="saep-alert__body"><p class="saep-alert__title">Tratamento aplicado ao dado da fonte</p>
-  <ul>{% for a in obra.alertas %}<li>{{ a }}</li>{% endfor %}</ul></div></div>
+<c-ui.alert variant="warning" title="Tratamento aplicado ao dado da fonte"><ul class="list-disc space-y-0.5 pl-5">{% for a in obra.alertas %}<li>{{ a }}</li>{% endfor %}</ul></c-ui.alert>
 {% endif %}
 {% if not obra.ativa_na_fonte %}
-<div class="saep-alert saep-alert--error" role="status">{% include "saep_ds/components/icon.html" with name="circle-alert" %}<div class="saep-alert__body"><p class="saep-alert__title">Esta obra saiu da base do Obrasgov.br</p><p>O registro é mantido aqui para auditoria, com os dados da última vez em que apareceu na fonte.</p></div></div>
+<c-ui.alert variant="error" title="Esta obra saiu da base do Obrasgov.br">O registro é mantido aqui para auditoria, com os dados da última vez em que apareceu na fonte.</c-ui.alert>
 {% endif %}
-{% endblock %}
-{% block main %}
-<section class="saep-card" aria-labelledby="t-prazo">
-  <header class="saep-card__header"><h2 class="saep-card__title" id="t-prazo">Prazo e execução</h2></header>
-  <div class="saep-card__body"><dl class="saep-dl">
-    <div class="saep-dl__item"><dt>Situação na fonte</dt><dd>{{ obra.situacao_fonte }}</dd></div>
-    <div class="saep-dl__item"><dt>Início previsto</dt><dd>{{ obra.dt_inicio_prevista|date:"d/m/Y"|default:"Não informado" }}</dd></div>
-    <div class="saep-dl__item"><dt>Fim previsto</dt><dd>{{ obra.dt_fim_prevista|date:"d/m/Y"|default:"Não informado" }}</dd></div>
-    <div class="saep-dl__item"><dt>Dias de atraso</dt><dd class="saep-u-num">{{ obra.dias_atraso|default_if_none:"—"|intcomma }}</dd></div>
-    <div class="saep-dl__item"><dt>Execução física</dt><dd class="saep-u-num">{{ obra.percentual_fisico|percentual }}{% if obra.dt_atualizacao_fisico %} <small class="saep-u-text-secondary">(informada em {{ obra.dt_atualizacao_fisico|date:"d/m/Y" }})</small>{% endif %}</dd></div>
-    <div class="saep-dl__item"><dt>Prazo na execução física</dt><dd>{{ obra.dt_fim_execucao|date:"d/m/Y"|default:"Não informado" }}</dd></div>
-    {% if obra.justificativa_paralisacao %}<div class="saep-dl__item"><dt>Justificativa da paralisação</dt><dd>{{ obra.justificativa_paralisacao }}</dd></div>{% endif %}
-  </dl></div>
-</section>
-<section class="saep-card" aria-labelledby="t-recurso">
-  <header class="saep-card__header"><h2 class="saep-card__title" id="t-recurso">Recurso e responsáveis</h2></header>
-  <div class="saep-card__body"><dl class="saep-dl">
-    <div class="saep-dl__item"><dt>Valor previsto</dt><dd class="saep-u-num">{{ obra.valor_previsto|reais }}</dd></div>
-    <div class="saep-dl__item"><dt>Execução</dt><dd>{{ obra.get_tipo_execucao_display }}</dd></div>
-    <div class="saep-dl__item"><dt>Órgão responsável</dt><dd>{{ obra.orgao_responsavel|title }}</dd></div>
-    <div class="saep-dl__item"><dt>Executor</dt><dd>{{ obra.executor|default:"Não informado" }}</dd></div>
-    {% if obra.repassador %}<div class="saep-dl__item"><dt>Repassador</dt><dd>{{ obra.repassador }}</dd></div>{% endif %}
-    <div class="saep-dl__item"><dt>Municípios</dt><dd>{% for m in obra.municipios.all %}{{ m.nome }}{% if not forloop.last %}, {% endif %}{% empty %}Não identificado{% endfor %}</dd></div>
-  </dl></div>
-</section>
-{% if obra.descricao %}
-<section class="saep-card" aria-labelledby="t-desc">
-  <header class="saep-card__header"><h2 class="saep-card__title" id="t-desc">Descrição informada pelo órgão</h2></header>
-  <div class="saep-card__body"><p>{{ obra.descricao|linebreaksbr }}</p></div>
-</section>
-{% endif %}
-{% endblock %}
-{% block aside %}
-<section class="saep-card" aria-labelledby="t-fonte">
-  <header class="saep-card__header"><h2 class="saep-card__title" id="t-fonte">Fonte</h2></header>
-  <div class="saep-card__body"><dl class="saep-dl">
-    <div class="saep-dl__item"><dt>Base</dt><dd>Obrasgov.br (Ministério da Gestão)</dd></div>
-    <div class="saep-dl__item"><dt>ID do projeto</dt><dd class="saep-u-mono">{{ obra.id_projeto }}</dd></div>
-    <div class="saep-dl__item"><dt>Sistema de origem</dt><dd>{{ obra.sistema_origem }}</dd></div>
-    <div class="saep-dl__item"><dt>Localização</dt><dd>{{ obra.get_origem_localizacao_display }}</dd></div>
-    <div class="saep-dl__item"><dt>Sincronizada em</dt><dd>{{ obra.sincronizacao.concluida_em|default:obra.sincronizacao.iniciada_em|date:"d/m/Y H:i" }}</dd></div>
-  </dl></div>
-</section>
-<section class="saep-card" aria-labelledby="t-hist">
-  <header class="saep-card__header"><h2 class="saep-card__title" id="t-hist">Mudanças observadas</h2></header>
-  <div class="saep-card__body">
-  {% if historico %}
-    <ol class="saep-timeline" aria-label="Mudanças observadas na obra entre sincronizações">
-    {% for h in historico %}
-      <li class="saep-timeline__item"><span class="saep-timeline__marker">{% include "saep_ds/components/icon.html" with name="history" %}</span><div class="saep-timeline__content">
-        <p class="saep-timeline__title">{{ h.get_campo_rotulo }}</p>
-        <p class="saep-timeline__meta"><time datetime="{{ h.sincronizacao.iniciada_em|date:'c' }}">{{ h.sincronizacao.iniciada_em|date:"d/m/Y" }}</time> · sincronização {{ h.sincronizacao_id }}</p>
-        <p class="saep-timeline__detail">{{ h.valor_anterior|default:"vazio" }} → {{ h.valor_novo|default:"vazio" }}</p></div></li>
-    {% endfor %}
-    </ol>
-  {% else %}<p>Nenhuma mudança desde a primeira sincronização.</p>{% endif %}
+<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+  <div class="space-y-6">
+    <c-cartao titulo="Prazo e execução">
+      <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+        <div><dt class="text-ink-500">Situação na fonte</dt><dd class="font-medium text-ink-900">{{ obra.situacao_fonte }}</dd></div>
+        <div><dt class="text-ink-500">Dias de atraso</dt><dd class="font-medium text-ink-900 tabular-nums">{{ obra.dias_atraso|default_if_none:"—"|intcomma }}</dd></div>
+        <div><dt class="text-ink-500">Início previsto</dt><dd class="font-medium text-ink-900">{{ obra.dt_inicio_prevista|date:"d/m/Y"|default:"Não informado" }}</dd></div>
+        <div><dt class="text-ink-500">Fim previsto</dt><dd class="font-medium text-ink-900">{{ obra.dt_fim_prevista|date:"d/m/Y"|default:"Não informado" }}</dd></div>
+        <div><dt class="text-ink-500">Execução física</dt><dd class="font-medium text-ink-900 tabular-nums">{{ obra.percentual_fisico|percentual }}{% if obra.dt_atualizacao_fisico %} <span class="font-normal text-ink-500">(informada em {{ obra.dt_atualizacao_fisico|date:"d/m/Y" }})</span>{% endif %}</dd></div>
+        <div><dt class="text-ink-500">Prazo na execução física</dt><dd class="font-medium text-ink-900">{{ obra.dt_fim_execucao|date:"d/m/Y"|default:"Não informado" }}</dd></div>
+        {% if obra.justificativa_paralisacao %}<div class="sm:col-span-2"><dt class="text-ink-500">Justificativa da paralisação</dt><dd class="text-ink-900">{{ obra.justificativa_paralisacao }}</dd></div>{% endif %}
+      </dl>
+    </c-cartao>
+    <c-cartao titulo="Recurso e responsáveis">
+      <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+        <div><dt class="text-ink-500">Valor previsto</dt><dd class="font-medium text-ink-900 tabular-nums">{{ obra.valor_previsto|reais }}</dd></div>
+        <div><dt class="text-ink-500">Quem executa</dt><dd class="font-medium text-ink-900">{{ obra.get_tipo_execucao_display }}</dd></div>
+        <div><dt class="text-ink-500">Órgão responsável</dt><dd class="font-medium text-ink-900">{{ obra.orgao_responsavel|title }}</dd></div>
+        <div><dt class="text-ink-500">Executor</dt><dd class="font-medium text-ink-900">{{ obra.executor|default:"Não informado" }}</dd></div>
+        {% if obra.repassador %}<div><dt class="text-ink-500">Repassador</dt><dd class="font-medium text-ink-900">{{ obra.repassador }}</dd></div>{% endif %}
+        <div><dt class="text-ink-500">Municípios</dt><dd class="font-medium text-ink-900">{% for m in obra.municipios.all %}{{ m.nome }}{% if not forloop.last %}, {% endif %}{% empty %}Não identificado{% endfor %}</dd></div>
+      </dl>
+    </c-cartao>
+    {% if obra.descricao %}
+    <c-cartao titulo="Descrição informada pelo órgão"><p class="text-sm leading-relaxed text-ink-700">{{ obra.descricao|linebreaksbr }}</p></c-cartao>
+    {% endif %}
   </div>
-</section>
+  <div class="space-y-6">
+    <c-cartao titulo="Fonte">
+      <dl class="space-y-3 text-sm">
+        <div><dt class="text-ink-500">Base</dt><dd class="font-medium text-ink-900">Obrasgov.br (Ministério da Gestão)</dd></div>
+        <div><dt class="text-ink-500">ID do projeto</dt><dd class="font-mono text-ink-900">{{ obra.id_projeto }}</dd></div>
+        <div><dt class="text-ink-500">Sistema de origem</dt><dd class="font-medium text-ink-900">{{ obra.sistema_origem }}</dd></div>
+        <div><dt class="text-ink-500">Localização</dt><dd class="font-medium text-ink-900">{{ obra.get_origem_localizacao_display }}</dd></div>
+        <div><dt class="text-ink-500">Sincronizada em</dt><dd class="font-medium text-ink-900">{{ obra.sincronizacao.concluida_em|default:obra.sincronizacao.iniciada_em|date:"d/m/Y H:i" }}</dd></div>
+      </dl>
+    </c-cartao>
+    <c-cartao titulo="Mudanças observadas">
+      {% if historico %}
+      <ol class="relative space-y-4 border-l border-ink-200 pl-5" aria-label="Mudanças observadas na obra entre sincronizações">
+        {% for h in historico %}
+        <li class="text-sm"><span class="absolute -left-[5px] mt-1.5 size-2.5 rounded-full bg-ink-400" aria-hidden="true"></span>
+          <p class="font-medium text-ink-900">{{ h.get_campo_rotulo }}</p>
+          <p class="text-xs text-ink-500"><time datetime="{{ h.sincronizacao.iniciada_em|date:'c' }}">{{ h.sincronizacao.iniciada_em|date:"d/m/Y" }}</time> · sincronização {{ h.sincronizacao_id }}</p>
+          <p class="text-ink-700">{{ h.valor_anterior|default:"vazio" }} → {{ h.valor_novo|default:"vazio" }}</p>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}<p class="text-sm text-ink-600">Nenhuma mudança desde a primeira sincronização.</p>{% endif %}
+    </c-cartao>
+  </div>
+</div>
 {% endblock %}

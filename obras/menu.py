@@ -2,12 +2,13 @@ from django.urls import reverse
 
 
 def build(request):
+    """Menu lateral. `atual` marca o item da página aberta (aria-current)."""
+    itens = [
+        ("Obras federais no PR", [("Mapa", "obras:mapa", "map-pin"), ("Lista de obras", "obras:lista", "file-text")]),
+        ("Transparência", [("Sobre os dados", "obras:sobre", "info")]),
+    ]
+    nome_atual = getattr(getattr(request, "resolver_match", None), "view_name", None)
     return [
-        {"group": "Obras federais no PR", "items": [
-            {"label": "Mapa", "url": reverse("obras:mapa"), "icon": "map-pin"},
-            {"label": "Lista de obras", "url": reverse("obras:lista"), "icon": "file-text"},
-        ]},
-        {"group": "Transparência", "items": [
-            {"label": "Sobre os dados", "url": reverse("obras:sobre"), "icon": "info"},
-        ]},
+        {"grupo": grupo, "itens": [{"rotulo": r, "url": reverse(n), "icone": i, "atual": n == nome_atual} for r, n, i in lista]}
+        for grupo, lista in itens
     ]

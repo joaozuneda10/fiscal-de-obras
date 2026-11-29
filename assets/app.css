@@ -1,0 +1,153 @@
+/* Fiscal de Obras: entrada do Tailwind 4 (npm run css gera obras/static/obras/css/app.css).
+   Visual neutro sobre o django-cotton-ui: cinza-ardósia, sem marca. As cores ficam
+   para as situações das obras. */
+@import "tailwindcss";
+@import "./cotton-ui.sources.css";
+
+@source "../obras/templates";
+@source "../templates";
+@source "../obras/static/obras/js";
+@source "../obras/templatetags";
+
+/* Sem modo escuro no protótipo: a classe .dark nunca é aplicada. */
+
+@theme {
+  /* Paleta neutra dos componentes: ardósia no lugar do zinco padrão do kit. */
+  --color-ink-50: var(--color-slate-50);
+  --color-ink-100: var(--color-slate-100);
+  --color-ink-200: var(--color-slate-200);
+  --color-ink-300: var(--color-slate-300);
+  --color-ink-400: var(--color-slate-400);
+  --color-ink-500: var(--color-slate-500);
+  --color-ink-600: var(--color-slate-600);
+  --color-ink-700: var(--color-slate-700);
+  --color-ink-800: var(--color-slate-800);
+  --color-ink-900: var(--color-slate-900);
+  --color-ink-950: var(--color-slate-950);
+  --color-accent: var(--color-slate-800);
+  --color-accent-content: var(--color-slate-600);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* static: sempre emitidas, porque o mapa (JS) lê estas cores. */
+@theme static {
+  /* Situação das obras (sempre acompanhada de texto na legenda, no balão e na lista). */
+  --color-cat-parada: var(--color-red-600);
+  --color-cat-atrasada: var(--color-orange-500);
+  --color-cat-sem_inicio: var(--color-slate-600);
+  --color-cat-em_execucao: var(--color-sky-600);
+  --color-cat-cadastrada: var(--color-slate-400);
+  --color-cat-concluida: var(--color-green-600);
+  --color-cat-cancelada: var(--color-white);
+  --color-cat-outra: var(--color-slate-400);
+}
+
+/* Cores do mapa lidas pelo JS (mapa.js): borda dos pontos, contorno, mapa de calor. */
+:root {
+  --fiscal-borda: var(--color-white);
+  --fiscal-texto: var(--color-slate-900);
+  --fiscal-contorno: var(--color-slate-700);
+  --fiscal-calor: var(--color-slate-700);
+  --fiscal-limite-municipio: var(--color-slate-500);
+}
+
+@layer base {
+  html { color: var(--color-ink-800); background: var(--color-bg); }
+  [x-cloak] { display: none !important; }
+}
+
+/* Componentes do mapa e partes que não cabem em utilitários. */
+@layer components {
+  .fiscal-mapa {
+    position: relative;
+    z-index: 0;
+    height: max(34rem, calc(100dvh - 15rem));
+    font: inherit;
+  }
+  /* Fundo do mapa em cinza claro: a cor fica só para as situações. */
+  .fiscal-mapa .leaflet-tile-pane { filter: grayscale(1) contrast(0.9) brightness(1.05); opacity: 0.75; }
+  .fiscal-mapa .leaflet-popup-content { margin: 0.875rem 1rem; font-size: var(--text-sm); line-height: 1.4; }
+  .fiscal-mapa .leaflet-popup-content-wrapper { border-radius: var(--radius-box); }
+  .fiscal-mapa .leaflet-control-zoom a { color: var(--color-ink-800); }
+  /* Carregando: o HTMX marca o mapa com .htmx-request enquanto busca o novo filtro. */
+  .fiscal-mapa.htmx-request::after {
+    content: "Atualizando…";
+    position: absolute;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, white 55%, transparent);
+    color: var(--color-ink-900);
+    font-weight: 500;
+  }
+
+  /* Bolinha de situação (legenda e balão). Parada: maior e com contorno; cancelada: vazada. */
+  .fiscal-cor {
+    display: inline-block;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 9999px;
+    background: var(--fiscal-cor, var(--color-cat-outra));
+    box-shadow: 0 0 0 1px white, 0 0 0 2px var(--color-ink-200);
+  }
+  .fiscal-cor--parada { --fiscal-cor: var(--color-cat-parada); width: 1.125rem; height: 1.125rem; box-shadow: 0 0 0 2px var(--color-ink-900); }
+  .fiscal-cor--atrasada { --fiscal-cor: var(--color-cat-atrasada); }
+  .fiscal-cor--sem_inicio { --fiscal-cor: var(--color-cat-sem_inicio); }
+  .fiscal-cor--em_execucao { --fiscal-cor: var(--color-cat-em_execucao); }
+  .fiscal-cor--cadastrada { --fiscal-cor: var(--color-cat-cadastrada); }
+  .fiscal-cor--concluida { --fiscal-cor: var(--color-cat-concluida); }
+  .fiscal-cor--cancelada { --fiscal-cor: white; box-shadow: inset 0 0 0 2px var(--color-ink-700); }
+
+  .fiscal-legenda-mapa {
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-box);
+    background: white;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+    color: var(--color-ink-800);
+    font-size: var(--text-base);
+  }
+  .fiscal-legenda-mapa ul { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+  .fiscal-legenda-mapa li { display: grid; grid-template-columns: 1.125rem 1fr auto; align-items: center; gap: 0.625rem; }
+  .fiscal-legenda-mapa li > .fiscal-cor { justify-self: center; }
+
+  /* Grupos de obras: anel com a proporção de cada situação e o total no centro. */
+  .leaflet-marker-icon.fiscal-grupo { background: none; border: 0; }
+  .fiscal-grupo__anel {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 5px;
+    border-radius: 9999px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  }
+  .fiscal-grupo__n {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: white;
+    color: var(--color-ink-900);
+    font-weight: 700;
+    font-size: var(--text-base);
+    font-variant-numeric: tabular-nums;
+  }
+  .fiscal-voltar[hidden] { display: none; }
+
+  /* Balão da obra (conteúdo de /obras/<id>/resumo/). */
+  .fiscal-resumo dl { display: grid; gap: 0.25rem; margin: 0; }
+  .fiscal-resumo dl > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0.5rem; }
+  .fiscal-resumo dt { color: var(--color-ink-500); }
+  .fiscal-resumo dd { margin: 0; }
+}
+
+/* Modo apresentação: esconde o menu lateral; o espaço do logotipo vai para a barra superior. */
+@media (min-width: 64rem) {
+  .fiscal-apresentacao .fiscal-menu-lateral { display: none; }
+  .fiscal-apresentacao .fiscal-conteudo { padding-left: 0; }
+  .fiscal-apresentacao .fiscal-topo-marca { display: inline-flex; }
+}

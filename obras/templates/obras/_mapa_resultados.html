@@ -1,11 +1,11 @@
 {% load humanize obras_formato %}
 {# Contêiner trocado pelo HTMX a cada filtro. Rodapé, lateral, chips e anúncio vão por OOB. #}
-<div id="mapa-resultados" class="fiscal-mapa-resultados">
-  <div class="saep-grid saep-grid--kpi fiscal-kpis">
-    {% include "saep_ds/components/kpi.html" with label="Obras paradas" icon="circle-x" value=ind.paradas|intcomma meta="Paralisadas ou inacabadas" meta_level="error" url=urls_kpi.parada %}
-    {% include "saep_ds/components/kpi.html" with label="Obras atrasadas" icon="clock" value=ind.atrasadas|intcomma meta=meta_atrasadas meta_level="warning" url=urls_kpi.atrasada %}
-    {% include "saep_ds/components/kpi.html" with label="Sem início (a confirmar)" icon="circle-alert" value=ind.sem_inicio|intcomma meta="Prazo vencido; pode ser cadastro desatualizado" url=urls_kpi.sem_inicio %}
-    {% include "saep_ds/components/kpi.html" with label="Valor das obras mostradas" icon="file-text" value=ind.valor|reais_curto meta=ind.total|intcomma|add:" obras mostradas" %}
+<div id="mapa-resultados" class="transition-opacity [&.htmx-request]:opacity-60">
+  <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <c-kpi rotulo="Obras paradas" icone="circle-x" valor="{{ ind.paradas|intcomma }}" meta="Paralisadas ou inacabadas" nivel="erro" href="{{ urls_kpi.parada }}" />
+    <c-kpi rotulo="Obras atrasadas" icone="clock" valor="{{ ind.atrasadas|intcomma }}" meta="{{ meta_atrasadas }}" nivel="alerta" href="{{ urls_kpi.atrasada }}" />
+    <c-kpi rotulo="Sem início (a confirmar)" icone="circle-alert" valor="{{ ind.sem_inicio|intcomma }}" meta="Prazo vencido; pode ser cadastro desatualizado" href="{{ urls_kpi.sem_inicio }}" />
+    <c-kpi rotulo="Valor das obras mostradas" icone="landmark" valor="{{ ind.valor|reais_curto }}" meta="{{ ind.total|intcomma }} obras mostradas" />
   </div>
   {{ dados_mapa|json_script:"obras-dados" }}
 </div>

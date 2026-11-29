@@ -20,7 +20,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
-    "saep_ds",
+    "django_cotton",
+    "django_cotton_ui",
     "obras",
 ]
 
@@ -39,7 +40,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        # templates/ do projeto vem antes dos apps: é onde a marca do design system é neutralizada.
+        # templates/: layout e componentes do projeto (django-cotton procura em templates/cotton/).
         "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
@@ -47,7 +48,6 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "saep_ds.context_processors.saep_ds",
                 "obras.context_processors.projeto",
             ],
         },
@@ -78,14 +78,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-SAEP_DS = {
-    "APP_NAME": "Fiscal de Obras",
-    "HOME_URL": "obras:mapa",
-    "MENU": "obras.menu.build",
-}
-
 # Identidade neutra: o nome e o logotipo do projeto entram aqui quando forem definidos.
 FISCAL = {
+    "NOME_APP": "Fiscal de Obras",
     "NOME_PROJETO": os.environ.get("FISCAL_NOME_PROJETO", ""),
     "UF": "PR",
 }

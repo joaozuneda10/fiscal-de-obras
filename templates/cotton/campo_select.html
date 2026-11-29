@@ -1,0 +1,8 @@
+{% load l10n %}<c-vars :campo uid="filtros-obras" />
+{# Select de filtro. unlocalize: sem ponto de milhar no código IBGE e no ano. #}
+<div class="min-w-0">
+  <label for="{{ uid }}-{{ campo.name }}" class="mb-1 block text-sm font-medium text-ink-700">{{ campo.label }}</label>
+  <select name="{{ campo.name }}" id="{{ uid }}-{{ campo.name }}" class="block w-full appearance-none rounded-control border border-ink-300 bg-white bg-[right_0.625rem_center] bg-no-repeat py-2 pr-9 pl-3 text-sm text-ink-900 shadow-[var(--shadow-input)] focus-ring" style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2364748b%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e'); background-size: 1rem;">
+    {% for valor, rotulo in campo.field.choices %}<option value="{{ valor|unlocalize }}"{% if campo.value|stringformat:"s" == valor|stringformat:"s" %} selected{% endif %}>{{ rotulo|unlocalize }}</option>{% endfor %}
+  </select>
+</div>

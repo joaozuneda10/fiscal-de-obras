@@ -35,22 +35,22 @@
     ORDEM.forEach(function (c) {
       if (!conta[c]) return;
       var fim = inicio + (100 * conta[c]) / total;
-      partes.push("var(--fiscal-cat-" + c + ") " + inicio.toFixed(2) + "% " + fim.toFixed(2) + "%");
+      partes.push("var(--color-cat-" + c + ") " + inicio.toFixed(2) + "% " + fim.toFixed(2) + "%");
       inicio = fim;
     });
     return "conic-gradient(" + partes.join(", ") + ")";
   }
 
   function estiloPonto(c) {
-    var borda = cor("--saep-color-surface");
+    var borda = cor("--fiscal-borda");
     if (c === "parada") {
       // Segunda codificação além da cor: maior e com contorno escuro.
-      return { radius: 10, weight: 2.5, color: cor("--saep-color-text-primary"), fillColor: cor("--fiscal-cat-parada"), fillOpacity: 1 };
+      return { radius: 10, weight: 2.5, color: cor("--fiscal-texto"), fillColor: cor("--color-cat-parada"), fillOpacity: 1 };
     }
     if (c === "cancelada") {
-      return { radius: 7, weight: 2, color: cor("--saep-grey-700"), fillColor: borda, fillOpacity: 1 };
+      return { radius: 7, weight: 2, color: cor("--fiscal-contorno"), fillColor: borda, fillOpacity: 1 };
     }
-    return { radius: 8, weight: 1.5, color: borda, fillColor: cor("--fiscal-cat-" + c), fillOpacity: 0.95 };
+    return { radius: 8, weight: 1.5, color: borda, fillColor: cor("--color-cat-" + c), fillOpacity: 0.95 };
   }
 
   function carregarResumo(popup, id, url) {
@@ -58,7 +58,7 @@
     fetch(url.replace("__ID__", encodeURIComponent(id)), { headers: { "HX-Request": "true" } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function (html) { resumos[id] = html; popup.setContent(html); popup.update(); })
-      .catch(function () { popup.setContent('<p class="fiscal-resumo__nota">Não foi possível carregar o resumo. Tente de novo.</p>'); });
+      .catch(function () { popup.setContent('<p class="text-ink-600">Não foi possível carregar o resumo. Tente de novo.</p>'); });
   }
 
   function desenharPontos(dados) {
@@ -80,7 +80,7 @@
       opcoes.categoria = p.c;
       var m = L.circleMarker([p.lat, p.lon], opcoes);
       // O conteúdo do balão vem do servidor só ao clicar, para não pesar o JSON do mapa.
-      m.bindPopup('<p class="fiscal-resumo__nota">Carregando…</p>', { maxWidth: 320, minWidth: 240, autoPanPadding: [56, 56] });
+      m.bindPopup('<p class="text-ink-500">Carregando…</p>', { maxWidth: 320, minWidth: 240, autoPanPadding: [56, 56] });
       m.on("popupopen", function (e) { carregarResumo(e.popup, p.id, dados.url_resumo); });
       camadaPontos.addLayer(m);
     });
@@ -92,8 +92,8 @@
     var contagem = dados.por_municipio || {};
     var maximo = Math.max.apply(null, [1].concat(Object.keys(contagem).map(function (k) { return contagem[k]; })));
     // Cor neutra: vermelho fica reservado às obras paradas.
-    var corFundo = cor("--saep-color-primary");
-    var corBorda = cor("--saep-color-text-secondary");
+    var corFundo = cor("--fiscal-calor");
+    var corBorda = cor("--fiscal-limite-municipio");
     if (camadaMunicipios) mapa.removeLayer(camadaMunicipios);
     camadaMunicipios = L.geoJSON(malha, {
       style: function (f) {
@@ -111,8 +111,7 @@
   }
 
   function formulario() {
-    var campos = document.getElementById("filtros-obras-fields");
-    return campos && campos.closest("form");
+    return document.getElementById("filtros-obras");
   }
 
   function filtrarMunicipio(codigo) {
@@ -134,9 +133,9 @@
     atualizar: function (itens) {
       if (!itens.length) { this._div.hidden = true; return; }
       this._div.hidden = false;
-      this._div.innerHTML = '<p class="fiscal-legenda-mapa__titulo">Situação</p><ul>' + itens.map(function (i) {
-        return '<li><span class="fiscal-legenda__cor fiscal-legenda__cor--' + escapar(i.c) + '" aria-hidden="true"></span>' +
-          escapar(i.rotulo) + '<span class="saep-u-num">' + formatar(i.n) + "</span></li>";
+      this._div.innerHTML = '<p class="mb-1 font-semibold">Situação</p><ul>' + itens.map(function (i) {
+        return '<li><span class="fiscal-cor fiscal-cor--' + escapar(i.c) + '" aria-hidden="true"></span>' +
+          escapar(i.rotulo) + '<span class="tabular-nums font-medium">' + formatar(i.n) + "</span></li>";
       }).join("") + "</ul>";
     }
   });
@@ -145,7 +144,7 @@
   var Voltar = L.Control.extend({
     options: { position: "topright" },
     onAdd: function () {
-      var b = L.DomUtil.create("button", "saep-btn saep-btn--outlined saep-btn--small fiscal-voltar");
+      var b = L.DomUtil.create("button", "fiscal-voltar rounded-button border border-ink-300 bg-white px-3 py-1.5 text-sm font-medium text-ink-800 shadow hover:bg-ink-50 focus-ring");
       b.type = "button";
       L.DomEvent.disableClickPropagation(b);
       L.DomEvent.on(b, "click", function () {

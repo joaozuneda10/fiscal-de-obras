@@ -86,7 +86,7 @@ class TelasTest(TestCase):
     def test_htmx_atualiza_os_filtros_ativos(self):
         for nome in ("obras:mapa", "obras:lista"):
             r = self.client.get(reverse(nome), {"regiao": "rmc"}, headers={"HX-Request": "true"})
-            self.assertContains(r, 'id="filtros-ativos" class="saep-cluster" hx-swap-oob="true"')
+            self.assertRegex(r.content.decode(), r'<span id="filtros-ativos"[^>]*hx-swap-oob="true"')
             self.assertContains(r, "Região: Grande Curitiba")
 
     def test_com_sem_inicio_inclui_as_tres_categorias(self):
@@ -110,3 +110,17 @@ class TelasTest(TestCase):
         r = self.client.get(reverse("obras:mapa"), {"categoria": "todas"}, headers={"HX-Request": "true"})
         self.assertContains(r, 'id="mapa-anuncio" hx-swap-oob="innerHTML">Mostrando 4 obras com estes filtros.')
         self.assertContains(r, 'id="mapa-rodape"')
+
+    def test_lista_pagina_mantem_os_filtros(self):
+        r = self.client.get(reverse("obras:lista"), {"categoria": "todas", "por_pagina": 20, "regiao": "rmc"})
+        self.assertContains(r, "Linhas por página")
+        # Cabeçalho ordenável preserva os filtros e volta à página 1.
+        self.assertContains(r, "regiao=rmc")
+        self.assertNotContains(r, "SAEP")
+
+    def test_telas_sem_marca_e_com_espaco_do_logotipo(self):
+        for nome, args in (("obras:lista", []), ("obras:sobre", []), ("obras:detalhe", ["A"])):
+            r = self.client.get(reverse(nome, args=args))
+            self.assertEqual(r.status_code, 200)
+            self.assertContains(r, "Espaço para o logotipo")
+            self.assertNotContains(r, "saep")

@@ -1,0 +1,70 @@
+{% load static %}<!doctype html>
+{# Esqueleto das telas: menu lateral neutro (espaço pontilhado para o logotipo), barra superior e cabeçalho da página. #}
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · {{ fiscal.NOME_APP }}{% if fiscal.NOME_PROJETO %} · {{ fiscal.NOME_PROJETO }}{% endif %}</title>
+  <link rel="icon" href="{% static 'obras/img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'obras/css/app.css' %}">
+  {# htmx 2: troca o conteúdo também em 422 (erro de validação). #}
+  <meta name="htmx-config" content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"422","swap":true,"error":false},{"code":"[45]..","swap":false,"error":true}],"defaultFocusScroll":true}'>
+  {% block extra_head %}{% endblock %}
+  <script src="{% static 'obras/vendor/htmx/htmx-2.0.11.min.js' %}" defer></script>
+  {# Ordem: kit e plugins antes do Alpine, que inicia ao carregar. #}
+  <script src="{% static 'django_cotton_ui/cotton-ui.min.js' %}" defer></script>
+  <script src="{% static 'obras/vendor/alpine/collapse-3.17.5.min.js' %}" defer></script>
+  <script src="{% static 'obras/vendor/alpine/focus-3.17.5.min.js' %}" defer></script>
+  <script src="{% static 'obras/vendor/alpine/alpine-3.17.5.min.js' %}" defer></script>
+</head>
+<body class="min-h-dvh bg-bg font-sans text-ink-800 antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-white focus:px-4 focus:py-2 focus:shadow">Pular para o conteúdo</a>
+<div x-data="{ menu: false }" @keydown.escape.window="menu = false">
+  <aside id="menu-lateral" class="fiscal-menu-lateral fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col gap-6 overflow-y-auto border-r border-ink-200 bg-white p-4 transition-transform lg:translate-x-0" :class="menu && 'translate-x-0!'" aria-label="Menu principal">
+    <div class="flex items-start gap-2">
+      <a href="{% url 'obras:mapa' %}" class="flex h-16 flex-1 items-center justify-center rounded-box border-2 border-dashed border-ink-300 text-sm text-ink-500 hover:border-ink-400 focus-ring">
+        {% if fiscal.NOME_PROJETO %}<span class="font-semibold text-ink-900">{{ fiscal.NOME_PROJETO }}</span>{% else %}Espaço para o logotipo<span class="sr-only"> · página inicial</span>{% endif %}
+      </a>
+      <button type="button" class="rounded-control p-2 text-ink-500 hover:bg-ink-100 lg:hidden focus-ring" @click="menu = false" aria-label="Fechar menu"><c-icone nome="x" class="size-5" /></button>
+    </div>
+    <div class="rounded-box border border-ink-200 px-3 py-2">
+      <p class="text-sm font-semibold text-ink-900">{{ fiscal.NOME_APP }}</p>
+      <p class="text-xs text-ink-500">Obras federais no Paraná</p>
+    </div>
+    <c-ui.navlist>
+      {% for g in menu %}
+        <c-ui.navlist.group heading="{{ g.grupo }}">
+          {% for it in g.itens %}
+            <c-ui.navlist.item href="{{ it.url }}" :current="it.atual"><c-icone nome="{{ it.icone }}" class="size-4" />{{ it.rotulo }}</c-ui.navlist.item>
+          {% endfor %}
+        </c-ui.navlist.group>
+      {% endfor %}
+    </c-ui.navlist>
+  </aside>
+  <div class="fixed inset-0 z-30 bg-ink-900/40 lg:hidden" x-show="menu" x-transition.opacity x-cloak @click="menu = false" aria-hidden="true"></div>
+
+  <div class="fiscal-conteudo lg:pl-64">
+    <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-ink-200 bg-white/95 px-4 backdrop-blur lg:px-8">
+      <button type="button" class="-ml-2 rounded-control p-2 text-ink-700 hover:bg-ink-100 lg:hidden focus-ring" @click="menu = true" aria-controls="menu-lateral" :aria-expanded="menu" aria-label="Abrir menu"><c-icone nome="menu" class="size-5" /></button>
+      <span class="fiscal-topo-marca hidden items-center rounded-control border-2 border-dashed border-ink-300 px-3 py-1 text-xs text-ink-500" aria-hidden="true">Espaço para o logotipo</span>
+      <p class="flex min-w-0 items-center gap-1.5 text-sm"><span class="hidden text-ink-500 sm:inline">Fiscalização</span><c-icone nome="chevron-right" class="hidden size-4 text-ink-400 sm:block" /><strong class="truncate font-semibold text-ink-900">{{ fiscal.NOME_APP }}</strong></p>
+      {% if sinc %}<p class="ml-auto flex items-center gap-1.5 text-xs text-ink-500 sm:text-sm"><c-icone nome="refresh-cw" class="size-4" /><span><span class="hidden sm:inline">Dados do Obrasgov.br de </span>{{ sinc.data_atualizacao_fonte|default:sinc.concluida_em|date:"d/m/Y" }}</span></p>{% endif %}
+    </header>
+    <main id="conteudo" tabindex="-1" class="mx-auto max-w-[100rem] space-y-6 px-4 py-6 outline-none lg:px-8">
+      {% block breadcrumbs %}{% endblock %}
+      {% block page_header %}
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="min-w-0 max-w-3xl space-y-1">
+          {% block eyebrow %}{% endblock %}
+          <h1 class="text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">{% block page_title %}{% endblock %}</h1>
+          {% block subtitle %}{% endblock %}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">{% block actions %}{% endblock %}</div>
+      </div>
+      {% endblock %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+</body>
+</html>
