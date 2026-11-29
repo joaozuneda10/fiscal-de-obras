@@ -98,7 +98,9 @@ Dias de atraso = data da sincronização menos o prazo final previsto, só para 
 
 1. Baixa do Obrasgov.br os empenhos ligados a cada obra (UG e número da nota). Em 29/11/2026, 2.164 das 6.798 obras do PR tinham empenho (3.646 notas). Obra sem empenho aparece como "o Obrasgov.br não registra empenho", nunca como gasto zero.
 2. Busca cada nota no Portal (`/despesas/documentos/{UG+gestão+número}`). O Obrasgov.br não informa a gestão: tenta 00001 e, se não achar, descobre a gestão própria da UG (DNIT 39252, FNDE 15253, UFPR 15232...) e guarda em `UnidadeGestora`. A nota é consultada uma vez; a não encontrada é tentada de novo depois de 7 dias.
-3. Liquidado e pago só para obras **paradas e atrasadas** (decisão de 29/11/2026, pelo volume de consultas): soma, em cada liquidação e pagamento da nota, a parte deste empenho (`empenhos-impactados`). Pago inclui restos a pagar.
+3. Pago só para obras **paradas e atrasadas** (decisão de 29/11/2026, pelo volume de consultas): soma, em cada liquidação e pagamento da nota, a parte deste empenho (`empenhos-impactados`). Pago inclui restos a pagar.
+
+O liquidado é guardado, mas não aparece na tela: na liquidação de restos a pagar o Portal devolve valor zero para o empenho, e o total sairia menor que o pago. O empenhado é o valor original da nota; reforços e anulações são documentos à parte no Portal e não entram (o Obrasgov.br às vezes já traz o valor atualizado, daí parte das divergências: 455 de 3.616 notas em 29/11/2026).
 
 Regras de integridade:
 

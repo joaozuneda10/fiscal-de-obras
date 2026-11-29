@@ -153,9 +153,10 @@ def resumo_gastos(obra):
         "acima_do_previsto": bool(obra.valor_previsto) and empenhado > obra.valor_previsto,
     }
     if r["pagamentos_completos"]:
-        r["liquidado"] = sum((e.liquidado for e in com_pagamento), Decimal(0))
+        # O liquidado fica guardado mas não aparece: o Portal não atribui ao empenho a liquidação de restos a pagar.
         r["pago"] = sum((e.pago for e in com_pagamento), Decimal(0))
         r["pct_pago"] = r["pago"] / empenhado * 100 if empenhado else None
+        r["pago_acima"] = r["pago"] > empenhado
     return r
 
 

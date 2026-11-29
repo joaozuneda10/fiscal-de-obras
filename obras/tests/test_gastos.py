@@ -186,7 +186,7 @@ class TelaGastosTest(TestCase):
         gravar_empenhos([empenho("B")])
         consultar_documentos(PortalFalso([doc("180006000012025NE000001")]), HOJE)
         html = self.client.get(reverse("obras:detalhe", args=["B"])).content.decode()
-        self.assertIn("Consultados só para obras paradas e atrasadas", html)
+        self.assertIn("Consultado só para obras paradas e atrasadas", html)
 
     def test_obra_sem_empenho(self):
         SincronizacaoGastos.objects.create(status=Sincronizacao.Status.OK)
