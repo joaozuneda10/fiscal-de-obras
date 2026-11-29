@@ -124,3 +124,9 @@ class TelasTest(TestCase):
             self.assertEqual(r.status_code, 200)
             self.assertContains(r, "Espaço para o logotipo")
             self.assertNotContains(r, "saep")
+
+    def test_filtro_usa_caixa_propria_com_select_nativo_por_baixo(self):
+        r = self.client.get(reverse("obras:mapa"), {"municipio": "4106902"})
+        self.assertContains(r, 'x-data="fiscalSelect"')
+        # Sem JS, o select nativo continua no formulário com o valor certo.
+        self.assertContains(r, '<option value="4106902" selected>Curitiba</option>', html=False)

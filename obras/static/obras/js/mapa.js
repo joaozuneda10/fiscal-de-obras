@@ -119,7 +119,7 @@
     var campo = form && form.querySelector("[name=municipio]");
     if (!campo) return;
     campo.value = String(codigo);
-    form.requestSubmit();
+    campo.dispatchEvent(new Event("change", { bubbles: true }));  // o HTMX filtra no "change" e a caixa do filtro se atualiza
   }
 
   // Legenda dentro do mapa: só as situações presentes no filtro, com a contagem.
@@ -152,7 +152,7 @@
         var campo = form && form.querySelector("[name=municipio]");
         if (!campo) return;
         campo.value = "";
-        form.requestSubmit();
+        campo.dispatchEvent(new Event("change", { bubbles: true }));  // o HTMX filtra no "change" e a caixa do filtro se atualiza
       });
       this._b = b;
       return b;

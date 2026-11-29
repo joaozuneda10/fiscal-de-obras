@@ -98,5 +98,6 @@ Dias de atraso = data da sincronização menos o prazo final previsto, só para 
 - `assets/app.css`: paleta neutra (o "ink" do kit trocado de zinco para ardósia, sem modo escuro) e as cores das situações (`--color-cat-*`). Para adotar a identidade do cliente, troque `--color-accent` e a paleta `ink` ali e recompile.
 - `FISCAL_NOME_PROJETO` (variável de ambiente) substitui o espaço pontilhado do logotipo por um nome.
 - Modo apresentação (botão no mapa): esconde o menu lateral e mostra o espaço do logotipo na barra superior.
+- Caixas de seleção dos filtros: componente próprio (`<c-campo-select>` com `obras/static/obras/js/campos.js`, em Alpine), no visual do kit, com busca nas listas longas (municípios, órgãos). O kit não tem uma seleção simples que guarde valor e rótulo e avise o HTMX da troca. O `<select>` nativo fica por baixo e guarda o valor; sem JavaScript, ele aparece e funciona sozinho.
 - Ícones: [Lucide](https://lucide.dev) (licença ISC), copiados para `obras/templates/icones/`.
 - O django-cotton-ui ainda não chegou à versão 1: ao atualizar, confira as telas, porque pode haver mudança incompatível. A versão está fixada em `requirements.txt`.
