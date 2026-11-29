@@ -2,7 +2,7 @@
 
 O retângulo em volta do estado não serve: ele pega pedaços da Argentina, do Paraguai,
 de Santa Catarina e de São Paulo. Aqui o ponto precisa cair num dos 399 municípios.
-A malha é simplificada, então um ponto a até TOLERANCIA graus da divisa (cerca de 1,5 km)
+A malha é simplificada, então um ponto a até TOLERANCIA graus da divisa (cerca de 500 m)
 também conta como dentro, para não descartar obra legítima na beira do rio ou da divisa.
 """
 
@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 MALHA = Path(__file__).resolve().parent.parent / "static" / "obras" / "municipios-pr.geojson"
-TOLERANCIA = 0.015
+TOLERANCIA = 0.005
 
 
 @lru_cache(maxsize=1)

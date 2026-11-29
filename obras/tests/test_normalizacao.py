@@ -57,7 +57,7 @@ class CoordenadaTest(SimpleTestCase):
 
     def test_limite_pelo_desenho_do_estado(self):
         self.assertTrue(dentro_do_pr(-49.27, -25.43))     # Curitiba
-        self.assertTrue(dentro_do_pr(-54.588, -25.408))   # Itaipu, na divisa (tolerância)
+        self.assertTrue(dentro_do_pr(-54.588, -25.408))   # Itaipu, na divisa
         self.assertFalse(dentro_do_pr(-54.62, -25.51))    # Ciudad del Este, Paraguai
         self.assertFalse(dentro_do_pr(-48.85, -26.30))    # Joinville, SC
         self.assertFalse(dentro_do_pr(-53.98694, -25.71555))  # Argentina
