@@ -20,7 +20,7 @@
     <div x-show="comBusca" class="border-b border-ink-100 p-2">
       <div class="relative">
         <c-icone nome="search" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-400" />
-        <input x-ref="busca" x-model="busca" type="text" autocomplete="off" placeholder="Buscar {{ campo.label|lower }}"
+        <input x-ref="busca" x-model="busca" @change.stop type="text" autocomplete="off" placeholder="Buscar {{ campo.label|lower }}"
                role="combobox" aria-autocomplete="list" :aria-expanded="aberto" :aria-controls="$id('opcao') + '-lista'" :aria-activedescendant="filtradas.length ? idOpcao(destaque) : null"
                aria-label="Buscar {{ campo.label|lower }}"
                @keydown.down.prevent="mover(1)" @keydown.up.prevent="mover(-1)" @keydown.enter.prevent="escolherDestacada()" @keydown.tab="fechar(false)"
