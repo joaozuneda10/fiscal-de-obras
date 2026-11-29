@@ -53,10 +53,19 @@ document.addEventListener("alpine:init", function () {
         this.aberto = true;
         this.destaque = Math.max(0, this.opcoes.findIndex(function (o) { return o.valor === v; }));
         var self = this;
-        this.$nextTick(function () {
-          (self.comBusca ? self.$refs.busca : self.$refs.lista).focus();
-          self.rolar();
-        });
+        var focar = function () { (self.comBusca ? self.$refs.busca : self.$refs.lista).focus(); };
+        // A lista aparece com transição: foca já e de novo no quadro seguinte, quando ela está visível.
+        this.$nextTick(function () { focar(); self.rolar(); requestAnimationFrame(focar); });
+      },
+
+      // Letras digitadas antes de o foco chegar à busca (ou com o foco no botão) vão para a busca.
+      repassarTecla: function (e) {
+        if (!this.comBusca || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+        if (document.activeElement === this.$refs.busca || (e.key === " " && !this.busca)) return;
+        e.preventDefault();
+        if (!this.aberto) this.abrir();
+        this.busca += e.key;
+        this.$refs.busca.focus();
       },
 
       fechar: function (devolverFoco) {
