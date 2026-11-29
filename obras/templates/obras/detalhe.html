@@ -39,6 +39,7 @@
         <div><dt class="text-ink-500">Municípios</dt><dd class="font-medium text-ink-900">{% for m in obra.municipios.all %}{{ m.nome }}{% if not forloop.last %}, {% endif %}{% empty %}Não identificado{% endfor %}</dd></div>
       </dl>
     </c-cartao>
+    {% if gastos %}{% include "obras/_gastos.html" %}{% endif %}
     {% if obra.descricao %}
     <c-cartao titulo="Descrição informada pelo órgão"><p class="text-sm leading-relaxed text-ink-700">{{ obra.descricao|linebreaksbr }}</p></c-cartao>
     {% endif %}
