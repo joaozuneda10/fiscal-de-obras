@@ -83,9 +83,12 @@ def _gestao(portal, ug, cache, hoje):
     if ug in cache:
         return cache[ug]
     un = UnidadeGestora.objects.filter(pk=ug).first()
-    if un is None:
+    # Gestão descoberta fica guardada. A que não foi achada (UG sem empenho recente ou Portal instável)
+    # é procurada de novo depois do mesmo prazo dos empenhos não encontrados.
+    expirou = un is not None and not un.gestao and un.consultada_em < timezone.now() - timezone.timedelta(days=REPETIR_NAO_ENCONTRADO_DIAS)
+    if un is None or expirou:
         gestao, nome = portal.descobrir_gestao(ug, hoje)
-        un = UnidadeGestora.objects.create(codigo=ug, gestao=gestao or "", nome=nome)
+        un, _ = UnidadeGestora.objects.update_or_create(codigo=ug, defaults={"gestao": gestao or "", "nome": nome or (un.nome if un else "")})
     cache[ug] = un.gestao
     return un.gestao
 
@@ -95,7 +98,7 @@ def consultar_documentos(portal, hoje, limite=None):
     repetir = timezone.now() - timezone.timedelta(days=REPETIR_NAO_ENCONTRADO_DIAS)
     pendentes = Q(situacao_portal=Empenho.SituacaoPortal.PENDENTE) | Q(situacao_portal=Empenho.SituacaoPortal.NAO_ENCONTRADO, consultado_em__lt=repetir)
     fila = Empenho.objects.filter(pendentes, ativo_na_fonte=True).order_by("ug", "numero")
-    if limite:
+    if limite is not None:
         fila = fila[:limite]
     cache, contagem = {}, Counter()
     for e in fila:
@@ -124,7 +127,7 @@ def consultar_pagamentos(portal, limite=None):
     fila = Empenho.objects.filter(
         ativo_na_fonte=True, situacao_portal=Empenho.SituacaoPortal.ENCONTRADO, obra__categoria__in=CATEGORIAS_FOCO
     ).order_by("pagamentos_consultados_em", "pk")
-    if limite:
+    if limite is not None:
         fila = fila[:limite]
     n = 0
     for e in fila:

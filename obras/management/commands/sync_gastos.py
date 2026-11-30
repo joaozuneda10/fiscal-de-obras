@@ -14,6 +14,8 @@ class Command(BaseCommand):
         parser.add_argument("--so-obrasgov", action="store_true", help="Atualiza só a lista de empenhos, sem consultar o Portal.")
 
     def handle(self, *args, limite=None, so_obrasgov=False, **opts):
+        if limite is not None and limite < 0:
+            raise CommandError("--limite não pode ser negativo.")
         try:
             sinc = sincronizar_gastos(limite=limite, so_obrasgov=so_obrasgov)
         except (ErroFonte, DadoIncompleto, SincronizacaoEmAndamento, ChaveAusente) as exc:

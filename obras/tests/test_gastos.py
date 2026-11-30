@@ -1,8 +1,9 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from obras.models import Empenho, Municipio, Sincronizacao, SincronizacaoGastos, UnidadeGestora
 from obras.sync.cliente import ErroFonte
@@ -103,6 +104,26 @@ class GastosTest(TestCase):
         self.assertEqual(Empenho.objects.filter(situacao_portal="encontrado").count(), 2)
         self.assertEqual(portal.gestoes_consultadas, [393003])
         self.assertEqual(UnidadeGestora.objects.get(pk=393003).gestao, "39252")
+
+    def test_gestao_nao_achada_e_procurada_de_novo_depois_do_prazo(self):
+        gravar_empenhos([empenho("A", "2025NE001640", 393003)])
+        consultar_documentos(PortalFalso(), HOJE)
+        self.assertEqual(UnidadeGestora.objects.get(pk=393003).gestao, "")
+        Empenho.objects.update(consultado_em=timezone.now() - timedelta(days=8))
+        portal = PortalFalso([doc("393003392522025NE001640")], gestoes={393003: ("39252", "DNIT")})
+        consultar_documentos(portal, HOJE)
+        self.assertEqual(portal.gestoes_consultadas, [], "antes do prazo, a gestão vazia não é procurada de novo")
+        UnidadeGestora.objects.update(consultada_em=timezone.now() - timedelta(days=8))
+        Empenho.objects.update(consultado_em=timezone.now() - timedelta(days=8))
+        consultar_documentos(portal, HOJE)
+        self.assertEqual(UnidadeGestora.objects.get(pk=393003).gestao, "39252")
+        self.assertEqual(Empenho.objects.get().situacao_portal, "encontrado")
+
+    def test_limite_zero_nao_consulta_nada(self):
+        gravar_empenhos([empenho("A")])
+        portal = PortalFalso([doc("180006000012025NE000001")])
+        self.assertEqual(consultar_documentos(portal, HOJE, limite=0), {})
+        self.assertEqual(portal.chamadas, 0)
 
     def test_nao_encontrado_fica_marcado_e_usa_o_valor_do_obrasgov(self):
         gravar_empenhos([empenho("A", ug=560006, valor=700)])
