@@ -43,7 +43,8 @@ def _cobertura_gastos(qs):
     if sinc is None:
         return None
     total = qs.count()
-    com_empenho = qs.filter(empenhos__ativo_na_fonte=True).count()
+    # Subconsulta, não junção: obra com várias notas seria contada uma vez por nota.
+    com_empenho = qs.filter(pk__in=Empenho.objects.filter(ativo_na_fonte=True).values("obra_id")).count()
     pct = round(100 * com_empenho / total) if total else 0
     # "1 em cada 3" é mais fácil de ler que "34%"; acima de metade, o percentual diz mais.
     proporcao = f"cerca de 1 em cada {round(total / com_empenho)}" if com_empenho and com_empenho * 2 <= total else f"{pct}%"
@@ -185,7 +186,7 @@ def resumo_gastos(obra):
         "razao_previsto": empenhado / obra.valor_previsto if obra.valor_previsto else None,
         "fonte_empenhado": fonte_empenhado,
         # Data mais antiga entre as consultas: o selo nunca promete um dado mais novo do que é.
-        "data_empenhado": min((e.consultado_em for e in encontrados if e.consultado_em), default=None),
+        "data_empenhado": min((e.consultado_em for e in encontrados if e.consultado_em), default=None) or obra.sincronizacao.data_dados,
     }
     if r["pagamentos_completos"]:
         # O liquidado fica guardado mas não aparece: o Portal não atribui ao empenho a liquidação de restos a pagar.

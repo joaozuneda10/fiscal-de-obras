@@ -5,7 +5,7 @@
     <c-kpi rotulo="Obras paradas" icone="circle-x" valor="{{ ind.paradas|intcomma }}" meta="Paralisadas ou inacabadas" nivel="erro" href="{{ urls_kpi.parada }}" fonte="obrasgov" :data="sinc.data_dados" />
     <c-kpi rotulo="Obras atrasadas" icone="clock" valor="{{ ind.atrasadas|intcomma }}" meta="{{ meta_atrasadas }}" nivel="alerta" href="{{ urls_kpi.atrasada }}" fonte="obrasgov" :data="sinc.data_dados" />
     <c-kpi rotulo="Sem início (a confirmar)" icone="circle-alert" valor="{{ ind.sem_inicio|intcomma }}" meta="Prazo vencido; pode ser cadastro desatualizado" href="{{ urls_kpi.sem_inicio }}" fonte="obrasgov" :data="sinc.data_dados" />
-    <c-kpi rotulo="Valor previsto das obras mostradas" icone="landmark" valor="{{ ind.valor|reais_curto }}" meta="{{ ind.total|intcomma }} obras mostradas" fonte="obrasgov" :data="sinc.data_dados" />
+    <c-kpi rotulo="Valor previsto" icone="landmark" valor="{{ ind.valor|reais_curto }}" meta="{{ ind.total|intcomma }} obras mostradas" fonte="obrasgov" :data="sinc.data_dados" />
   </div>
   <div class="mt-3">{% include "obras/_cobertura_gastos.html" %}</div>
   {{ dados_mapa|json_script:"obras-dados" }}

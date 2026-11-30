@@ -5,17 +5,6 @@
 {% block subtitle %}<p class="text-ink-600">De onde vêm as informações, como são tratadas e quando foram atualizadas.</p>{% endblock %}
 {% block content %}
 <div class="grid items-start gap-6 lg:grid-cols-2">
-  <c-cartao titulo="Fonte">
-    <div class="space-y-3 text-sm text-ink-700">
-      <p>Cadastro oficial de obras e projetos de investimento com recurso federal: <strong class="text-ink-900">Obrasgov.br</strong>, mantido pelo Ministério da Gestão e da Inovação em Serviços Públicos, pela API pública de dados abertos.</p>
-      <p>Uma cópia local é atualizada uma vez por dia. A tela nunca consulta a fonte na hora, para não depender da disponibilidade dela.</p>
-      {% if sinc %}<dl class="grid gap-3 border-t border-ink-100 pt-3 sm:grid-cols-3">
-        <div><dt class="text-ink-500">Base da fonte atualizada em</dt><dd class="font-medium text-ink-900">{{ sinc.data_atualizacao_fonte|date:"d/m/Y"|default:"Não informado" }}</dd></div>
-        <div><dt class="text-ink-500">Última cópia local</dt><dd class="font-medium text-ink-900">{{ sinc.concluida_em|date:"d/m/Y H:i" }}</dd></div>
-        <div><dt class="text-ink-500">Obras do Paraná</dt><dd class="font-medium text-ink-900 tabular-nums">{{ sinc.totais.obras|intcomma }}</dd></div>
-      </dl>{% endif %}
-    </div>
-  </c-cartao>
   <c-cartao titulo="Quanto confiar em cada número" class="lg:col-span-2">
     <div class="space-y-4 text-sm text-ink-700">
       <p>Cada número da tela traz um selo que diz de onde ele vem, de quando é, e se dá para conferir.</p>
@@ -29,6 +18,17 @@
         <p><strong class="text-ink-900">Nem toda obra tem gasto disponível.</strong> O gasto só aparece quando o órgão liga o empenho à obra no Obrasgov.br.{% if cobertura and cobertura.total %} Hoje são {{ cobertura.com_empenho|intcomma }} de {{ cobertura.total|intcomma }} obras ({{ cobertura.proporcao }}).{% endif %} Obra sem alerta de gasto não quer dizer obra em ordem.</p>
         <p><strong class="text-ink-900">O liquidado não aparece.</strong> O Portal informa zero na liquidação de restos a pagar, e o total sairia menor que o pago. Por isso só o pago é mostrado, e só para obras paradas e atrasadas.</p>
       </div>
+    </div>
+  </c-cartao>
+  <c-cartao titulo="Fonte">
+    <div class="space-y-3 text-sm text-ink-700">
+      <p>Cadastro oficial de obras e projetos de investimento com recurso federal: <strong class="text-ink-900">Obrasgov.br</strong>, mantido pelo Ministério da Gestão e da Inovação em Serviços Públicos, pela API pública de dados abertos.</p>
+      <p>Uma cópia local é atualizada uma vez por dia. A tela nunca consulta a fonte na hora, para não depender da disponibilidade dela.</p>
+      {% if sinc %}<dl class="grid gap-3 border-t border-ink-100 pt-3 sm:grid-cols-3">
+        <div><dt class="text-ink-500">Base da fonte atualizada em</dt><dd class="font-medium text-ink-900">{{ sinc.data_atualizacao_fonte|date:"d/m/Y"|default:"Não informado" }}</dd></div>
+        <div><dt class="text-ink-500">Última cópia local</dt><dd class="font-medium text-ink-900">{{ sinc.concluida_em|date:"d/m/Y H:i" }}</dd></div>
+        <div><dt class="text-ink-500">Obras do Paraná</dt><dd class="font-medium text-ink-900 tabular-nums">{{ sinc.totais.obras|intcomma }}</dd></div>
+      </dl>{% endif %}
     </div>
   </c-cartao>
   <c-cartao titulo="Como cada obra é classificada">

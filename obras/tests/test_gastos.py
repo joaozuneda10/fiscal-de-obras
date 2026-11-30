@@ -248,7 +248,8 @@ class TelaGastosTest(TestCase):
         self.assertIn("parte informada pelo órgão", html)
 
     def test_cobertura_dos_gastos_no_mapa_e_na_lista(self):
-        gravar_empenhos([empenho("A")])
+        # Duas notas na mesma obra: a obra conta uma vez só.
+        gravar_empenhos([empenho("A"), empenho("A", numero="2025NE000002")])
         SincronizacaoGastos.objects.create(status=Sincronizacao.Status.OK, concluida_em=timezone.now())
         for nome in ("obras:mapa", "obras:lista"):
             r = self.client.get(reverse(nome), {"categoria": "todas"})
@@ -259,6 +260,7 @@ class TelaGastosTest(TestCase):
         r = self.client.get(reverse("obras:mapa"))
         self.assertEqual((r.context["cobertura"]["com_empenho"], r.context["cobertura"]["total"]), (1, 1))
         self.assertContains(r, "Gastos disponíveis para 1 de 1 obra mostrada (100%).")
+        self.assertContains(self.client.get(reverse("obras:sobre")), "Hoje são 1 de 2 obras (cerca de 1 em cada 2).")
 
     def test_sem_carga_de_gastos_a_tela_avisa(self):
         r = self.client.get(reverse("obras:mapa"))
