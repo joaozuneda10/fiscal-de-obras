@@ -10,3 +10,6 @@
 - Aba Fonte de Recursos exige login (não salva). Há texto com mojibake na origem (ex.: obra 127700 "ModernizaÃ§Ã£o").
 - Obras amostradas (id = `idIntervencao`, link `Detalhes/{id}` na última coluna): 151634 Cantagalo (Pav. Linha Janjão), 128504 Sertanópolis (barracão feira livre), 137034 Guarapuava (estrada do Guabiroba), 145766 Arapongas (estrada do Bule). Arquivos: `detalhe_`, `convenio_`, `contrato_`, `acompanhamento_<id>.html`.
 - 25 requisições, ≥2,5 s entre elas, nenhum 429.
+
+- Nos testes: `lista_amostra.html` é a resposta da lista reduzida a 7 linhas (as 4 obras amostradas e 3 sem verba federal). A resposta inteira (3,3 MB) está no commit 82c16f8.
+- `obras/sync/pit_municipios.json` (código IBGE -> código do município no PIT) saiu do `<select name="Municipio_idMunicipio">` de `consulta_form.html`; o PIT escreve "Munhoz de Mello".

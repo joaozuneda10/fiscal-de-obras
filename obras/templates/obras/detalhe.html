@@ -11,8 +11,9 @@
 {% block subtitle %}<p class="flex flex-wrap items-center gap-2 text-ink-600"><c-badge-categoria :obra="obra" /><span>{{ obra.get_tipo_execucao_display }}</span><span aria-hidden="true">·</span><span>{{ obra.municipio.nome|default:"Município não identificado" }}</span></p>{% endblock %}
 {% block content %}
 {% if caso %}{% include "obras/_caso_verificado.html" %}{% endif %}
+{% if tcepr %}{% include "obras/_tcepr.html" %}{% endif %}
 {% if indicios %}<div class="space-y-3">{% include "obras/_indicios.html" %}</div>{% endif %}
-{% if user.is_staff %}<p class="text-sm"><a href="{% url 'admin:obras_casoverificado_add' %}?obra={{ obra.id_projeto|urlencode }}" class="font-medium text-ink-700 underline underline-offset-2 hover:text-ink-900">Registrar verificação desta obra</a></p>{% endif %}
+{% if user.is_staff %}<p class="flex flex-wrap gap-x-4 text-sm"><a href="{% url 'admin:obras_casoverificado_add' %}?obra={{ obra.id_projeto|urlencode }}" class="font-medium text-ink-700 underline underline-offset-2 hover:text-ink-900">Registrar verificação desta obra</a>{% if pares_a_conferir %}<a href="{% url 'admin:obras_vinculotcepr_changelist' %}?q={{ obra.id_projeto|urlencode }}&amp;status__exact=candidato" class="font-medium text-ink-700 underline underline-offset-2 hover:text-ink-900">Conferir {{ pares_a_conferir }} par{{ pares_a_conferir|pluralize:"es" }} com o TCE-PR</a>{% endif %}</p>{% endif %}
 {% if obra.alertas %}
 <c-ui.alert variant="warning" title="Tratamento aplicado ao dado da fonte"><ul class="list-disc space-y-0.5 pl-5">{% for a in obra.alertas %}<li>{{ a }}</li>{% endfor %}</ul></c-ui.alert>
 {% endif %}
@@ -59,6 +60,14 @@
         <div><dt class="text-ink-500">Sincronizada em</dt><dd class="font-medium text-ink-900">{{ obra.sincronizacao.concluida_em|default:obra.sincronizacao.iniciada_em|date:"d/m/Y H:i" }}</dd></div>
       </dl>
     </c-cartao>
+    {% if tribunais %}
+    <c-cartao titulo="Consultar nos tribunais">
+      <p class="text-sm text-ink-600">Abre a pesquisa pública do tribunal, já preenchida. É só uma busca: não indica que exista processo sobre esta obra.</p>
+      <ul class="mt-3 space-y-2">
+        {% for t in tribunais %}<li>{% if t.post %}<form method="post" action="{{ t.url }}" target="_blank">{% for k, v in t.post.items %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}<button type="submit" class="flex w-full items-start gap-2 rounded-control border border-ink-200 px-3 py-2 text-left text-sm hover:bg-ink-100 focus-ring">{% else %}<a href="{{ t.url }}" target="_blank" rel="noopener" class="flex items-start gap-2 rounded-control border border-ink-200 px-3 py-2 text-sm hover:bg-ink-100 focus-ring">{% endif %}<c-icone nome="landmark" class="mt-0.5 size-4 shrink-0 text-ink-500" /><span><span class="block font-medium text-ink-900">{{ t.rotulo }}</span><span class="block text-xs text-ink-500">{{ t.detalhe }}</span></span>{% if t.post %}</button></form>{% else %}</a>{% endif %}</li>{% endfor %}
+      </ul>
+    </c-cartao>
+    {% endif %}
     <c-cartao titulo="Mudanças observadas">
       {% if historico %}
       <ol class="relative space-y-4 border-l border-ink-200 pl-5" aria-label="Mudanças observadas na obra entre sincronizações">

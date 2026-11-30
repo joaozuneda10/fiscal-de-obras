@@ -6,7 +6,7 @@ from django import forms
 from django.db.models import Q
 
 from . import indicios
-from .models import Municipio, Obra
+from .models import Municipio, Obra, VinculoTCEPR
 
 # Filtro padrão (decisão de 28/11/2026, auditoria de UI/UX): só paradas e atrasadas.
 # "Sem início" fica a um clique, porque pode ser cadastro desatualizado.
@@ -38,7 +38,7 @@ LIMITES_VALOR = {"ate1": (None, MILHAO), "1a10": (MILHAO, 10 * MILHAO), "10a50":
 class FiltroObras(forms.Form):
     # Linha principal da barra; os demais ficam em "Mais filtros".
     PRINCIPAIS = ("categoria", "regiao", "municipio", "tipo")
-    SECUNDARIOS = ("indicio", "verificado", "orgao", "valor", "ano", "sistema")
+    SECUNDARIOS = ("indicio", "verificado", "tcepr", "orgao", "valor", "ano", "sistema")
 
     q = forms.CharField(label="Pesquisar", required=False)
     regiao = forms.ChoiceField(label="Região", choices=REGIOES, required=False)
@@ -51,6 +51,7 @@ class FiltroObras(forms.Form):
     sistema = forms.ChoiceField(label="Sistema de origem", required=False)
     indicio = forms.ChoiceField(label="Indício para verificar", choices=INDICIOS, required=False)
     verificado = forms.ChoiceField(label="Caso verificado", choices=[("", "Todas"), ("sim", "Só casos verificados")], required=False)
+    tcepr = forms.ChoiceField(label="TCE-PR", choices=[("", "Todas"), ("paralisada", "Paralisada segundo o município")], required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -113,11 +114,14 @@ class FiltroObras(forms.Form):
             qs = qs.filter(pk__in=indicios.ids_com(f["indicio"]))
         if f.get("verificado") == "sim":
             qs = qs.filter(casos_verificados__isnull=False)
+        if f.get("tcepr") == "paralisada":
+            # Só pares confirmados no admin, e só enquanto a obra segue na lista de paralisadas do PIT.
+            qs = qs.filter(pk__in=VinculoTCEPR.objects.filter(status=VinculoTCEPR.Status.CONFIRMADO, obra_tcepr__ativa_na_fonte=True).values("obra_id"))
         # Os filtros por município passam por uma relação muitos-para-muitos: evita obra repetida.
         return qs.distinct()
 
     def situacao_escolhida(self):
-        """Situação filtrada. Com um indício ou "casos verificados" escolhido, o padrão passa a ser
+        """Situação filtrada. Com um indício, "casos verificados" ou "TCE-PR" escolhido, o padrão passa a ser
         todas as situações: o cadastro desatualizado só aparece em obras "sem início", que o padrão esconde."""
         f = self.valores()
         return f.get("categoria") or ("todas" if self._todas_por_padrao(f) else "problemas")
@@ -125,7 +129,8 @@ class FiltroObras(forms.Form):
     @staticmethod
     def _todas_por_padrao(valores):
         # Só valores válidos: um parâmetro inválido é ignorado e não pode mudar a situação.
-        return valores.get("indicio") in indicios.ROTULOS or valores.get("verificado") == "sim"
+        # TCE-PR também: o achado é justamente a obra que o Obrasgov.br dá como em execução ou cadastrada.
+        return valores.get("indicio") in indicios.ROTULOS or valores.get("verificado") == "sim" or valores.get("tcepr") == "paralisada"
 
     def principais(self):
         return [self[n] for n in self.PRINCIPAIS]

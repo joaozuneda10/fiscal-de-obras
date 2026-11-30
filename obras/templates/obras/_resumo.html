@@ -12,6 +12,7 @@
   </dl>
   <c-selo fonte="obrasgov" :data="obra.sincronizacao.data_dados" />
   {% if caso %}<p class="flex items-center gap-1 font-medium text-ink-900"><c-icone nome="circle-check" class="size-3.5 shrink-0" />Caso verificado: {{ caso.get_resultado_display|lower }}</p>{% endif %}
+  {% for v in tcepr %}{% if v.obra_tcepr.ativa_na_fonte %}<p class="flex items-center gap-1 font-medium text-orange-700"><c-icone nome="landmark" class="size-3.5 shrink-0" />TCE-PR: paralisada segundo o município</p>{% endif %}{% endfor %}
   {% for i in indicios %}<p class="flex items-center gap-1 font-medium text-orange-700"><c-icone nome="triangle-alert" class="size-3.5 shrink-0" />{{ i.rotulo }}: verificar</p>{% endfor %}
   {% if obra.origem_localizacao != "fonte" %}<p class="text-ink-500">Localização aproximada: centro do município.</p>{% endif %}
   <a href="{% url 'obras:detalhe' obra.id_projeto %}" class="inline-block font-medium text-ink-900 underline">Ver detalhes da obra</a>

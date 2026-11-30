@@ -1,0 +1,1524 @@
+<script src="/Scripts/ExpanderJS?v=nnGmLC7zsilj6Ul_PWx-SegDkrC_k9rpGa8nsaJnLIE1"></script>
+<script type="text/javascript">
+        $(document).ready(function () {
+            $(".mvc-grid th").css("text-align", "left");
+        });
+    </script>
+<div class="panel-default panel-grid">
+<div class="panel panel-heading tableLightHeading">
+<h2 class="panel-title"><span>Resultado da consulta </span><span>(1096 registros encontrados)</span></h2>
+<div class="atalhos"><a class="fa fa-file-excel-o bigger-150 green" data-placement="TopLeft" href="/Obra/ObraConsulta/Pesquisa?nrPagina=1&amp;nrRegPorPagina=20&amp;idsSituacao=2&amp;nrOrdem=0&amp;flCaminhoObra=0&amp;flPesquisaAvancada=False&amp;idFonteRecursoProprio=0&amp;idFonteRecursoMunicipal=0&amp;idFonteRecursoEstadual=0&amp;idFonteRecursoFederal=0&amp;idFonteRecursoMista=0&amp;flFiltroExecutado=False&amp;flProcessamentoFechado=False&amp;IdLicitacao=0&amp;idEsfera=0&amp;idEstruturaDeAdministracao=0&amp;idNaturezaJuridica=0&amp;tipoExibicao=ExportarXLS" title="Exportar para Excel"></a><a class="fa fa-print bigger-150 blue" data-placement="TopLeft" data-toggle="popup" href="/Obra/ObraConsulta/Pesquisa?nrPagina=1&amp;nrRegPorPagina=20&amp;idsSituacao=2&amp;nrOrdem=0&amp;flCaminhoObra=0&amp;flPesquisaAvancada=False&amp;idFonteRecursoProprio=0&amp;idFonteRecursoMunicipal=0&amp;idFonteRecursoEstadual=0&amp;idFonteRecursoFederal=0&amp;idFonteRecursoMista=0&amp;flFiltroExecutado=False&amp;flProcessamentoFechado=False&amp;IdLicitacao=0&amp;idEsfera=0&amp;idEstruturaDeAdministracao=0&amp;idNaturezaJuridica=0&amp;tipoExibicao=Imprimir" title="Imprimir"></a></div>
+</div>
+<div class="table-responsive">
+<div class="mvc-grid" data-ajax-url="/Obra/ObraConsulta/Pesquisa?nrPagina=1&amp;nrRegPorPagina=20&amp;idsSituacao=2&amp;nrOrdem=0&amp;flCaminhoObra=0&amp;flPesquisaAvancada=False&amp;idFonteRecursoProprio=0&amp;idFonteRecursoMunicipal=0&amp;idFonteRecursoEstadual=0&amp;idFonteRecursoFederal=0&amp;idFonteRecursoMista=0&amp;flFiltroExecutado=False&amp;flProcessamentoFechado=False&amp;IdLicitacao=0&amp;idEsfera=0&amp;idEstruturaDeAdministracao=0&amp;idNaturezaJuridica=0&amp;tipoExibicao=Ajax" data-disable-cardtable="0" data-editable-url="" data-initclient="" data-loading-gif="" data-loading-text="" data-name="Grid" data-reloadendedclient="" data-reloadfailedclient="" data-reloadstartedclient="" data-rowclickedclient="" data-rowcollapsedclient="" data-rowcollapsingclient="" data-rowexpandedclient="" data-rowexpandingclient="" data-totalrows="1096" data-using-cardtable="0" id="mvc-grid-Grid">
+<table border="1" class="table mvc-grid-table table-striped table-hover tce-grid stacktable large-only tableLight">
+<thead>
+<tr data-id="4a74b352afd3059d821d" id="4a74b352afd3059d821d">
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Text" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="nmMunicipio" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="width:150px;">
+<span class="mvc-grid-header-title">Municipio</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Text" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="nmPessoa" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1">
+<span class="mvc-grid-header-title">Entidade</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Text" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="dsNrCdIntervencaoCalc" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="width:130px;" title="Código que identifica a obra no TCE.">
+<span class="mvc-grid-header-title">Cód. Intervenção</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable colunaContratoLicitacaoObjeto" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Text" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="nmIntervencaoCalc" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="width:250px;">
+<span class="mvc-grid-header-title">Nome da Intervenção</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable text-right" data-filter-first-type="" data-filter-first-val="" data-filter-format="{0:N}" data-filter-multi="" data-filter-name="Number" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="vlIntervencao" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="width:150px;">
+<span class="mvc-grid-header-title">Valor Estimado(R$)</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="{0:dd/MM/yyyy}" data-filter-multi="" data-filter-name="Date" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="dtInicio" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="width:100px;text-align:right;">
+<span class="mvc-grid-header-title">Data Início</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Number" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="nrPrazoExecucao" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="width:100px;text-align:right;">
+<span class="mvc-grid-header-title">Prazo(Dias)</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Text" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="dsTipoRegimeIntervencao" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="width:100px;">
+<span class="mvc-grid-header-title">Regime</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Number" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="idSituacao" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1">
+<span class="mvc-grid-header-title">Situação</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Text" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="dsUltimiMedicaoCalc" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="text-align:right;width:160px;">
+<span class="mvc-grid-header-title">Última Medição</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Text" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="nrContrato" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="width:95px">
+<span class="mvc-grid-header-title">Contrato</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Text" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="nrLicitacao" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="width:95px">
+<span class="mvc-grid-header-title">Licitação</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Text" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="nrMesAnoProcessamentoCalc" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="width:205px" title="Data em que a entidade enviou as últimas informações da intervenção ao SIM-AM / Mês e ano a que se referem as últimas informações da intervenção enviadas ao SIM-AM">
+<span class="mvc-grid-header-title">Envio/Processamento</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header sortable" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Text" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="dsFonteRecursoCalc" data-sort-first="" data-sort-order="" data-sortable="True" rowspan="1" style="width:250px">
+<span class="mvc-grid-header-title">Fonte de Recurso</span>
+<span class="mvc-grid-sort"></span>
+</th>
+<th class="mvc-grid-header text-center noprint" data-filter-first-type="" data-filter-first-val="" data-filter-format="" data-filter-multi="" data-filter-name="Number" data-filter-operator="" data-filter-second-type="" data-filter-second-val="" data-filterable="False" data-name="idIntervencao" data-sort-first="" data-sort-order="" data-sortable="False" rowspan="1" style="width:50px">
+<span class="mvc-grid-header-title"></span>
+</th>
+</tr>
+</thead>
+<tbody>
+
+
+<tr class="mvc-grid-row" data-editable-keys="" data-id="4dad88a1a56eff5a0889" data-keys="" id="4dad88a1a56eff5a0889">
+<td style="width:150px;">
+                                            LUIZIANA                                
+                                    </td>
+<td>
+                                            MUNICÍPIO DE LUIZIANA
+                                    </td>
+<td style="width:130px;">
+                                            12368-9-2026
+                                    </td>
+<td class="colunaContratoLicitacaoObjeto" style="width:250px;">
+                                             PONTE VALINHOS
+                                    </td>
+<td class="text-right" style="width:150px;">
+                                            125.000,00
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            06/07/2026
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            366
+                                    </td>
+<td style="width:100px;">
+                                            Indireto
+                                    </td>
+<td style=" background-color:#E74C3C; width:130px; color:#fff;">
+                                            Paralisada
+                                    </td>
+<td style="text-align:right;width:160px;">
+                                            31/10/2026<br/>100,00%
+                                    </td>
+<td style="width:95px">
+                                            -
+                                    </td>
+<td style="width:95px">
+                                            -
+                                    </td>
+<td style="width:205px">
+                                            30/11/2026 (10/2026)
+                                    </td>
+<td style="width:250px">
+                                            Próprio
+                                    </td>
+<td class="text-center noprint" style="width:50px">
+<a class="fa fa-search bigger-150" data-placement="TopLeft" href="/Obra/ObraDetalhes/Detalhes/158102" title="Clique aqui para acessar os detalhes desta obra"></a>
+</td>
+</tr>
+
+<tr class="mvc-grid-row" data-editable-keys="" data-id="4a10b55e0d4688f31b08" data-keys="" id="4a10b55e0d4688f31b08">
+<td style="width:150px;">
+                                            CANTAGALO                               
+                                    </td>
+<td>
+                                            MUNICÍPIO DE CANTAGALO
+                                    </td>
+<td style="width:130px;">
+                                            12238-5-2026
+                                    </td>
+<td class="colunaContratoLicitacaoObjeto" style="width:250px;">
+                                             PAVIMENTAÇÃO POLIÉDRICA LINHA JANJÃO
+                                    </td>
+<td class="text-right" style="width:150px;">
+                                            550.999,91
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            03/06/2026
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            150
+                                    </td>
+<td style="width:100px;">
+                                            Indireto
+                                    </td>
+<td style=" background-color:#E74C3C; width:130px; color:#fff;">
+                                            Paralisada
+                                    </td>
+<td style="text-align:right;width:160px;">
+                                            03/07/2026<br/>11,31%
+                                    </td>
+<td style="width:95px">
+                                            212026/2026
+                                    </td>
+<td style="width:95px">
+                                            3/2026
+                                    </td>
+<td style="width:205px">
+                                            30/11/2026 (10/2026)
+                                    </td>
+<td style="width:250px">
+                                            Próprio + Federal
+                                    </td>
+<td class="text-center noprint" style="width:50px">
+<a class="fa fa-search bigger-150" data-placement="TopLeft" href="/Obra/ObraDetalhes/Detalhes/151634" title="Clique aqui para acessar os detalhes desta obra"></a>
+</td>
+</tr>
+<tr class="mvc-grid-row" data-editable-keys="" data-id="4ac0880ad13e866b8615" data-keys="" id="4ac0880ad13e866b8615">
+<td style="width:150px;">
+                                            CANTAGALO                               
+                                    </td>
+<td>
+                                            MUNICÍPIO DE CANTAGALO
+                                    </td>
+<td style="width:130px;">
+                                            12238-6-2026
+                                    </td>
+<td class="colunaContratoLicitacaoObjeto" style="width:250px;">
+                                             CONSTRUÇÃO DE BARRACÃO INDUSTRIAL CONVÊNIO 193/2026 SECID
+                                    </td>
+<td class="text-right" style="width:150px;">
+                                            1.124.992,36
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            17/06/2026
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            210
+                                    </td>
+<td style="width:100px;">
+                                            Indireto
+                                    </td>
+<td style=" background-color:#E74C3C; width:130px; color:#fff;">
+                                            Paralisada
+                                    </td>
+<td style="text-align:right;width:160px;">
+                                            29/09/2026<br/>54,09%
+                                    </td>
+<td style="width:95px">
+                                            882026/2026
+                                    </td>
+<td style="width:95px">
+                                            5/2026
+                                    </td>
+<td style="width:205px">
+                                            30/11/2026 (10/2026)
+                                    </td>
+<td style="width:250px">
+                                            Próprio
+                                    </td>
+<td class="text-center noprint" style="width:50px">
+<a class="fa fa-search bigger-150" data-placement="TopLeft" href="/Obra/ObraDetalhes/Detalhes/151635" title="Clique aqui para acessar os detalhes desta obra"></a>
+</td>
+</tr>
+<tr class="mvc-grid-row" data-editable-keys="" data-id="4fce86715cd7b357abfc" data-keys="" id="4fce86715cd7b357abfc">
+<td style="width:150px;">
+                                            CANTAGALO                               
+                                    </td>
+<td>
+                                            MUNICÍPIO DE CANTAGALO
+                                    </td>
+<td style="width:130px;">
+                                            12238-1-2026
+                                    </td>
+<td class="colunaContratoLicitacaoObjeto" style="width:250px;">
+                                             EXECUÇÃO DO CENTRO DE CONVIVÊNCIA CONFORME RESOLUÇÃO SEMIPI 25/2025
+                                    </td>
+<td class="text-right" style="width:150px;">
+                                            1.758.000,00
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            01/01/2026
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            300
+                                    </td>
+<td style="width:100px;">
+                                            Indireto
+                                    </td>
+<td style=" background-color:#E74C3C; width:130px; color:#fff;">
+                                            Paralisada
+                                    </td>
+<td style="text-align:right;width:160px;">
+                                            17/09/2026<br/>66,77%
+                                    </td>
+<td style="width:95px">
+                                            2602025/2025
+                                    </td>
+<td style="width:95px">
+                                            12/2025
+                                    </td>
+<td style="width:205px">
+                                            30/11/2026 (10/2026)
+                                    </td>
+<td style="width:250px">
+                                            Próprio
+                                    </td>
+<td class="text-center noprint" style="width:50px">
+<a class="fa fa-search bigger-150" data-placement="TopLeft" href="/Obra/ObraDetalhes/Detalhes/146597" title="Clique aqui para acessar os detalhes desta obra"></a>
+</td>
+</tr>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<tr class="mvc-grid-row" data-editable-keys="" data-id="41b29213b797be19ed44" data-keys="" id="41b29213b797be19ed44">
+<td style="width:150px;">
+                                            ARAPONGAS                               
+                                    </td>
+<td>
+                                            MUNICÍPIO DE ARAPONGAS
+                                    </td>
+<td style="width:130px;">
+                                            12192-9-2025
+                                    </td>
+<td class="colunaContratoLicitacaoObjeto" style="width:250px;">
+                                             PAVIMENTAÇÃO COM CASCALHO NA  ESTRADA DO BULE
+                                    </td>
+<td class="text-right" style="width:150px;">
+                                            250.315,19
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            11/12/2025
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            90
+                                    </td>
+<td style="width:100px;">
+                                            Indireto
+                                    </td>
+<td style=" background-color:#E74C3C; width:130px; color:#fff;">
+                                            Paralisada
+                                    </td>
+<td style="text-align:right;width:160px;">
+                                            30/09/2026<br/>66,78%
+                                    </td>
+<td style="width:95px">
+                                            760/2025
+                                    </td>
+<td style="width:95px">
+                                            128/2025
+                                    </td>
+<td style="width:205px">
+                                            26/11/2026 (10/2026)
+                                    </td>
+<td style="width:250px">
+                                            Próprio + Federal
+                                    </td>
+<td class="text-center noprint" style="width:50px">
+<a class="fa fa-search bigger-150" data-placement="TopLeft" href="/Obra/ObraDetalhes/Detalhes/145766" title="Clique aqui para acessar os detalhes desta obra"></a>
+</td>
+</tr>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<tr class="mvc-grid-row" data-editable-keys="" data-id="4043998d829534ad6551" data-keys="" id="4043998d829534ad6551">
+<td style="width:150px;">
+                                            GUARAPUAVA                              
+                                    </td>
+<td>
+                                            MUNICÍPIO DE GUARAPUAVA
+                                    </td>
+<td style="width:130px;">
+                                            12310-16-2024
+                                    </td>
+<td class="colunaContratoLicitacaoObjeto" style="width:250px;">
+                                             Pavimentação poliédrica na estrada do Guabiroba
+                                    </td>
+<td class="text-right" style="width:150px;">
+                                            942.750,00
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            01/12/2024
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            37
+                                    </td>
+<td style="width:100px;">
+                                            Indireto
+                                    </td>
+<td style=" background-color:#E74C3C; width:130px; color:#fff;">
+                                            Paralisada
+                                    </td>
+<td style="text-align:right;width:160px;">
+                                            20/02/2026<br/>78,26%
+                                    </td>
+<td style="width:95px">
+                                            180/2024
+                                    </td>
+<td style="width:95px">
+                                            4/2024
+                                    </td>
+<td style="width:205px">
+                                            23/11/2026 (10/2026)
+                                    </td>
+<td style="width:250px">
+                                            Próprio + Federal
+                                    </td>
+<td class="text-center noprint" style="width:50px">
+<a class="fa fa-search bigger-150" data-placement="TopLeft" href="/Obra/ObraDetalhes/Detalhes/137034" title="Clique aqui para acessar os detalhes desta obra"></a>
+</td>
+</tr>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<tr class="mvc-grid-row" data-editable-keys="" data-id="4ad5ae668787632dd011" data-keys="" id="4ad5ae668787632dd011">
+<td style="width:150px;">
+                                            SERTANÓPOLIS                            
+                                    </td>
+<td>
+                                            MUNICÍPIO DE SERTANÓPOLIS
+                                    </td>
+<td style="width:130px;">
+                                            12541-3-2024
+                                    </td>
+<td class="colunaContratoLicitacaoObjeto" style="width:250px;">
+                                             CONSTRUÇÃO DE BARRACÃO PARA FEIRA LIVRE DE SERTANÓPOLIS
+                                    </td>
+<td class="text-right" style="width:150px;">
+                                            748.900,00
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            15/05/2024
+                                    </td>
+<td style="width:100px;text-align:right;">
+                                            366
+                                    </td>
+<td style="width:100px;">
+                                            Indireto
+                                    </td>
+<td style=" background-color:#E74C3C; width:130px; color:#fff;">
+                                            Paralisada
+                                    </td>
+<td style="text-align:right;width:160px;">
+                                            -
+                                    </td>
+<td style="width:95px">
+                                            84621/2024
+                                    </td>
+<td style="width:95px">
+                                            1/2024
+                                    </td>
+<td style="width:205px">
+                                            19/11/2026 (10/2026)
+                                    </td>
+<td style="width:250px">
+                                            Próprio + Federal
+                                    </td>
+<td class="text-center noprint" style="width:50px">
+<a class="fa fa-search bigger-150" data-placement="TopLeft" href="/Obra/ObraDetalhes/Detalhes/128504" title="Clique aqui para acessar os detalhes desta obra"></a>
+</td>
+</tr>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</tbody>
+</table>
+<div class="mvc-grid-pager">
+<ul class="pagination">
+<li class="disabled"><span>«</span></li>
+<li class="disabled"><span>‹</span></li>
+<li class="active"><span>1</span></li>
+<li><span data-page="2">2</span></li>
+<li><span data-page="3">3</span></li>
+<li><span data-page="4">4</span></li>
+<li><span data-page="5">5</span></li>
+<li><span data-page="6">6</span></li>
+<li><span data-page="7">7</span></li>
+<li><span data-page="2">›</span></li>
+<li><span data-page="55">»</span></li>
+</ul>
+<div class="mvc-grid-pager-rowsperpage">
+<select data-rowsperpage="20">
+<option selected="" value="20">20 registros por página</option>
+<option value="50">50 registros por página</option>
+<option value="100">100 registros por página</option>
+</select>
+</div>
+</div>
+</div>
+<div style="margin-top:20px;">Total de Obras 1096, Municípios 262, Entidades 277, no Valor de R$ 2.292.629.855,06</div>
+</div>
+</div>

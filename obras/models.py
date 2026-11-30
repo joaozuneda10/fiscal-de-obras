@@ -265,3 +265,104 @@ class CasoVerificado(models.Model):
 
     def links(self):
         return [linha.strip() for linha in self.provas.splitlines() if linha.strip().startswith(("http://", "https://"))]
+
+
+class SincronizacaoTCEPR(models.Model):
+    """Rodada do sync_tcepr: obras paralisadas declaradas pelos municípios ao TCE-PR (PIT)."""
+
+    iniciada_em = models.DateTimeField(auto_now_add=True)
+    concluida_em = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=12, choices=Sincronizacao.Status, default=Sincronizacao.Status.EXECUTANDO)
+    totais = models.JSONField(default=dict, blank=True)
+    avisos = models.JSONField(default=list, blank=True)
+    erro = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-iniciada_em"]
+        get_latest_by = "iniciada_em"
+        verbose_name = "sincronização do TCE-PR"
+        verbose_name_plural = "sincronizações do TCE-PR"
+
+    def __str__(self):
+        return f"TCE-PR {self.pk} ({self.get_status_display()})"
+
+
+class ObraTCEPR(models.Model):
+    """Obra paralisada com verba federal, como o município declarou ao TCE-PR no PIT.
+
+    Cópia da fonte, como a Obra: nunca editada à mão nem apagada. Quando some da lista de
+    paralisadas (retomada, concluída ou corrigida pelo município), fica marcada com a data.
+    """
+
+    id_pit = models.CharField("ID da obra no PIT", max_length=20, primary_key=True)
+    municipio = models.ForeignKey(Municipio, null=True, blank=True, on_delete=models.PROTECT, related_name="obras_tcepr")
+    municipio_nome = models.CharField("município (como veio do PIT)", max_length=80)
+    descricao = models.TextField("objeto")
+    valor = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
+    percentual_executado = models.DecimalField("executado declarado (%)", max_digits=5, decimal_places=2, null=True, blank=True)
+    dt_ultima_medicao = models.DateField("última medição", null=True, blank=True)
+    dt_paralisacao = models.DateField("paralisada em", null=True, blank=True)
+    motivo_paralisacao = models.TextField("motivo da paralisação", blank=True)
+    numero_convenio = models.CharField("nº do convênio", max_length=60, blank=True)
+    concedente = models.CharField(max_length=300, blank=True)
+    contratada = models.CharField(max_length=300, blank=True)
+    cnpj_contratada = models.CharField("CNPJ da contratada", max_length=14, blank=True)
+    url_detalhe = models.URLField("página no PIT", max_length=300)
+
+    dados_fonte = models.JSONField("campos brutos lidos do PIT", default=dict)
+    ativa_na_fonte = models.BooleanField(default=True, help_text="Falso quando saiu da lista de paralisadas do PIT; o registro não é apagado.")
+    saiu_da_fonte_em = models.DateField(null=True, blank=True)
+    sincronizacao = models.ForeignKey(SincronizacaoTCEPR, on_delete=models.PROTECT, related_name="obras")
+    primeira_vez_em = models.DateTimeField(auto_now_add=True)
+    atualizada_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["municipio_nome", "descricao"]
+        verbose_name = "obra paralisada no TCE-PR"
+        verbose_name_plural = "obras paralisadas no TCE-PR"
+
+    def __str__(self):
+        return f"{self.municipio_nome}: {self.descricao[:70]} (PIT {self.id_pit})"
+
+
+class VinculoTCEPR(models.Model):
+    """Par candidato entre uma obra paralisada do TCE-PR e uma obra do Obrasgov.br.
+
+    Não existe chave comum entre as duas bases: o par sai de município, valor, palavras do
+    objeto e nº do convênio citado. Em 30/11/2026, 2 de 15 pares fortes conferidos estavam
+    errados, por isso a tela só mostra o par CONFIRMADO por uma pessoa no admin. A geração
+    automática nunca muda um par já decidido.
+    """
+
+    class Status(models.TextChoices):
+        CANDIDATO = "candidato", "Candidato (a conferir)"
+        CONFIRMADO = "confirmado", "Confirmado: é a mesma obra"
+        DESCARTADO = "descartado", "Descartado: obras diferentes"
+
+    class Nivel(models.TextChoices):
+        FORTE = "forte", "Forte"
+        FRACO = "fraco", "Fraco"
+
+    obra_tcepr = models.ForeignKey(ObraTCEPR, on_delete=models.PROTECT, related_name="vinculos", verbose_name="obra no TCE-PR")
+    obra = models.ForeignKey(Obra, on_delete=models.PROTECT, related_name="vinculos_tcepr", verbose_name="obra no Obrasgov.br")
+    nivel = models.CharField(max_length=8, choices=Nivel, db_index=True)
+    criterio = models.CharField("por que é candidato", max_length=300)
+    pontuacao = models.FloatField(default=0, help_text="Só para ordenar os candidatos.")
+    status = models.CharField(max_length=12, choices=Status, default=Status.CANDIDATO, db_index=True)
+    decidido_por = models.ForeignKey("auth.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    decidido_em = models.DateTimeField(null=True, blank=True)
+    observacao = models.TextField("observação de quem conferiu", blank=True)
+    gerado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pontuacao"]
+        verbose_name = "par TCE-PR × Obrasgov.br"
+        verbose_name_plural = "pares TCE-PR × Obrasgov.br"
+        constraints = [
+            models.UniqueConstraint(fields=["obra_tcepr", "obra"], name="vinculo_tcepr_unico"),
+            # Uma obra do PIT é uma obra: no máximo um par confirmado. Evita confirmar duas por engano.
+            models.UniqueConstraint(fields=["obra_tcepr"], condition=models.Q(status="confirmado"), name="vinculo_tcepr_um_confirmado"),
+        ]
+
+    def __str__(self):
+        return f"PIT {self.obra_tcepr_id} × {self.obra_id} ({self.get_status_display()})"
