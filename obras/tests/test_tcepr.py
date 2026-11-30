@@ -77,6 +77,8 @@ class LeituraHTMLTest(TestCase):
         self.assertEqual(tcepr.numero_br("1.235.500,00"), Decimal("1235500.00"))
         self.assertIsNone(tcepr.numero_br(""))
         self.assertEqual(tcepr.texto("ModernizaÃ§Ã£o"), "Modernização")
+        self.assertEqual(tcepr.texto("PONTE PÃŠNSIL E PAVIMENTAÃ‡ÃƒO"), "PONTE PÊNSIL E PAVIMENTAÇÃO")
+        self.assertEqual(tcepr.texto("CONSTRUÇÃO EM SÃO JOÃO"), "CONSTRUÇÃO EM SÃO JOÃO")
         self.assertEqual(numeros_convenio("958150/2024", "TRANSFEREGOV Nº 005658/2024; contrato 1767/2012"), {"958150"})
         self.assertEqual(palavras("Pavimentação da Estrada Rural Linha Janjão - Cantagalo", excluir={"cantagalo"}), {"pavimentacao", "estrada", "rural", "linha", "janjao"})
         self.assertEqual(cnpj_formatado("95404968000190"), "95.404.968/0001-90")
@@ -148,6 +150,15 @@ class SincronizacaoTCEPRTest(TestCase):
         arapongas = ObraTCEPR.objects.get(pk="145766")
         self.assertFalse(arapongas.ativa_na_fonte)
         self.assertEqual(arapongas.saiu_da_fonte_em, date(2026, 11, 30))
+
+    def test_ficha_vazia_nao_apaga_o_que_estava_gravado(self):
+        self.sincronizar()
+        ObraTCEPR.objects.update(dados_fonte={**ObraTCEPR.objects.get(pk="151634").dados_fonte, "_fichas_em": "2000-01-01"})
+        cliente = PITFalso()
+        cliente.ficha = lambda id_pit: "<html><body>Erro</body></html>"
+        sinc = self.sincronizar(cliente)
+        self.assertIn("Ficha sem nome nem objeto em 4 obra(s)", sinc.avisos[0])
+        self.assertEqual(ObraTCEPR.objects.get(pk="151634").motivo_paralisacao, "Descumprimento de obrigações contratuais pela empresa contratada")
 
     def test_lista_quebrada_nao_marca_ninguem_como_saido(self):
         self.sincronizar()

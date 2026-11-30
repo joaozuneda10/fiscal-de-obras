@@ -30,13 +30,15 @@ def cnpj_formatado(cnpj):
 def links(obra):
     """Lista de {rotulo, url, detalhe} para o detalhe da obra."""
     saida = []
-    if obra.municipio:
+    par = obra.vinculos_tcepr.filter(status=VinculoTCEPR.Status.CONFIRMADO).select_related("obra_tcepr__municipio").first()
+    # Obra em vários municípios: com par confirmado, vale o município que declarou ao TCE-PR.
+    municipio = (par.obra_tcepr.municipio if par else None) or obra.municipio
+    if municipio:
         saida.append({
             "rotulo": "Pesquisar no TCU",
-            "detalhe": f"Acórdãos que citam “{obra.municipio.nome}/PR”",
-            "url": _tcu(f'"{obra.municipio.nome}/PR"'),
+            "detalhe": f"Acórdãos que citam “{municipio.nome}/PR”",
+            "url": _tcu(f'"{municipio.nome}/PR"'),
         })
-    par = obra.vinculos_tcepr.filter(status=VinculoTCEPR.Status.CONFIRMADO).select_related("obra_tcepr").first()
     cnpj = cnpj_formatado(par.obra_tcepr.cnpj_contratada) if par else ""
     if cnpj:
         saida.append({
@@ -46,14 +48,14 @@ def links(obra):
         })
     if par:
         saida.append({"rotulo": "Ver no TCE-PR", "detalhe": "Ficha da obra no Portal Informação para Todos (PIT)", "url": par.obra_tcepr.url_detalhe})
-    elif obra.municipio and str(obra.municipio.cod_ibge) in _ids_pit():
+    elif municipio and str(municipio.cod_ibge) in _ids_pit():
         # A consulta do PIT só aceita POST (não há endereço com filtro): o botão é um formulário
         # que abre a lista simples de obras do município, sem estilo, numa aba nova.
         saida.append({
             "rotulo": "Pesquisar no TCE-PR",
-            "detalhe": f"Obras de {obra.municipio.nome} declaradas ao TCE-PR (lista simples do PIT)",
+            "detalhe": f"Obras de {municipio.nome} declaradas ao TCE-PR (lista simples do PIT)",
             "url": PIT_PESQUISA,
-            "post": {"Municipio_idMunicipio": _ids_pit()[str(obra.municipio.cod_ibge)]},
+            "post": {"Municipio_idMunicipio": _ids_pit()[str(municipio.cod_ibge)]},
         })
     return saida
 

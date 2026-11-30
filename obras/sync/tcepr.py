@@ -62,10 +62,12 @@ def texto(valor):
     """Espaços normalizados e acentuação corrompida na origem corrigida ("ModernizaÃ§Ã£o")."""
     t = " ".join((valor or "").split())
     if "Ã" in t or "Â" in t:
-        try:
-            t = t.encode("latin-1").decode("utf-8")
-        except (UnicodeEncodeError, UnicodeDecodeError):
-            pass
+        # UTF-8 lido como Windows-1252 (ou Latin-1) na origem; se não desfizer limpo, fica como veio.
+        for codificacao in ("cp1252", "latin-1"):
+            try:
+                return t.encode(codificacao).decode("utf-8")
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                continue
     return t
 
 
@@ -266,17 +268,23 @@ def sincronizar_tcepr(cliente=None, hoje=None, limite=None, gerar=True):
         municipios = _municipios_por_nome()
         existentes = {o.id_pit: o for o in ObraTCEPR.objects.all()}
         prazo_ficha = timezone.now() - timedelta(days=ATUALIZAR_FICHA_DIAS)
-        sem_municipio, fichas = [], 0
+        sem_municipio, fichas_vazias, fichas = [], [], 0
         for linha in federais:
             id_pit = linha["_id"]
             obra = existentes.get(id_pit)
             consultada = obra.dados_fonte.get("_fichas_em") if obra else None
             precisa_ficha = obra is None or not consultada or consultada < prazo_ficha.isoformat()
+            ficha = None
             if precisa_ficha and (limite is None or fichas < limite):
+                fichas += 1
                 ficha = ler_ficha(cliente.ficha(id_pit))
+                if not (ficha.get("Nome da Obra") or ficha.get("Descrição do Objeto")):
+                    # Ficha vazia (página de erro ou formato novo): não sobrescreve o que já estava gravado.
+                    fichas_vazias.append(id_pit)
+                    ficha = None
+            if ficha is not None:
                 convenios = ler_convenios(cliente.aba("Convenio", id_pit))
                 contratos = ler_contratos(cliente.aba("Contrato", id_pit))
-                fichas += 1
                 brutos = {"lista": linha, "ficha": ficha, "convenios": convenios, "contratos": contratos, "_fichas_em": timezone.now().isoformat()}
             elif obra:
                 brutos = {**obra.dados_fonte, "lista": linha}
@@ -294,6 +302,8 @@ def sincronizar_tcepr(cliente=None, hoje=None, limite=None, gerar=True):
         ids = {linha["_id"] for linha in federais}
         sairam = ObraTCEPR.objects.filter(ativa_na_fonte=True).exclude(id_pit__in=ids).update(ativa_na_fonte=False, saiu_da_fonte_em=hoje)
         totais.update(novas=len(ids - set(existentes)), sairam_da_lista=sairam, fichas_consultadas=fichas, chamadas_pit=cliente.chamadas)
+        if fichas_vazias:
+            avisos.append(f"Ficha sem nome nem objeto em {len(fichas_vazias)} obra(s) (ex.: {', '.join(fichas_vazias[:5])}); dados anteriores mantidos, nova tentativa na próxima rodada.")
         if sem_municipio:
             avisos.append(f"Município não reconhecido em {len(sem_municipio)} obra(s): {', '.join(sorted(set(sem_municipio))[:10])}. Ficam sem par.")
         if gerar:
