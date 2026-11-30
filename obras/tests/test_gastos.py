@@ -164,6 +164,17 @@ class GastosTest(TestCase):
         self.assertTrue(e.divergente)
         self.assertEqual(e.valor_obrasgov, Decimal("500000.00"))
 
+    def test_pago_so_e_reconsultado_depois_de_7_dias(self):
+        gravar_empenhos([empenho("A")])
+        ne = "180006000012025NE000001"
+        portal = PortalFalso([doc(ne)], relacionados={ne: [{"fase": "Pagamento", "documento": "OB1"}]},
+                             impactados={"OB1": [{"empenho": ne, "valorPago": "100,00", "valorRestoPago": "0,00"}]})
+        consultar_documentos(portal, HOJE)
+        self.assertEqual(consultar_pagamentos(portal), 1)
+        self.assertEqual(consultar_pagamentos(portal), 0, "pago consultado hoje não é consultado de novo")
+        Empenho.objects.update(pagamentos_consultados_em=timezone.now() - timedelta(days=8))
+        self.assertEqual(consultar_pagamentos(portal), 1)
+
     def test_pagamentos_somam_so_este_empenho_e_so_no_foco(self):
         gravar_empenhos([empenho("A"), empenho("B", "2025NE000002")])
         ne_a, ne_b = "180006000012025NE000001", "180006000012025NE000002"
