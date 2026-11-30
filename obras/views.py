@@ -108,7 +108,7 @@ def mapa(request):
         "meta_atrasadas": f"Atraso médio de {ind['atraso_medio']:,} dias".replace(",", ".") if ind["atraso_medio"] else "Em execução com prazo vencido",
         "urls_kpi": {c: _url_com(request, categoria=c) for c in ("parada", "atrasada", "sem_inicio")},
         "meta_sem_inicio": (
-            f"{ind['sem_inicio_desatualizadas']:,} com sinal de cadastro desatualizado".replace(",", ".")
+            f"{ind['sem_inicio_desatualizadas']:,} com sinal de que começaram".replace(",", ".")
             if ind["sem_inicio_desatualizadas"] else "Prazo vencido; pode ser cadastro desatualizado"
         ),
         "dados_mapa": {

@@ -154,4 +154,4 @@ class IndiciosTelasTest(IndiciosTest):
     def test_indicador_sem_inicio_conta_os_desatualizados(self):
         r = self.client.get(reverse("obras:mapa"))
         self.assertEqual(r.context["ind"]["sem_inicio_desatualizadas"], 2)
-        self.assertContains(r, "2 com sinal de cadastro desatualizado")
+        self.assertContains(r, "2 com sinal de que começaram")
