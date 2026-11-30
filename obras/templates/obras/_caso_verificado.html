@@ -1,0 +1,6 @@
+{# Verificação feita à mão (CasoVerificado, cadastrada no admin). Mostra a mais recente. #}
+<c-ui.alert variant="{% if caso.resultado == 'confirmado' %}error{% elif caso.resultado == 'explicado' %}success{% else %}info{% endif %}" title="Caso verificado: {{ caso.get_resultado_display|lower }}">
+  <p>Conferido à mão em {{ caso.conferido_em|date:"d/m/Y" }} por {{ caso.conferido_por }}, fora do sistema.</p>
+  <p class="mt-1">{{ caso.resumo|linebreaksbr }}</p>
+  {% with links=caso.links %}{% if links %}<ul class="mt-2 list-disc space-y-0.5 pl-5">{% for l in links %}<li><a href="{{ l }}" target="_blank" rel="noopener" class="break-all underline underline-offset-2">{{ l|truncatechars:90 }}</a></li>{% endfor %}</ul>{% endif %}{% endwith %}
+</c-ui.alert>

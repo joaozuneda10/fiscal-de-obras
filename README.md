@@ -98,7 +98,7 @@ Dias de atraso = data da sincronização menos o prazo final previsto, só para 
 
 1. Baixa do Obrasgov.br os empenhos ligados a cada obra (UG e número da nota). Em 29/11/2026, 2.164 das 6.798 obras do PR tinham empenho (3.646 notas). Obra sem empenho aparece como "o Obrasgov.br não registra empenho", nunca como gasto zero.
 2. Busca cada nota no Portal (`/despesas/documentos/{UG+gestão+número}`). O Obrasgov.br não informa a gestão: tenta 00001 e, se não achar, descobre a gestão própria da UG (DNIT 39252, FNDE 15253, UFPR 15232...) e guarda em `UnidadeGestora`. A nota é consultada uma vez; a não encontrada é tentada de novo depois de 7 dias.
-3. Pago só para obras **paradas e atrasadas** (decisão de 29/11/2026, pelo volume de consultas): soma, em cada liquidação e pagamento da nota, a parte deste empenho (`empenhos-impactados`). Pago inclui restos a pagar.
+3. Pago só para obras **paradas, atrasadas e sem início** (paradas e atrasadas em 29/11/2026, pelo volume de consultas; sem início entrou em 30/11/2026, para o indício de cadastro desatualizado): soma, em cada liquidação e pagamento da nota, a parte deste empenho (`empenhos-impactados`). Pago inclui restos a pagar.
 
 O liquidado é guardado, mas não aparece na tela: na liquidação de restos a pagar o Portal devolve valor zero para o empenho, e o total sairia menor que o pago. O empenhado é o valor original da nota; reforços e anulações são documentos à parte no Portal e não entram (o Obrasgov.br às vezes já traz o valor atualizado, daí parte das divergências: 455 de 3.616 notas em 29/11/2026).
 
@@ -117,6 +117,30 @@ Decidido em 30/11/2026, para a apresentação a quem não conhece as fontes:
 - **Alertas como indício**: os títulos terminam em "verificar" e o texto diz que o previsto pode estar desatualizado.
 - **Cobertura dos gastos** no mapa e na lista ("gastos disponíveis para N de M obras mostradas"), calculada sobre o recorte filtrado, para que a falta de alerta não seja lida como obra em ordem.
 - "Sobre os dados" explica os selos e as lacunas (cobertura, liquidado).
+
+## Indícios para verificar
+
+Decididos em 30/11/2026. Cada indício cruza duas informações que deveriam andar juntas, e a tela mostra os dois números, com a fonte de cada um. São indícios ("verificar"), não conclusões. Regras em `obras/indicios.py`, calculadas na hora a partir do que já está gravado (cerca de 70 ms para todas as obras), então nunca ficam defasadas em relação ao resto da tela.
+
+| Indício | Regra | Em 30/11/2026 |
+|---|---|---|
+| Cadastro possivelmente desatualizado | Obra "sem início" (Cadastrada com prazo vencido) em que o próprio órgão informa execução física acima de 0%, ou que já tem pagamento no Portal | 85 pela execução informada (52 do IFPR, 46 delas com 100%); o número com o pago está no PR |
+| Pago à frente da execução | Pago (Portal) sobre o maior entre previsto e empenhado passa a execução física informada em 50 pontos ou mais. Só com o pago de todas as notas consultado e com execução informada | 18 das 155 paradas e atrasadas com pago completo (30 com 30 pontos; 9 com 70) |
+
+Decisões e porquês:
+
+- A proposta inicial marcava também a "sem início" com início previsto vencido há mais de um ano. Pegava 1.989 das 2.011, ou seja, não distinguia nada. O usuário trocou pela execução informada (30/11/2026).
+- Para ter o pago das "sem início", o `sync_gastos` passou a consultar o pagamento também dessas obras (só as que têm empenho: 156 obras, 680 notas). Isso aumenta a carga diária do Portal.
+- A base do percentual pago é o maior entre previsto e empenhado: previsto desatualizado (menor que o empenhado) não infla o indício.
+- Em obra de prefeitura ou estado, o pago é o repasse federal para a conta do convênio, não o pagamento à empresa. A tela diz isso (12 das 18 obras de 30/11/2026 são desse tipo).
+- O inverso (execução muito à frente do pago) não virou indício: em 30/11/2026, eram 10 obras, quase todas com pago zero, o que indica nota não ligada à obra, e não problema na obra.
+- Com um indício escolhido no filtro, a situação padrão passa a ser "todas", porque o cadastro desatualizado só existe nas "sem início", que o padrão esconde.
+
+## Casos verificados
+
+Decidido em 30/11/2026: obra conferida à mão (Portal, Transferegov.br, notícia, foto) é registrada no admin do Django (`/admin/`, modelo `CasoVerificado`). É o único cadastro manual do sistema e fica separado da obra, que é cópia da fonte, então a sincronização nunca o apaga. Cada registro guarda data, quem conferiu, resultado (indício confirmado, explicado ou inconclusivo), o que foi conferido e os links das provas. O histórico do admin guarda quem criou ou mudou cada registro. A tela mostra a verificação mais recente no detalhe, no balão e na lista, e o filtro "Caso verificado" em "Mais filtros".
+
+Para entrar no admin, crie um usuário uma vez: `python manage.py createsuperuser`. Logado, o detalhe da obra mostra o link "Registrar verificação desta obra". As obras não aparecem no admin, de propósito.
 
 ## Visual neutro (django-cotton-ui)
 

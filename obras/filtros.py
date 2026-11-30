@@ -5,6 +5,7 @@ from decimal import Decimal
 from django import forms
 from django.db.models import Q
 
+from . import indicios
 from .models import Municipio, Obra
 
 # Filtro padrão (decisão de 28/11/2026, auditoria de UI/UX): só paradas e atrasadas.
@@ -14,7 +15,9 @@ PROBLEMATICAS = [Obra.Categoria.PARADA, Obra.Categoria.ATRASADA, Obra.Categoria.
 
 REGIOES = [("", "Todo o PR"), ("rmc", "Grande Curitiba"), ("curitiba", "Só Curitiba")]
 CATEGORIAS = [
-    ("problemas", "Paradas e atrasadas"),
+    # Valor vazio = padrão. Com indício ou "casos verificados" escolhido, o padrão vira "todas";
+    # por isso o padrão não pode ser um valor explícito, que o navegador enviaria junto.
+    ("", "Paradas e atrasadas"),
     ("com_sem_inicio", "Com sem início"),
     ("todas", "Todas"),
 ] + list(Obra.Categoria.choices)
@@ -27,6 +30,7 @@ FAIXAS_VALOR = [
     ("50mais", "Acima de R$ 50 milhões"),
     ("sem", "Valor não informado"),
 ]
+INDICIOS = [("", "Todos"), *indicios.ROTULOS.items()]
 MILHAO = Decimal("1000000")
 LIMITES_VALOR = {"ate1": (None, MILHAO), "1a10": (MILHAO, 10 * MILHAO), "10a50": (10 * MILHAO, 50 * MILHAO), "50mais": (50 * MILHAO, None)}
 
@@ -34,7 +38,7 @@ LIMITES_VALOR = {"ate1": (None, MILHAO), "1a10": (MILHAO, 10 * MILHAO), "10a50":
 class FiltroObras(forms.Form):
     # Linha principal da barra; os demais ficam em "Mais filtros".
     PRINCIPAIS = ("categoria", "regiao", "municipio", "tipo")
-    SECUNDARIOS = ("orgao", "valor", "ano", "sistema")
+    SECUNDARIOS = ("indicio", "verificado", "orgao", "valor", "ano", "sistema")
 
     q = forms.CharField(label="Pesquisar", required=False)
     regiao = forms.ChoiceField(label="Região", choices=REGIOES, required=False)
@@ -45,9 +49,19 @@ class FiltroObras(forms.Form):
     valor = forms.ChoiceField(label="Valor previsto", choices=FAIXAS_VALOR, required=False)
     ano = forms.TypedChoiceField(label="Ano de cadastro", required=False, coerce=int, empty_value=None)
     sistema = forms.ChoiceField(label="Sistema de origem", required=False)
+    indicio = forms.ChoiceField(label="Indício para verificar", choices=INDICIOS, required=False)
+    verificado = forms.ChoiceField(label="Caso verificado", choices=[("", "Todas"), ("sim", "Só casos verificados")], required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.is_bound and self.data.get("categoria") == "problemas":
+            # Endereços antigos (até 30/11/2026) usavam "problemas" para o padrão.
+            self.data = self.data.copy()
+            self.data["categoria"] = ""
+        if self.is_bound and self._todas_por_padrao(self.data) and not self.data.get("categoria"):
+            # A caixa de situação mostra o que está valendo ("Todas"), não o padrão.
+            self.data = self.data.copy()
+            self.data["categoria"] = "todas"
         ativas = Obra.objects.filter(ativa_na_fonte=True)
         self.fields["municipio"].choices = [("", "Todos")] + [(m.cod_ibge, m.nome) for m in Municipio.objects.only("cod_ibge", "nome")]
         self.fields["orgao"].choices = [("", "Todos")] + [(o, o.title()) for o in ativas.order_by("orgao_responsavel").values_list("orgao_responsavel", flat=True).distinct()]
@@ -72,7 +86,7 @@ class FiltroObras(forms.Form):
             qs = qs.filter(municipios__nome="Curitiba")
         if f.get("municipio"):
             qs = qs.filter(municipios__cod_ibge=f["municipio"])
-        cat = f.get("categoria") or "problemas"
+        cat = self.situacao_escolhida()
         if cat == "problemas":
             qs = qs.filter(categoria__in=PADRAO)
         elif cat == "com_sem_inicio":
@@ -95,8 +109,23 @@ class FiltroObras(forms.Form):
             qs = qs.filter(ano_cadastro=f["ano"])
         if f.get("sistema"):
             qs = qs.filter(sistema_origem=f["sistema"])
+        if f.get("indicio"):
+            qs = qs.filter(pk__in=indicios.ids_com(f["indicio"]))
+        if f.get("verificado") == "sim":
+            qs = qs.filter(casos_verificados__isnull=False)
         # Os filtros por município passam por uma relação muitos-para-muitos: evita obra repetida.
         return qs.distinct()
+
+    def situacao_escolhida(self):
+        """Situação filtrada. Com um indício ou "casos verificados" escolhido, o padrão passa a ser
+        todas as situações: o cadastro desatualizado só aparece em obras "sem início", que o padrão esconde."""
+        f = self.valores()
+        return f.get("categoria") or ("todas" if self._todas_por_padrao(f) else "problemas")
+
+    @staticmethod
+    def _todas_por_padrao(valores):
+        # Só valores válidos: um parâmetro inválido é ignorado e não pode mudar a situação.
+        return valores.get("indicio") in indicios.ROTULOS or valores.get("verificado") == "sim"
 
     def principais(self):
         return [self[n] for n in self.PRINCIPAIS]
@@ -115,9 +144,10 @@ class FiltroObras(forms.Form):
         for nome, campo in self.fields.items():
             valor = f.get(nome)
             if nome == "categoria":
-                valor = valor or "problemas"
+                valor = self.situacao_escolhida()
             if valor in (None, ""):
                 continue
             escolhas = dict(getattr(campo, "choices", []))
+            escolhas.setdefault("problemas", escolhas.get(""))
             rotulos.append(f"{campo.label}: {escolhas.get(valor, valor)}")
         return rotulos

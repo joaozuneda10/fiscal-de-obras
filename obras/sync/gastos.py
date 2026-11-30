@@ -7,8 +7,10 @@ Fluxo:
    transação: a lista de empenhos de cada obra entra inteira ou não entra.
 2. Consulta no Portal cada empenho ainda não encontrado: valor, data, favorecido.
    O documento de empenho não muda depois de emitido, então só se consulta uma vez.
-3. Para as obras do foco (paradas e atrasadas, decisão do usuário em 29/11/2026), soma o
-   liquidado e o pago de cada empenho, todo dia.
+3. Para as obras do foco, soma o liquidado e o pago de cada empenho, todo dia. O foco era
+   paradas e atrasadas (decisão do usuário em 29/11/2026); em 30/11/2026 entraram as "sem
+   início", para o indício de cadastro desatualizado (obras/indicios.py). Só as que têm
+   empenho geram consulta.
 
 Cada consulta ao Portal grava só o próprio empenho, e só depois de vir completa. Uma queda
 no meio deixa os já consultados gravados e os outros como estavam.
@@ -30,7 +32,7 @@ from .servico import SincronizacaoEmAndamento, _conferir_total
 
 log = logging.getLogger(__name__)
 
-CATEGORIAS_FOCO = [Obra.Categoria.PARADA, Obra.Categoria.ATRASADA]
+CATEGORIAS_FOCO = [Obra.Categoria.PARADA, Obra.Categoria.ATRASADA, Obra.Categoria.SEM_INICIO]
 # Quem não foi achado no Portal é tentado de novo depois deste prazo (o Portal demora a publicar).
 REPETIR_NAO_ENCONTRADO_DIAS = 7
 

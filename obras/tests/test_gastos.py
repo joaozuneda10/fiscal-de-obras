@@ -239,7 +239,7 @@ class TelaGastosTest(TestCase):
         gravar_empenhos([empenho("B")])
         consultar_documentos(PortalFalso([doc("180006000012025NE000001")]), HOJE)
         html = self.client.get(reverse("obras:detalhe", args=["B"])).content.decode()
-        self.assertIn("Consultado só para obras paradas e atrasadas", html)
+        self.assertIn("Consultado só para obras paradas, atrasadas e sem início", html)
 
     def test_nota_nao_achada_no_portal_deixa_selo_misto(self):
         gravar_empenhos([empenho("A"), empenho("A", numero="2025NE000002")])

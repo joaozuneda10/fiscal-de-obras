@@ -10,6 +10,9 @@
 {% block page_title %}{{ obra.nome }}{% endblock %}
 {% block subtitle %}<p class="flex flex-wrap items-center gap-2 text-ink-600"><c-badge-categoria :obra="obra" /><span>{{ obra.get_tipo_execucao_display }}</span><span aria-hidden="true">·</span><span>{{ obra.municipio.nome|default:"Município não identificado" }}</span></p>{% endblock %}
 {% block content %}
+{% if caso %}{% include "obras/_caso_verificado.html" %}{% endif %}
+{% if indicios %}<div class="space-y-3">{% include "obras/_indicios.html" %}</div>{% endif %}
+{% if user.is_staff %}<p class="text-sm"><a href="{% url 'admin:obras_casoverificado_add' %}?obra={{ obra.id_projeto|urlencode }}" class="font-medium text-ink-700 underline underline-offset-2 hover:text-ink-900">Registrar verificação desta obra</a></p>{% endif %}
 {% if obra.alertas %}
 <c-ui.alert variant="warning" title="Tratamento aplicado ao dado da fonte"><ul class="list-disc space-y-0.5 pl-5">{% for a in obra.alertas %}<li>{{ a }}</li>{% endfor %}</ul></c-ui.alert>
 {% endif %}

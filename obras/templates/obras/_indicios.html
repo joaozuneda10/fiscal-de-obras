@@ -1,0 +1,15 @@
+{# Indícios para verificar (obras/indicios.py). Sempre como indício, com o porquê e o que conferir. #}
+{% for i in indicios %}
+<c-ui.alert variant="warning" title="{{ i.rotulo }}: verificar">
+  <ul class="list-disc space-y-0.5 pl-5">{% for m in i.motivos %}<li>{{ m }}</li>{% endfor %}</ul>
+  {% if i.codigo == "cadastro_desatualizado" %}
+  <p class="mt-2">A obra está como "Cadastrada" (não iniciada) no Obrasgov.br, com prazo vencido. Os números acima indicam que ela começou. O mais provável é que o órgão não tenha atualizado o cadastro; também pode haver erro na ligação entre obra e empenho. Confira a situação com o órgão e as notas no Portal antes de usar o dado.</p>
+  {% else %}
+  {% if obra.tipo_execucao == "transferencia" %}
+  <p class="mt-2">O pago passa a execução física informada em 50 pontos percentuais ou mais. Nesta obra, executada por prefeitura ou estado, o pago é o repasse federal para a conta do convênio: o dinheiro já saiu da União, mas pode estar parado na conta, sem ter chegado à empresa. Também pode ser medição não lançada no Obrasgov.br. É um indício, não uma conclusão: a execução física é informada pelo próprio órgão. Confira as notas no Portal e, se possível, o extrato do convênio no Transferegov.br e a obra no local.</p>
+  {% else %}
+  <p class="mt-2">O pago passa a execução física informada em 50 pontos percentuais ou mais. Pode ser medição não lançada no Obrasgov.br, pagamento antecipado ou obra parada depois de paga. É um indício, não uma conclusão: a execução física é informada pelo próprio órgão. Confira as notas no Portal e a situação da obra no local.</p>
+  {% endif %}
+  {% endif %}
+</c-ui.alert>
+{% endfor %}

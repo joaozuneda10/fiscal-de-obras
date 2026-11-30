@@ -17,7 +17,7 @@
       {% elif gastos.foco %}
       <div><dt class="text-ink-500">Pago</dt><dd class="text-ink-700">Ainda não consultado no Portal para todos os empenhos desta obra.</dd></div>
       {% else %}
-      <div><dt class="text-ink-500">Pago</dt><dd class="text-ink-700">Consultado só para obras paradas e atrasadas.</dd></div>
+      <div><dt class="text-ink-500">Pago</dt><dd class="text-ink-700">Consultado só para obras paradas, atrasadas e sem início.</dd></div>
       {% endif %}
     </dl>
     {% if gastos.nao_encontrados or gastos.pendentes %}<p class="text-ink-600">{% if gastos.nao_encontrados %}{{ gastos.nao_encontrados }} empenho{{ gastos.nao_encontrados|pluralize }} não encontrado{{ gastos.nao_encontrados|pluralize }} no Portal (entra{{ gastos.nao_encontrados|pluralize:"m" }} no total pelo valor do Obrasgov.br). {% endif %}{% if gastos.pendentes %}{{ gastos.pendentes }} ainda não consultado{{ gastos.pendentes|pluralize }}.{% endif %}</p>{% endif %}
