@@ -138,6 +138,7 @@ class IndiciosTelasTest(IndiciosTest):
         r = self.client.get(reverse("obras:lista"), {"indicio": indicios.CADASTRO_DESATUALIZADO})
         self.assertEqual({o.pk for o in r.context["page_obj"]}, {"SI-EXEC", "SI-PAGO"})
         self.assertContains(r, "Situação: Todas")
+        self.assertContains(r, '<option value="todas" selected>Todas</option>', html=False)
         self.assertContains(r, "Indício para verificar: Cadastro possivelmente desatualizado")
         r = self.client.get(reverse("obras:mapa"), {"indicio": indicios.PAGO_A_FRENTE})
         self.assertEqual({p["id"] for p in r.context["dados_mapa"]["pontos"]}, {"PARADA"})

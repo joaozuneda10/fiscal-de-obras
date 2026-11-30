@@ -51,6 +51,10 @@ class FiltroObras(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.is_bound and self.data.get("indicio") and not self.data.get("categoria"):
+            # A caixa de situação mostra o que está valendo ("Todas"), não o padrão.
+            self.data = self.data.copy()
+            self.data["categoria"] = "todas"
         ativas = Obra.objects.filter(ativa_na_fonte=True)
         self.fields["municipio"].choices = [("", "Todos")] + [(m.cod_ibge, m.nome) for m in Municipio.objects.only("cod_ibge", "nome")]
         self.fields["orgao"].choices = [("", "Todos")] + [(o, o.title()) for o in ativas.order_by("orgao_responsavel").values_list("orgao_responsavel", flat=True).distinct()]
