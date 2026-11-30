@@ -247,6 +247,12 @@ class TelaGastosTest(TestCase):
         html = self.client.get(reverse("obras:detalhe", args=["A"])).content.decode()
         self.assertIn("parte informada pelo órgão", html)
 
+    def test_nota_achada_sem_valor_no_portal_nao_e_conferivel(self):
+        gravar_empenhos([empenho("A")])
+        consultar_documentos(PortalFalso([doc("180006000012025NE000001", valor=None)]), HOJE)
+        html = self.client.get(reverse("obras:detalhe", args=["A"])).content.decode()
+        self.assertNotIn("Portal da Transparência · conferível", html)
+
     def test_cobertura_dos_gastos_no_mapa_e_na_lista(self):
         # Duas notas na mesma obra: a obra conta uma vez só.
         gravar_empenhos([empenho("A"), empenho("A", numero="2025NE000002")])

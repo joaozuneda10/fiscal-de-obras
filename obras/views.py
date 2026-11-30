@@ -1,3 +1,4 @@
+from datetime import datetime
 from decimal import Decimal
 
 from django.core.paginator import Paginator
@@ -157,6 +158,11 @@ def lista(request):
     return render(request, template, contexto)
 
 
+def _data_mais_antiga(datas):
+    """Mais antiga entre datas e datetimes (o selo nunca promete um dado mais novo do que é)."""
+    return min(datas, key=lambda d: d.date() if isinstance(d, datetime) else d, default=None)
+
+
 def resumo_gastos(obra):
     """Empenhado, liquidado e pago da obra, com o que falta saber dito com todas as letras."""
     empenhos = list(obra.empenhos.filter(ativo_na_fonte=True))
@@ -166,9 +172,11 @@ def resumo_gastos(obra):
     com_pagamento = [e for e in encontrados if e.pagamentos_consultados_em]
     empenhado = sum((e.valor for e in empenhos if e.valor is not None), Decimal(0))
     # Selo do empenhado: conferível só quando todas as notas foram achadas no Portal.
-    if encontrados and len(encontrados) == len(empenhos):
+    # O Portal pode devolver a nota sem valor: aí o total usa o do Obrasgov.br e não é conferível.
+    com_valor_portal = [e for e in encontrados if e.valor_portal is not None]
+    if com_valor_portal and len(com_valor_portal) == len(empenhos):
         fonte_empenhado = "portal"
-    elif encontrados:
+    elif com_valor_portal:
         fonte_empenhado = "misto"
     else:
         fonte_empenhado = "obrasgov"
@@ -186,7 +194,10 @@ def resumo_gastos(obra):
         "razao_previsto": empenhado / obra.valor_previsto if obra.valor_previsto else None,
         "fonte_empenhado": fonte_empenhado,
         # Data mais antiga entre as consultas: o selo nunca promete um dado mais novo do que é.
-        "data_empenhado": min((e.consultado_em for e in encontrados if e.consultado_em), default=None) or obra.sincronizacao.data_dados,
+        "data_empenhado": _data_mais_antiga(
+            [e.consultado_em for e in com_valor_portal if e.consultado_em]
+            + ([obra.sincronizacao.data_dados] if fonte_empenhado != "portal" and obra.sincronizacao.data_dados else [])
+        ),
     }
     if r["pagamentos_completos"]:
         # O liquidado fica guardado mas não aparece: o Portal não atribui ao empenho a liquidação de restos a pagar.
