@@ -1,0 +1,12 @@
+{% load humanize %}
+{# Cobertura dos gastos no recorte filtrado: sem isto, obra sem alerta de gasto parece obra em ordem. #}
+{% if cobertura is None %}
+<p class="flex items-start gap-2 rounded-box border border-ink-200 bg-ink-50 px-4 py-3 text-sm text-ink-700"><c-icone nome="info" class="mt-0.5 size-4 shrink-0 text-ink-500" /><span>Os gastos do Portal da Transparência ainda não foram carregados. Situação, prazos e valores previstos vêm só do Obrasgov.br.</span></p>
+{% elif cobertura.total %}
+<div class="flex items-start gap-2 rounded-box border border-ink-200 bg-ink-50 px-4 py-3 text-sm text-ink-700">
+  <c-icone nome="info" class="mt-0.5 size-4 shrink-0 text-ink-500" />
+  <p><strong class="font-semibold text-ink-900">Gastos disponíveis para {{ cobertura.com_empenho|intcomma }} de {{ cobertura.total|intcomma }} obra{{ cobertura.total|pluralize }} mostrada{{ cobertura.total|pluralize }} ({{ cobertura.proporcao }}).</strong>
+  {% if cobertura.sem_empenho %}Nas outras {{ cobertura.sem_empenho|intcomma }}, o órgão não ligou nenhum empenho à obra no Obrasgov.br, então não há como comparar gasto e previsto. Não ter alerta de gasto não quer dizer que a obra esteja em ordem.{% endif %}
+  <span class="text-ink-500">Empenhos conferidos no Portal da Transparência em {{ cobertura.data|date:"d/m/Y" }}.</span></p>
+</div>
+{% endif %}

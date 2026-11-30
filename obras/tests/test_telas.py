@@ -31,6 +31,8 @@ class TelasTest(TestCase):
         self.assertEqual(ids, {"A", "B"})
         self.assertEqual((r.context["ind"]["paradas"], r.context["ind"]["atrasadas"], r.context["ind"]["sem_inicio"]), (1, 1, 1))
         self.assertContains(r, "Sem início (a confirmar)")
+        # Selo de confiabilidade nos indicadores: tudo vem do Obrasgov.br, informado pelo órgão, com a data da base.
+        self.assertContains(r, "Obrasgov.br · informado pelo órgão · 25/11/2026", count=4)
         self.assertNotContains(r, "SAEP")
         self.assertContains(r, "Espaço para o logotipo")
 
@@ -66,7 +68,9 @@ class TelasTest(TestCase):
         self.assertEqual(self.client.get(reverse("obras:detalhe", args=["nao-existe"])).status_code, 404)
 
     def test_sobre(self):
-        self.assertContains(self.client.get(reverse("obras:sobre")), "Obrasgov.br")
+        r = self.client.get(reverse("obras:sobre"))
+        self.assertContains(r, "Obrasgov.br")
+        self.assertContains(r, "Quanto confiar em cada número")
 
     def test_obra_removida_da_fonte_some_das_telas(self):
         Obra.objects.filter(pk="A").update(ativa_na_fonte=False)
@@ -104,6 +108,7 @@ class TelasTest(TestCase):
         self.assertNotContains(r, "<html")
         self.assertContains(r, "Parada")
         self.assertContains(r, reverse("obras:detalhe", args=["A"]))
+        self.assertContains(r, "Obrasgov.br · informado pelo órgão")
         self.assertEqual(self.client.get(reverse("obras:resumo", args=["nao-existe"])).status_code, 404)
 
     def test_htmx_anuncia_so_um_resumo(self):

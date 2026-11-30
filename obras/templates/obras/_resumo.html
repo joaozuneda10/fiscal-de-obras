@@ -10,6 +10,7 @@
     {% if obra.dias_atraso is not None %}<div><dt>Atraso</dt><dd class="tabular-nums">{{ obra.dias_atraso|intcomma }} dias</dd></div>{% endif %}
     <div><dt>Execução física</dt><dd class="tabular-nums">{{ obra.percentual_fisico|percentual }}</dd></div>
   </dl>
+  <c-selo fonte="obrasgov" :data="obra.sincronizacao.data_dados" />
   {% if obra.origem_localizacao != "fonte" %}<p class="text-ink-500">Localização aproximada: centro do município.</p>{% endif %}
   <a href="{% url 'obras:detalhe' obra.id_projeto %}" class="inline-block font-medium text-ink-900 underline">Ver detalhes da obra</a>
 </div>

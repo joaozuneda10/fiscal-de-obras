@@ -106,8 +106,17 @@ Regras de integridade:
 
 - O valor do Obrasgov.br e o do Portal ficam lado a lado; nenhum sobrescreve o outro. Diferença acima de R$ 1 vira alerta na obra.
 - Cada nota é gravada só depois da consulta completa. Uma queda no meio deixa as já consultadas gravadas e as outras como estavam.
-- Empenhado acima do valor previsto vira alerta ("mais caro que o previsto").
+- Empenhado acima do valor previsto vira alerta "Empenho acima do previsto: verificar" (era "mais caro que o previsto" até 30/11/2026). É indício, não conclusão: o previsto é informado pelo órgão e pode estar desatualizado.
 - A chamada respeita o limite por minuto do Portal (uma a cada 0,7 s; espera 1 minuto se receber 429).
+
+## Confiabilidade dos números na tela
+
+Decidido em 30/11/2026, para a apresentação a quem não conhece as fontes:
+
+- **Selo em cada número** (`<c-selo>`), com fonte e data. "Portal da Transparência · conferível" para empenhado e pago (cada nota tem link para o Portal). "Obrasgov.br · informado pelo órgão" para situação, prazos, execução física e valor previsto. "Parte informada pelo órgão" quando a obra tem nota não achada no Portal. A data do selo é a mais antiga entre as consultas, para nunca parecer mais nova do que é.
+- **Alertas como indício**: os títulos terminam em "verificar" e o texto diz que o previsto pode estar desatualizado.
+- **Cobertura dos gastos** no mapa e na lista ("gastos disponíveis para N de M obras mostradas"), calculada sobre o recorte filtrado, para que a falta de alerta não seja lida como obra em ordem.
+- "Sobre os dados" explica os selos e as lacunas (cobertura, liquidado).
 
 ## Visual neutro (django-cotton-ui)
 
