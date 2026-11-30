@@ -136,6 +136,12 @@ Decisões e porquês:
 - O inverso (execução muito à frente do pago) não virou indício: em 30/11/2026, eram 10 obras, quase todas com pago zero, o que indica nota não ligada à obra, e não problema na obra.
 - Com um indício escolhido no filtro, a situação padrão passa a ser "todas", porque o cadastro desatualizado só existe nas "sem início", que o padrão esconde.
 
+## Casos verificados
+
+Decidido em 30/11/2026: obra conferida à mão (Portal, Transferegov.br, notícia, foto) é registrada no admin do Django (`/admin/`, modelo `CasoVerificado`). É o único cadastro manual do sistema e fica separado da obra, que é cópia da fonte, então a sincronização nunca o apaga. Cada registro guarda data, quem conferiu, resultado (indício confirmado, explicado ou inconclusivo), o que foi conferido e os links das provas. O histórico do admin guarda quem criou ou mudou cada registro. A tela mostra a verificação mais recente no detalhe, no balão e na lista, e o filtro "Caso verificado" em "Mais filtros".
+
+Para entrar no admin, crie um usuário uma vez: `python manage.py createsuperuser`. Logado, o detalhe da obra mostra o link "Registrar verificação desta obra". As obras não aparecem no admin, de propósito.
+
 ## Visual neutro (django-cotton-ui)
 
 - Trocado do saep-ds para django-cotton + django-cotton-ui em 29/11/2026, a pedido do usuário. A versão com o saep-ds está no PR #1.

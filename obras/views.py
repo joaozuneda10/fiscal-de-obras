@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from . import indicios
 from .filtros import FiltroObras
-from .models import Empenho, Municipio, Obra, Sincronizacao, SincronizacaoGastos
+from .models import CasoVerificado, Empenho, Municipio, Obra, Sincronizacao, SincronizacaoGastos
 from .sync.gastos import CATEGORIAS_FOCO
 
 POR_PAGINA = (20, 50, 100)
@@ -132,7 +132,7 @@ def mapa(request):
 def resumo(request, id_projeto):
     """Conteúdo do balão do mapa (carregado ao clicar na obra, para não pesar o JSON do mapa)."""
     obra = get_object_or_404(Obra.objects.select_related("municipio", "sincronizacao"), pk=id_projeto)
-    return render(request, "obras/_resumo.html", {"obra": obra, "indicios": indicios.da_obra(obra)})
+    return render(request, "obras/_resumo.html", {"obra": obra, "indicios": indicios.da_obra(obra), "caso": obra.casos_verificados.first()})
 
 
 def lista(request):
@@ -154,8 +154,10 @@ def lista(request):
         por_pagina = 20
     pagina = Paginator(qs, por_pagina).get_page(request.GET.get("page"))
     da_pagina = indicios.calcular([o.pk for o in pagina])
+    verificadas = set(CasoVerificado.objects.filter(obra__in=[o.pk for o in pagina]).values_list("obra_id", flat=True))
     for obra in pagina:
         obra.indicios = da_pagina.get(obra.pk, [])
+        obra.verificada = obra.pk in verificadas
     contexto = {
         **_contexto_filtros(request, form, reverse("obras:lista")),
         "page_obj": pagina,
@@ -216,6 +218,7 @@ def detalhe(request, id_projeto):
         "obra": obra,
         "gastos": resumo_gastos(obra),
         "indicios": indicios.da_obra(obra),
+        "caso": obra.casos_verificados.first(),
         "historico": historico,
         "breadcrumbs": [("Mapa", reverse("obras:mapa")), ("Obras", reverse("obras:lista")), (obra.id_projeto, None)],
         "sinc": _ultima_sincronizacao(),

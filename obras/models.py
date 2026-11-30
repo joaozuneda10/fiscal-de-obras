@@ -231,3 +231,37 @@ class Empenho(models.Model):
     @property
     def url_portal(self):
         return f"https://portaldatransparencia.gov.br/despesas/empenho/{self.codigo_portal}" if self.codigo_portal else ""
+
+
+class CasoVerificado(models.Model):
+    """Obra conferida à mão fora do sistema (Portal, Transferegov.br, notícia, foto).
+
+    Fica separado da obra, que é cópia da fonte: a sincronização nunca apaga nem altera.
+    Uma obra pode ter mais de uma verificação; a tela mostra a mais recente. O admin do
+    Django registra quem criou e quem mudou cada uma (histórico do admin).
+    """
+
+    class Resultado(models.TextChoices):
+        CONFIRMADO = "confirmado", "Indício confirmado"
+        EXPLICADO = "explicado", "Explicado: não é problema"
+        INCONCLUSIVO = "inconclusivo", "Inconclusivo"
+
+    obra = models.ForeignKey(Obra, on_delete=models.PROTECT, related_name="casos_verificados", help_text="ID do projeto no Obrasgov.br, por exemplo 16500.41-72.")
+    conferido_em = models.DateField("conferido em")
+    conferido_por = models.CharField("conferido por", max_length=120)
+    resultado = models.CharField(max_length=16, choices=Resultado)
+    resumo = models.TextField("o que foi conferido e o que se achou")
+    provas = models.TextField("links das provas", blank=True, help_text="Um link por linha: notas no Portal, convênio no Transferegov.br, notícia, foto.")
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-conferido_em", "-criado_em"]
+        verbose_name = "caso verificado"
+        verbose_name_plural = "casos verificados"
+
+    def __str__(self):
+        return f"{self.obra_id} ({self.get_resultado_display()}, {self.conferido_em:%d/%m/%Y})"
+
+    def links(self):
+        return [linha.strip() for linha in self.provas.splitlines() if linha.strip().startswith(("http://", "https://"))]

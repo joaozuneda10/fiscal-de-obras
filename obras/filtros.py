@@ -36,7 +36,7 @@ LIMITES_VALOR = {"ate1": (None, MILHAO), "1a10": (MILHAO, 10 * MILHAO), "10a50":
 class FiltroObras(forms.Form):
     # Linha principal da barra; os demais ficam em "Mais filtros".
     PRINCIPAIS = ("categoria", "regiao", "municipio", "tipo")
-    SECUNDARIOS = ("indicio", "orgao", "valor", "ano", "sistema")
+    SECUNDARIOS = ("indicio", "verificado", "orgao", "valor", "ano", "sistema")
 
     q = forms.CharField(label="Pesquisar", required=False)
     regiao = forms.ChoiceField(label="Região", choices=REGIOES, required=False)
@@ -48,10 +48,11 @@ class FiltroObras(forms.Form):
     ano = forms.TypedChoiceField(label="Ano de cadastro", required=False, coerce=int, empty_value=None)
     sistema = forms.ChoiceField(label="Sistema de origem", required=False)
     indicio = forms.ChoiceField(label="Indício para verificar", choices=INDICIOS, required=False)
+    verificado = forms.ChoiceField(label="Caso verificado", choices=[("", "Todas"), ("sim", "Só casos verificados")], required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.is_bound and self.data.get("indicio") and not self.data.get("categoria"):
+        if self.is_bound and self._todas_por_padrao(self.data) and not self.data.get("categoria"):
             # A caixa de situação mostra o que está valendo ("Todas"), não o padrão.
             self.data = self.data.copy()
             self.data["categoria"] = "todas"
@@ -104,14 +105,20 @@ class FiltroObras(forms.Form):
             qs = qs.filter(sistema_origem=f["sistema"])
         if f.get("indicio"):
             qs = qs.filter(pk__in=indicios.ids_com(f["indicio"]))
+        if f.get("verificado") == "sim":
+            qs = qs.filter(casos_verificados__isnull=False)
         # Os filtros por município passam por uma relação muitos-para-muitos: evita obra repetida.
         return qs.distinct()
 
     def situacao_escolhida(self):
-        """Situação filtrada. Com um indício escolhido, o padrão passa a ser todas as situações:
-        o cadastro desatualizado só aparece em obras "sem início", que o padrão esconde."""
+        """Situação filtrada. Com um indício ou "casos verificados" escolhido, o padrão passa a ser
+        todas as situações: o cadastro desatualizado só aparece em obras "sem início", que o padrão esconde."""
         f = self.valores()
-        return f.get("categoria") or ("todas" if f.get("indicio") else "problemas")
+        return f.get("categoria") or ("todas" if self._todas_por_padrao(f) else "problemas")
+
+    @staticmethod
+    def _todas_por_padrao(valores):
+        return bool(valores.get("indicio") or valores.get("verificado"))
 
     def principais(self):
         return [self[n] for n in self.PRINCIPAIS]
