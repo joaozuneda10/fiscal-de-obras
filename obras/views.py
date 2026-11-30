@@ -5,6 +5,7 @@ from django.db.models import Avg, Count, F, Q, Sum
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
+from . import indicios
 from .filtros import FiltroObras
 from .models import Empenho, Municipio, Obra, Sincronizacao, SincronizacaoGastos
 from .sync.gastos import CATEGORIAS_FOCO
@@ -84,6 +85,10 @@ def mapa(request):
     # Indicadores de situação: mesmo recorte, mas com todas as situações, para as contagens não zerarem.
     base = FiltroObras({**request.GET.dict(), "categoria": "todas"}).aplicar(ativas)
     ind = _indicadores(qs, base)
+    # Das "sem início" do recorte, quantas têm sinal de que começaram (execução ou pagamento).
+    ind["sem_inicio_desatualizadas"] = base.filter(
+        categoria=Obra.Categoria.SEM_INICIO, pk__in=indicios.ids_com(indicios.CADASTRO_DESATUALIZADO)
+    ).count()
 
     pontos = qs.exclude(lat=None).values_list("id_projeto", "lat", "lon", "categoria", "origem_localizacao")
     # Mapa de calor e ranking seguem exatamente o que está filtrado (o que se vê no mapa).
@@ -102,6 +107,10 @@ def mapa(request):
         "ind": ind,
         "meta_atrasadas": f"Atraso médio de {ind['atraso_medio']:,} dias".replace(",", ".") if ind["atraso_medio"] else "Em execução com prazo vencido",
         "urls_kpi": {c: _url_com(request, categoria=c) for c in ("parada", "atrasada", "sem_inicio")},
+        "meta_sem_inicio": (
+            f"{ind['sem_inicio_desatualizadas']:,} com sinal de cadastro desatualizado".replace(",", ".")
+            if ind["sem_inicio_desatualizadas"] else "Prazo vencido; pode ser cadastro desatualizado"
+        ),
         "dados_mapa": {
             "pontos": [{"id": p[0], "lat": round(p[1], 5), "lon": round(p[2], 5), "c": p[3]} for p in pontos],
             "por_municipio": {str(m["municipio_id"]): m["n"] for m in por_municipio},
@@ -123,7 +132,7 @@ def mapa(request):
 def resumo(request, id_projeto):
     """Conteúdo do balão do mapa (carregado ao clicar na obra, para não pesar o JSON do mapa)."""
     obra = get_object_or_404(Obra.objects.select_related("municipio", "sincronizacao"), pk=id_projeto)
-    return render(request, "obras/_resumo.html", {"obra": obra})
+    return render(request, "obras/_resumo.html", {"obra": obra, "indicios": indicios.da_obra(obra)})
 
 
 def lista(request):
@@ -144,6 +153,9 @@ def lista(request):
     if por_pagina not in POR_PAGINA:
         por_pagina = 20
     pagina = Paginator(qs, por_pagina).get_page(request.GET.get("page"))
+    da_pagina = indicios.calcular([o.pk for o in pagina])
+    for obra in pagina:
+        obra.indicios = da_pagina.get(obra.pk, [])
     contexto = {
         **_contexto_filtros(request, form, reverse("obras:lista")),
         "page_obj": pagina,
@@ -203,6 +215,7 @@ def detalhe(request, id_projeto):
     return render(request, "obras/detalhe.html", {
         "obra": obra,
         "gastos": resumo_gastos(obra),
+        "indicios": indicios.da_obra(obra),
         "historico": historico,
         "breadcrumbs": [("Mapa", reverse("obras:mapa")), ("Obras", reverse("obras:lista")), (obra.id_projeto, None)],
         "sinc": _ultima_sincronizacao(),

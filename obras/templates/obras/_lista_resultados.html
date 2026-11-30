@@ -27,7 +27,7 @@
       <tr>
         <td class="max-w-md"><a href="{% url 'obras:detalhe' obra.id_projeto %}" class="font-medium text-ink-900 underline-offset-2 hover:underline" hx-boost="false">{{ obra.nome|truncatechars:90 }}</a><span class="block text-xs text-ink-500">{{ obra.orgao_responsavel|title }}</span></td>
         <td>{{ obra.municipio.nome|default:"Não identificado" }}</td>
-        <td class="whitespace-nowrap"><c-badge-categoria :obra="obra" /></td>
+        <td class="whitespace-nowrap"><c-badge-categoria :obra="obra" />{% for i in obra.indicios %}<span class="mt-1 flex items-center gap-1 text-xs font-medium text-orange-700"><c-icone nome="triangle-alert" class="size-3.5 shrink-0" />{{ i.rotulo }}</span>{% endfor %}</td>
         <td class="text-right tabular-nums">{{ obra.dias_atraso|default_if_none:"—"|intcomma }}</td>
         <td class="text-right tabular-nums">{{ obra.percentual_fisico|percentual }}</td>
         <td class="text-right whitespace-nowrap tabular-nums">{{ obra.valor_previsto|reais }}</td>
