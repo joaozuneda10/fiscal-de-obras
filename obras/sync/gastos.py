@@ -33,6 +33,8 @@ log = logging.getLogger(__name__)
 CATEGORIAS_FOCO = [Obra.Categoria.PARADA, Obra.Categoria.ATRASADA]
 # Quem não foi achado no Portal é tentado de novo depois deste prazo (o Portal demora a publicar).
 REPETIR_NAO_ENCONTRADO_DIAS = 7
+# O pago de cada empenho é reconsultado depois deste prazo.
+ATUALIZAR_PAGO_DIAS = 7
 
 
 def _decimal(valor):
@@ -123,9 +125,16 @@ def consultar_documentos(portal, hoje, limite=None):
 
 
 def consultar_pagamentos(portal, limite=None):
-    """Liquidado e pago dos empenhos encontrados das obras do foco."""
+    """Liquidado e pago dos empenhos encontrados das obras do foco.
+
+    Só consulta o empenho que nunca teve o pago consultado ou cujo pago tem mais de
+    ATUALIZAR_PAGO_DIAS (decisão do usuário em 30/11/2026: com as "sem início" no foco,
+    reconsultar tudo todo dia levaria umas 5 horas). A tela mostra a data da consulta.
+    """
+    vencido = timezone.now() - timezone.timedelta(days=ATUALIZAR_PAGO_DIAS)
     fila = Empenho.objects.filter(
-        ativo_na_fonte=True, situacao_portal=Empenho.SituacaoPortal.ENCONTRADO, obra__categoria__in=CATEGORIAS_FOCO
+        Q(pagamentos_consultados_em__isnull=True) | Q(pagamentos_consultados_em__lt=vencido),
+        ativo_na_fonte=True, situacao_portal=Empenho.SituacaoPortal.ENCONTRADO, obra__categoria__in=CATEGORIAS_FOCO,
     ).order_by("pagamentos_consultados_em", "pk")
     if limite is not None:
         fila = fila[:limite]
