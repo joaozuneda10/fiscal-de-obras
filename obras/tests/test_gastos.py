@@ -71,6 +71,31 @@ def preparar_obras():
     sincronizar(cliente=ClienteFalso(projetos, geometrias=[geometria(p["id_projeto_investimento"]) for p in projetos]), hoje=HOJE)
 
 
+class PaginacaoPortalTest(SimpleTestCase):
+    def cliente(self, paginas):
+        from obras.sync.portal import ClientePortal
+
+        c = ClientePortal(chave="x", intervalo=0)
+        c._get = lambda recurso, params=None: paginas(params["pagina"])
+        return c
+
+    def test_le_todas_as_paginas_ate_a_curta(self):
+        # O empenho procurado está na página 22: não pode sair como pago zero.
+        def paginas(n):
+            if n < 22:
+                return [{"empenho": f"OUTRO{n}-{i}", "valorPago": "1,00"} for i in range(15)]
+            return [{"empenho": "NE", "valorPago": "500,00", "valorRestoPago": "0,00"}]
+
+        c = self.cliente(paginas)
+        c.relacionados = lambda codigo: [{"fase": "Pagamento", "documento": "OB1"}]
+        self.assertEqual(c.pagamentos("NE")[1], Decimal("500.00"))
+
+    def test_trava_de_seguranca_levanta_erro_em_vez_de_resultado_parcial(self):
+        c = self.cliente(lambda n: [{"empenho": "X", "valorPago": "1,00"}] * 15)
+        with self.assertRaises(ErroFonte):
+            c.impactados("OB1", 3)
+
+
 class GastosTest(TestCase):
     @classmethod
     def setUpTestData(cls):

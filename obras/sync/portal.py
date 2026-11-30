@@ -27,6 +27,7 @@ log = logging.getLogger(__name__)
 BASE_URL = "https://api.portaldatransparencia.gov.br/api-de-dados/"
 GESTAO_PADRAO = "00001"
 TAMANHO_PAGINA_PORTAL = 15
+MAX_PAGINAS = 200  # trava de segurança: 3.000 empenhos num só documento
 TENTATIVAS = 4
 # O Portal limita as consultas por minuto (cerca de 90 durante o dia). 0,7 s entre chamadas fica abaixo disso.
 INTERVALO = 0.7
@@ -121,8 +122,11 @@ class ClientePortal:
         while True:
             r = self._get("despesas/empenhos-impactados", {"codigoDocumento": codigo, "fase": fase, "pagina": pagina}) or []
             itens.extend(r)
-            if len(r) < TAMANHO_PAGINA_PORTAL or pagina >= 20:
+            if len(r) < TAMANHO_PAGINA_PORTAL:
                 return itens
+            if pagina >= MAX_PAGINAS:
+                # Devolver só parte faria o empenho procurado sair com pago zero.
+                raise ErroFonte(f"{codigo}: mais de {MAX_PAGINAS} páginas de empenhos impactados; consulta interrompida sem gravar.")
             pagina += 1
 
     def pagamentos(self, codigo_empenho):
