@@ -1,0 +1,10 @@
+<c-vars fonte data="" class="" />
+{# Selo de confiabilidade: de onde vem o número, de quando, e se dá para conferir. #}
+{# fonte: portal (nota de empenho, conferível pelo link) | obrasgov (informado pelo próprio órgão) | misto. #}
+{% if fonte == "portal" %}
+<span class="inline-flex items-center gap-1 text-xs font-normal text-ink-600 {{ class }}" title="Valor da nota de empenho no Portal da Transparência. Cada nota tem link para conferir.{% if data %} Consultado em {{ data|date:'d/m/Y' }}.{% endif %}"><c-icone nome="circle-check" class="size-3.5 shrink-0" /><span>Portal da Transparência · conferível{% if data %} · {{ data|date:"d/m/Y" }}{% endif %}</span></span>
+{% elif fonte == "misto" %}
+<span class="inline-flex items-center gap-1 text-xs font-normal text-ink-500 {{ class }}" title="Parte vem do Portal da Transparência (conferível) e parte é informada pelo próprio órgão no Obrasgov.br.{% if data %} Dados de {{ data|date:'d/m/Y' }}.{% endif %}"><c-icone nome="info" class="size-3.5 shrink-0" /><span>Portal e Obrasgov.br · parte informada pelo órgão{% if data %} · {{ data|date:"d/m/Y" }}{% endif %}</span></span>
+{% else %}
+<span class="inline-flex items-center gap-1 text-xs font-normal text-ink-500 {{ class }}" title="Informado pelo próprio órgão no cadastro Obrasgov.br. Pode estar desatualizado.{% if data %} Base de {{ data|date:'d/m/Y' }}.{% endif %}"><c-icone nome="info" class="size-3.5 shrink-0" /><span>Obrasgov.br · informado pelo órgão{% if data %} · {{ data|date:"d/m/Y" }}{% endif %}</span></span>
+{% endif %}

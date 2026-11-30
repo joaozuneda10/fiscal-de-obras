@@ -5,6 +5,21 @@
 {% block subtitle %}<p class="text-ink-600">De onde vêm as informações, como são tratadas e quando foram atualizadas.</p>{% endblock %}
 {% block content %}
 <div class="grid items-start gap-6 lg:grid-cols-2">
+  <c-cartao titulo="Quanto confiar em cada número" class="lg:col-span-2">
+    <div class="space-y-4 text-sm text-ink-700">
+      <p>Cada número da tela traz um selo que diz de onde ele vem, de quando é, e se dá para conferir.</p>
+      <dl class="grid gap-4 md:grid-cols-3">
+        <div class="space-y-1"><dt><c-selo fonte="portal" /></dt><dd><strong class="text-ink-900">Mais firme.</strong> Empenhado e pago vêm das notas de empenho no Portal da Transparência. Cada nota tem link para o Portal, onde qualquer pessoa confere o valor.</dd></div>
+        <div class="space-y-1"><dt><c-selo fonte="obrasgov" /></dt><dd><strong class="text-ink-900">Depende do órgão.</strong> Situação, prazos, execução física e valor previsto são informados pelo próprio órgão no Obrasgov.br e podem estar desatualizados. "Sem início" é o caso mais frágil: pode ser só cadastro parado.</dd></div>
+        <div class="space-y-1"><dt><c-selo fonte="misto" /></dt><dd><strong class="text-ink-900">Parte conferível.</strong> Obra com notas que não foram achadas no Portal: essas entram pelo valor do Obrasgov.br.</dd></div>
+      </dl>
+      <div class="space-y-2 border-t border-ink-100 pt-3">
+        <p><strong class="text-ink-900">Alertas são indícios, não conclusões.</strong> "Empenho acima do previsto: verificar" compara um valor conferível (o empenhado) com um informado pelo órgão (o previsto). Se o previsto estiver desatualizado, o alerta pode ser falso. Confira as notas no Portal antes de usar o dado.</p>
+        <p><strong class="text-ink-900">Nem toda obra tem gasto disponível.</strong> O gasto só aparece quando o órgão liga o empenho à obra no Obrasgov.br.{% if cobertura and cobertura.total %} Hoje são {{ cobertura.com_empenho|intcomma }} de {{ cobertura.total|intcomma }} obras ({{ cobertura.proporcao }}).{% endif %} Obra sem alerta de gasto não quer dizer obra em ordem.</p>
+        <p><strong class="text-ink-900">O liquidado não aparece.</strong> O Portal informa zero na liquidação de restos a pagar, e o total sairia menor que o pago. Por isso só o pago é mostrado, e só para obras paradas e atrasadas.</p>
+      </div>
+    </div>
+  </c-cartao>
   <c-cartao titulo="Fonte">
     <div class="space-y-3 text-sm text-ink-700">
       <p>Cadastro oficial de obras e projetos de investimento com recurso federal: <strong class="text-ink-900">Obrasgov.br</strong>, mantido pelo Ministério da Gestão e da Inovação em Serviços Públicos, pela API pública de dados abertos.</p>

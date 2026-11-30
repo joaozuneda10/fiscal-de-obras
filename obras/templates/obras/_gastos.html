@@ -2,21 +2,22 @@
 {# Gastos da obra: empenhos do Obrasgov.br conferidos no Portal da Transparência (sync_gastos). #}
 <c-cartao titulo="Gastos (Portal da Transparência)">
   {% if not gastos.empenhos %}
-  <p class="text-sm text-ink-600">O Obrasgov.br não registra empenho para esta obra. Isso não quer dizer que não houve gasto: a ligação entre obra e empenho depende de o órgão informá-la. A maior parte das obras do Paraná está nessa situação.</p>
+  <p class="text-sm text-ink-600">O Obrasgov.br não registra empenho para esta obra. Isso não quer dizer que não houve gasto: a ligação entre obra e empenho depende de o órgão informá-la. A maior parte das obras do Paraná está nessa situação. Por isso, a falta de alerta de gasto aqui não quer dizer que a obra esteja em ordem.</p>
   {% else %}
   <div class="space-y-4 text-sm">
-    {% if gastos.acima_do_previsto %}<c-ui.alert variant="warning" title="Empenhado acima do previsto">Foram empenhados {{ gastos.empenhado|reais }}, mais que o valor previsto de {{ obra.valor_previsto|reais }}.</c-ui.alert>{% endif %}
-    {% if gastos.pago_acima %}<c-ui.alert variant="warning" title="Pago acima do valor das notas">O pago passa do valor original das notas de empenho. Em geral é reforço do empenho, registrado no Portal em documento separado.</c-ui.alert>{% endif %}
+    {% if gastos.acima_do_previsto %}<c-ui.alert variant="warning" title="Empenho acima do previsto: verificar">Foram empenhados {{ gastos.empenhado|reais }}, {% if gastos.razao_previsto >= 1.1 %}{{ gastos.razao_previsto|floatformat:1 }} vezes o{% else %}mais que o{% endif %} valor previsto de {{ obra.valor_previsto|reais }}. É um indício, não uma conclusão: o valor previsto é informado pelo órgão no Obrasgov.br e pode estar desatualizado, e parte do empenhado pode não ter sido gasto. Confira as notas no Portal antes de usar o dado.</c-ui.alert>{% endif %}
+    {% if gastos.pago_acima %}<c-ui.alert variant="warning" title="Pago acima do valor das notas: verificar">O pago passa do valor original das notas de empenho. Em geral é reforço do empenho, registrado no Portal em documento separado.</c-ui.alert>{% endif %}
     {% if gastos.divergentes %}<c-ui.alert variant="warning" title="Valores diferentes entre as fontes">{{ gastos.divergentes|length }} empenho{{ gastos.divergentes|length|pluralize }} com valor diferente no Obrasgov.br e no Portal. A tabela mostra os dois.</c-ui.alert>{% endif %}
     <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
-      <div><dt class="text-ink-500">Empenhado</dt><dd class="font-medium text-ink-900 tabular-nums">{{ gastos.empenhado|reais }}</dd></div>
+      <div><dt class="text-ink-500">Empenhado</dt><dd class="font-medium text-ink-900 tabular-nums">{{ gastos.empenhado|reais }}</dd><dd><c-selo :fonte="gastos.fonte_empenhado" :data="gastos.data_empenhado" /></dd></div>
+      <div><dt class="text-ink-500">Valor previsto</dt><dd class="font-medium text-ink-900 tabular-nums">{{ obra.valor_previsto|reais }}</dd><dd><c-selo fonte="obrasgov" :data="obra.sincronizacao.data_dados" /></dd></div>
       {% if gastos.pagamentos_completos %}
-      <div><dt class="text-ink-500">Pago</dt><dd class="font-medium text-ink-900 tabular-nums">{{ gastos.pago|reais }}{% if gastos.pct_pago is not None %} <span class="font-normal text-ink-500">({{ gastos.pct_pago|percentual }} do empenhado)</span>{% endif %}</dd></div>
-      <div class="sm:col-span-3"><dt class="text-ink-500">Executado × pago</dt><dd class="font-medium text-ink-900">Execução física {{ obra.percentual_fisico|percentual }} · pago {{ gastos.pct_pago|percentual }} do empenhado</dd></div>
+      <div><dt class="text-ink-500">Pago</dt><dd class="font-medium text-ink-900 tabular-nums">{{ gastos.pago|reais }}{% if gastos.pct_pago is not None %} <span class="font-normal text-ink-500">({{ gastos.pct_pago|percentual }} do empenhado)</span>{% endif %}</dd><dd><c-selo fonte="portal" :data="gastos.data_pago" /></dd></div>
+      <div class="sm:col-span-3"><dt class="text-ink-500">Executado × pago</dt><dd class="font-medium text-ink-900">Execução física {{ obra.percentual_fisico|percentual }} · pago {{ gastos.pct_pago|percentual }} do empenhado</dd><dd class="text-xs text-ink-500">A execução física é informada pelo próprio órgão; o pago é conferível no Portal.</dd></div>
       {% elif gastos.foco %}
-      <div class="sm:col-span-2"><dt class="text-ink-500">Pago</dt><dd class="text-ink-700">Ainda não consultado no Portal para todos os empenhos desta obra.</dd></div>
+      <div><dt class="text-ink-500">Pago</dt><dd class="text-ink-700">Ainda não consultado no Portal para todos os empenhos desta obra.</dd></div>
       {% else %}
-      <div class="sm:col-span-2"><dt class="text-ink-500">Pago</dt><dd class="text-ink-700">Consultado só para obras paradas e atrasadas.</dd></div>
+      <div><dt class="text-ink-500">Pago</dt><dd class="text-ink-700">Consultado só para obras paradas e atrasadas.</dd></div>
       {% endif %}
     </dl>
     {% if gastos.nao_encontrados or gastos.pendentes %}<p class="text-ink-600">{% if gastos.nao_encontrados %}{{ gastos.nao_encontrados }} empenho{{ gastos.nao_encontrados|pluralize }} não encontrado{{ gastos.nao_encontrados|pluralize }} no Portal (entra{{ gastos.nao_encontrados|pluralize:"m" }} no total pelo valor do Obrasgov.br). {% endif %}{% if gastos.pendentes %}{{ gastos.pendentes }} ainda não consultado{{ gastos.pendentes|pluralize }}.{% endif %}</p>{% endif %}

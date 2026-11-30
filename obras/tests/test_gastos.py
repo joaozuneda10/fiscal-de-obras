@@ -223,8 +223,15 @@ class TelaGastosTest(TestCase):
         consultar_documentos(portal, HOJE)
         consultar_pagamentos(portal)
         html = self.client.get(reverse("obras:detalhe", args=["A"])).content.decode()
-        self.assertIn("Empenhado acima do previsto", html)
+        # Linguagem de indício (30/11/2026): o previsto é informado pelo órgão e pode estar desatualizado.
+        self.assertIn("Empenho acima do previsto: verificar", html)
+        self.assertIn("1,3 vezes o valor previsto", html)
+        self.assertIn("É um indício, não uma conclusão", html)
+        self.assertNotIn("mais caro", html)
         self.assertIn("R$ 500,00", html)
+        # Selos: empenhado e pago conferíveis no Portal; previsto informado pelo órgão.
+        self.assertIn("Portal da Transparência · conferível", html)
+        self.assertIn("Obrasgov.br · informado pelo órgão", html)
         self.assertIn("25,0% do empenhado", html)
         self.assertIn("portaldatransparencia.gov.br/despesas/empenho/" + ne, html)
 
@@ -233,6 +240,38 @@ class TelaGastosTest(TestCase):
         consultar_documentos(PortalFalso([doc("180006000012025NE000001")]), HOJE)
         html = self.client.get(reverse("obras:detalhe", args=["B"])).content.decode()
         self.assertIn("Consultado só para obras paradas e atrasadas", html)
+
+    def test_nota_nao_achada_no_portal_deixa_selo_misto(self):
+        gravar_empenhos([empenho("A"), empenho("A", numero="2025NE000002")])
+        consultar_documentos(PortalFalso([doc("180006000012025NE000001")]), HOJE)
+        html = self.client.get(reverse("obras:detalhe", args=["A"])).content.decode()
+        self.assertIn("parte informada pelo órgão", html)
+
+    def test_nota_achada_sem_valor_no_portal_nao_e_conferivel(self):
+        gravar_empenhos([empenho("A")])
+        consultar_documentos(PortalFalso([doc("180006000012025NE000001", valor=None)]), HOJE)
+        html = self.client.get(reverse("obras:detalhe", args=["A"])).content.decode()
+        self.assertNotIn("Portal da Transparência · conferível", html)
+
+    def test_cobertura_dos_gastos_no_mapa_e_na_lista(self):
+        # Duas notas na mesma obra: a obra conta uma vez só.
+        gravar_empenhos([empenho("A"), empenho("A", numero="2025NE000002")])
+        SincronizacaoGastos.objects.create(status=Sincronizacao.Status.OK, concluida_em=timezone.now())
+        for nome in ("obras:mapa", "obras:lista"):
+            r = self.client.get(reverse(nome), {"categoria": "todas"})
+            self.assertEqual((r.context["cobertura"]["com_empenho"], r.context["cobertura"]["total"]), (1, 2))
+            self.assertContains(r, "Gastos disponíveis para 1 de 2 obras mostradas (cerca de 1 em cada 2).")
+            self.assertContains(r, "Não ter alerta de gasto não quer dizer que a obra esteja em ordem.")
+        # Segue o filtro: só a obra parada, que tem empenho.
+        r = self.client.get(reverse("obras:mapa"))
+        self.assertEqual((r.context["cobertura"]["com_empenho"], r.context["cobertura"]["total"]), (1, 1))
+        self.assertContains(r, "Gastos disponíveis para 1 de 1 obra mostrada (100%).")
+        self.assertContains(self.client.get(reverse("obras:sobre")), "Hoje são 1 de 2 obras (cerca de 1 em cada 2).")
+
+    def test_sem_carga_de_gastos_a_tela_avisa(self):
+        r = self.client.get(reverse("obras:mapa"))
+        self.assertIsNone(r.context["cobertura"])
+        self.assertContains(r, "ainda não foram carregados")
 
     def test_obra_sem_empenho(self):
         SincronizacaoGastos.objects.create(status=Sincronizacao.Status.OK)

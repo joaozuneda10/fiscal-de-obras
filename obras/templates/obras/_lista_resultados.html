@@ -4,9 +4,11 @@
 {# Ligados à barra de filtros pelo atributo form: trocados a cada resposta, mantêm a ordem e as linhas por página quando um filtro muda. #}
 <input type="hidden" name="ordem" value="{{ ordering }}" form="filtros-obras">
 {% if page_obj.paginator.count %}
+<div class="mb-4">{% include "obras/_cobertura_gastos.html" %}</div>
 <div class="overflow-hidden rounded-box border border-box-border bg-surface shadow-[var(--shadow-box)]">
   <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-200 px-4 py-3">
-    <h2 class="font-semibold text-ink-900">Obras mostradas</h2>
+    <div class="space-y-0.5"><h2 class="font-semibold text-ink-900">Obras mostradas</h2>
+      <p class="text-xs text-ink-500">Situação, atraso, execução física e valor previsto: <c-selo fonte="obrasgov" :data="sinc.data_dados" /></p></div>
     <p class="text-sm text-ink-600"><strong class="text-ink-900 tabular-nums">{{ page_obj.paginator.count|intcomma }}</strong> obra{{ page_obj.paginator.count|pluralize }}</p>
   </div>
   <c-ui.table>

@@ -1,3 +1,4 @@
+from datetime import datetime
 from decimal import Decimal
 
 from django.core.paginator import Paginator
@@ -6,9 +7,8 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
 from .filtros import FiltroObras
-from .models import Municipio
+from .models import Empenho, Municipio, Obra, Sincronizacao, SincronizacaoGastos
 from .sync.gastos import CATEGORIAS_FOCO
-from .models import Empenho, Obra, Sincronizacao, SincronizacaoGastos
 
 POR_PAGINA = (20, 50, 100)
 
@@ -28,6 +28,29 @@ def _contexto_filtros(request, form, url_limpar):
 
 def _ultima_sincronizacao():
     return Sincronizacao.objects.filter(status=Sincronizacao.Status.OK).order_by("-concluida_em").first()
+
+
+def _ultima_sincronizacao_gastos():
+    return SincronizacaoGastos.objects.filter(status=Sincronizacao.Status.OK).order_by("-concluida_em").first()
+
+
+def _cobertura_gastos(qs):
+    """Quantas obras do recorte têm empenho ligado no Obrasgov.br (e portanto gastos do Portal).
+
+    Mostrada na tela para que a falta de alerta de gasto não seja lida como obra sem problema:
+    em 29/11/2026, só 2.164 das 6.798 obras do PR tinham empenho ligado.
+    """
+    sinc = _ultima_sincronizacao_gastos()
+    if sinc is None:
+        return None
+    total = qs.count()
+    # Subconsulta, não junção: obra com várias notas seria contada uma vez por nota.
+    com_empenho = qs.filter(pk__in=Empenho.objects.filter(ativo_na_fonte=True).values("obra_id")).count()
+    pct = round(100 * com_empenho / total) if total else 0
+    # "1 em cada 3" é mais fácil de ler que "34%"; acima de metade, o percentual diz mais.
+    proporcao = f"cerca de 1 em cada {round(total / com_empenho)}" if com_empenho and com_empenho * 2 <= total else f"{pct}%"
+    return {"total": total, "com_empenho": com_empenho, "sem_empenho": total - com_empenho,
+            "pct": pct, "proporcao": proporcao, "data": sinc.concluida_em}
 
 
 def _indicadores(qs, base):
@@ -88,6 +111,7 @@ def mapa(request):
             "municipio_ativo": Municipio.objects.filter(pk=municipio_ativo).values_list("nome", flat=True).first() if municipio_ativo else None,
         },
         "fora_do_mapa": qs.filter(lat=None).count(),
+        "cobertura": _cobertura_gastos(qs),
         "ranking": [{**m, "url": _url_com(request, municipio=m["municipio_id"]), "pct": round(100 * m["n"] / maior)} for m in por_municipio[:10]],
         "sinc": _ultima_sincronizacao(),
         "parcial": parcial,
@@ -99,7 +123,7 @@ def mapa(request):
 
 def resumo(request, id_projeto):
     """Conteúdo do balão do mapa (carregado ao clicar na obra, para não pesar o JSON do mapa)."""
-    obra = get_object_or_404(Obra.objects.select_related("municipio"), pk=id_projeto)
+    obra = get_object_or_404(Obra.objects.select_related("municipio", "sincronizacao"), pk=id_projeto)
     return render(request, "obras/_resumo.html", {"obra": obra})
 
 
@@ -126,11 +150,17 @@ def lista(request):
         "page_obj": pagina,
         "ordering": ordem,
         "per_page_options_list": POR_PAGINA,
+        "cobertura": _cobertura_gastos(qs),
         "sinc": _ultima_sincronizacao(),
         "url_mapa": reverse("obras:mapa") + ("?" + request.GET.urlencode() if request.GET else ""),
     }
     template = "obras/_lista_resultados.html" if request.headers.get("HX-Request") else "obras/lista.html"
     return render(request, template, contexto)
+
+
+def _data_mais_antiga(datas):
+    """Mais antiga entre datas e datetimes (o selo nunca promete um dado mais novo do que é)."""
+    return min(datas, key=lambda d: d.date() if isinstance(d, datetime) else d, default=None)
 
 
 def resumo_gastos(obra):
@@ -141,6 +171,15 @@ def resumo_gastos(obra):
     encontrados = [e for e in empenhos if e.situacao_portal == Empenho.SituacaoPortal.ENCONTRADO]
     com_pagamento = [e for e in encontrados if e.pagamentos_consultados_em]
     empenhado = sum((e.valor for e in empenhos if e.valor is not None), Decimal(0))
+    # Selo do empenhado: conferível só quando todas as notas foram achadas no Portal.
+    # O Portal pode devolver a nota sem valor: aí o total usa o do Obrasgov.br e não é conferível.
+    com_valor_portal = [e for e in encontrados if e.valor_portal is not None]
+    if com_valor_portal and len(com_valor_portal) == len(empenhos):
+        fonte_empenhado = "portal"
+    elif com_valor_portal:
+        fonte_empenhado = "misto"
+    else:
+        fonte_empenhado = "obrasgov"
     r = {
         "empenhos": empenhos,
         "empenhado": empenhado,
@@ -150,13 +189,22 @@ def resumo_gastos(obra):
         # Liquidado e pago só valem como total quando todos os empenhos achados foram consultados.
         "pagamentos_completos": bool(encontrados) and len(com_pagamento) == len(encontrados),
         "foco": obra.categoria in CATEGORIAS_FOCO,
+        # Indício para verificar, não conclusão: o previsto é informado pelo órgão e pode estar desatualizado.
         "acima_do_previsto": bool(obra.valor_previsto) and empenhado > obra.valor_previsto,
+        "razao_previsto": empenhado / obra.valor_previsto if obra.valor_previsto else None,
+        "fonte_empenhado": fonte_empenhado,
+        # Data mais antiga entre as consultas: o selo nunca promete um dado mais novo do que é.
+        "data_empenhado": _data_mais_antiga(
+            [e.consultado_em for e in com_valor_portal if e.consultado_em]
+            + ([obra.sincronizacao.data_dados] if fonte_empenhado != "portal" and obra.sincronizacao.data_dados else [])
+        ),
     }
     if r["pagamentos_completos"]:
         # O liquidado fica guardado mas não aparece: o Portal não atribui ao empenho a liquidação de restos a pagar.
         r["pago"] = sum((e.pago for e in com_pagamento), Decimal(0))
         r["pct_pago"] = r["pago"] / empenhado * 100 if empenhado else None
         r["pago_acima"] = r["pago"] > empenhado
+        r["data_pago"] = min(e.pagamentos_consultados_em for e in com_pagamento)
     return r
 
 
@@ -173,4 +221,8 @@ def detalhe(request, id_projeto):
 
 
 def sobre(request):
-    return render(request, "obras/sobre.html", {"sinc": _ultima_sincronizacao(), "historico_sinc": Sincronizacao.objects.all()[:10]})
+    return render(request, "obras/sobre.html", {
+        "sinc": _ultima_sincronizacao(),
+        "historico_sinc": Sincronizacao.objects.all()[:10],
+        "cobertura": _cobertura_gastos(Obra.objects.filter(ativa_na_fonte=True)),
+    })

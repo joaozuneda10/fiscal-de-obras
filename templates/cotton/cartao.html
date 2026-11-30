@@ -1,6 +1,7 @@
 <c-vars titulo corpo="p-4" class="" />
 {# Cartão do kit (c-ui.card) com título h2 e o mesmo recuo do corpo. corpo="" deixa o conteúdo encostado (tabelas). #}
+{# Slot opcional "selo": selo de confiabilidade ao lado do título, quando todos os números do cartão vêm da mesma fonte. #}
 <c-ui.card padding="none" class="{{ class }}">
-  {% if titulo %}<h2 class="border-b border-box-border px-4 py-3 font-semibold text-ink-900">{{ titulo }}</h2>{% endif %}
+  {% if titulo %}<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-box-border px-4 py-3"><h2 class="font-semibold text-ink-900">{{ titulo }}</h2>{{ selo }}</div>{% endif %}
   <div class="{{ corpo }}">{{ slot }}</div>
 </c-ui.card>

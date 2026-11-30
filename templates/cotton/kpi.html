@@ -1,7 +1,8 @@
-<c-vars rotulo icone valor meta nivel href />
-{# Indicador. Com href vira link (filtra o mapa) e mostra a seta. nivel: erro | alerta. #}
+<c-vars rotulo icone valor meta nivel href fonte data />
+{# Indicador. Com href vira link (filtra o mapa) e mostra a seta. nivel: erro | alerta. fonte/data: selo de confiabilidade. #}
 {% if href %}<a href="{{ href }}" class="group block rounded-box border border-box-border bg-surface px-4 py-3 shadow-[var(--shadow-box)] transition hover:border-ink-400 hover:shadow-md focus-ring">{% else %}<div class="rounded-box border border-box-border bg-surface px-4 py-3 shadow-[var(--shadow-box)]">{% endif %}
   <p class="flex items-center gap-2 text-sm font-medium text-ink-600">{% if icone %}<c-icone nome="{{ icone }}" class="size-4 text-ink-500" />{% endif %}<span class="{% if href %}group-hover:underline{% endif %}">{{ rotulo }}</span>{% if href %}<c-icone nome="arrow-right" class="ml-auto size-4 text-ink-400 transition group-hover:translate-x-0.5 group-hover:text-ink-700" />{% endif %}</p>
   <p class="mt-0.5 text-2xl font-semibold tabular-nums text-ink-900">{{ valor }}</p>
   {% if meta %}<p class="line-clamp-2 text-sm sm:truncate {% if nivel == 'erro' %}text-red-700{% elif nivel == 'alerta' %}text-orange-700{% else %}text-ink-500{% endif %}">{{ meta }}</p>{% endif %}
+  {% if fonte %}<c-selo :fonte="fonte" :data="data" class="mt-1.5" />{% endif %}
 {% if href %}</a>{% else %}</div>{% endif %}

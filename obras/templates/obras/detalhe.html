@@ -19,6 +19,7 @@
 <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
   <div class="space-y-6">
     <c-cartao titulo="Prazo e execução">
+      <c-slot name="selo"><c-selo fonte="obrasgov" :data="obra.sincronizacao.data_dados" /></c-slot>
       <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
         <div><dt class="text-ink-500">Situação na fonte</dt><dd class="font-medium text-ink-900">{{ obra.situacao_fonte }}</dd></div>
         <div><dt class="text-ink-500">Dias de atraso</dt><dd class="font-medium text-ink-900 tabular-nums">{{ obra.dias_atraso|default_if_none:"—"|intcomma }}</dd></div>
@@ -30,6 +31,7 @@
       </dl>
     </c-cartao>
     <c-cartao titulo="Recurso e responsáveis">
+      <c-slot name="selo"><c-selo fonte="obrasgov" :data="obra.sincronizacao.data_dados" /></c-slot>
       <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
         <div><dt class="text-ink-500">Valor previsto</dt><dd class="font-medium text-ink-900 tabular-nums">{{ obra.valor_previsto|reais }}</dd></div>
         <div><dt class="text-ink-500">Quem executa</dt><dd class="font-medium text-ink-900">{{ obra.get_tipo_execucao_display }}</dd></div>

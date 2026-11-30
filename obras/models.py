@@ -48,6 +48,11 @@ class Sincronizacao(models.Model):
     def __str__(self):
         return f"Sincronização {self.pk} ({self.get_status_display()})"
 
+    @property
+    def data_dados(self):
+        """Data dos dados para o selo de confiabilidade: a da base da fonte, senão a da cópia local."""
+        return self.data_atualizacao_fonte or self.concluida_em
+
 
 class Obra(models.Model):
     class Categoria(models.TextChoices):
