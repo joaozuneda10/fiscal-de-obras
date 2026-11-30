@@ -160,6 +160,41 @@ class SincronizacaoTCEPRTest(TestCase):
         self.assertIn("Ficha sem nome nem objeto em 4 obra(s)", sinc.avisos[0])
         self.assertEqual(ObraTCEPR.objects.get(pk="151634").motivo_paralisacao, "Descumprimento de obrigações contratuais pela empresa contratada")
 
+    def test_aba_invalida_mantem_o_gravado_e_tenta_de_novo(self):
+        self.sincronizar()
+        ObraTCEPR.objects.update(dados_fonte={})  # força a releitura
+        self.sincronizar()
+        cliente = PITFalso()
+        original = cliente.aba
+        cliente.aba = lambda nome, id_pit: "<html>Manutenção</html>" if nome == "Contrato" else original(nome, id_pit)
+        ObraTCEPR.objects.filter(pk="151634").update(dados_fonte={**ObraTCEPR.objects.get(pk="151634").dados_fonte, "_fichas_em": "2000-01-01"})
+        sinc = self.sincronizar(cliente)
+        self.assertTrue(any("Aba Convênio ou Contrato inválida em 1 obra" in a for a in sinc.avisos))
+        cant = ObraTCEPR.objects.get(pk="151634")
+        self.assertEqual(cant.cnpj_contratada, "95404968000190")
+        self.assertNotIn("_fichas_em", cant.dados_fonte)
+        self.assertIsNotNone(cant.ficha_lida_em)
+
+    def test_valor_numerico_nao_passa_por_convenio(self):
+        Obra.objects.filter(pk="CANT2").update(dados_fonte={"valor": 958150.0, "texto": "sem número"})
+        self.sincronizar()
+        self.assertFalse(VinculoTCEPR.objects.filter(obra_tcepr="151634", obra="CANT2").exists())
+
+    def test_gerar_nao_apaga_par_decidido_depois_da_leitura(self):
+        self.sincronizar()
+        v = VinculoTCEPR.objects.get(obra_tcepr="137034", obra="GUA")
+        Obra.objects.filter(pk="GUA").update(nome="Outra coisa", descricao="")
+        original = VinculoTCEPR.objects.all
+
+        def ler_e_decidir():
+            lidos = list(original())
+            VinculoTCEPR.objects.filter(pk=v.pk).update(status=VinculoTCEPR.Status.CONFIRMADO)
+            return lidos
+
+        with mock.patch.object(VinculoTCEPR.objects, "all", ler_e_decidir):
+            gerar_pares()
+        self.assertTrue(VinculoTCEPR.objects.filter(pk=v.pk, status="confirmado").exists())
+
     def test_lista_quebrada_nao_marca_ninguem_como_saido(self):
         self.sincronizar()
         cliente = PITFalso()
@@ -245,11 +280,26 @@ class TelaTCEPRTest(TestCase):
         VinculoTCEPR.objects.filter(pk=self.par.pk).update(status="confirmado")
         ObraTCEPR.objects.filter(pk="151634").update(ativa_na_fonte=False, saiu_da_fonte_em=date(2026, 12, 3))
         html = self.detalhe()
-        self.assertIn("saiu da lista de obras paralisadas", html)
+        self.assertIn("saiu da lista de paralisadas com verba federal", html)
         self.assertIn("03/12/2026", html)
         self.assertNotIn("o município declara esta obra paralisada", html)
         r = self.client.get(reverse("obras:lista"), {"tcepr": "paralisada"})
         self.assertEqual(list(r.context["page_obj"]), [])
+
+    def test_descarte_em_lote_fica_no_historico_e_exige_permissao_de_alterar(self):
+        from django.contrib.admin.models import LogEntry
+        from django.contrib.auth.models import Permission
+
+        url = reverse("admin:obras_vinculotcepr_changelist")
+        so_ver = User.objects.create_user("leitor", password="x", is_staff=True)
+        so_ver.user_permissions.add(Permission.objects.get(codename="view_vinculotcepr"))
+        self.client.force_login(so_ver)
+        self.client.post(url, {"action": "descartar", "_selected_action": [self.par.pk]})
+        self.assertEqual(VinculoTCEPR.objects.get(pk=self.par.pk).status, "candidato")
+        self.client.force_login(self.chefe)
+        self.client.post(url, {"action": "descartar", "_selected_action": [self.par.pk]})
+        self.assertEqual(VinculoTCEPR.objects.get(pk=self.par.pk).status, "descartado")
+        self.assertTrue(LogEntry.objects.filter(object_id=str(self.par.pk), change_message__contains="Descartado em lote").exists())
 
     def test_admin_nao_cria_nem_apaga_par(self):
         self.client.force_login(self.chefe)

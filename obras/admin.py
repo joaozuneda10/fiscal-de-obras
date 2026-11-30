@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib import admin, messages
+from django.db import transaction
 from django.utils import timezone
 from django.utils.html import format_html
 
@@ -77,11 +78,17 @@ class VinculoTCEPRAdmin(admin.ModelAdmin):
             obj.decidido_em = timezone.now() if obj.status != VinculoTCEPR.Status.CANDIDATO else None
         super().save_model(request, obj, form, change)
 
-    @admin.action(description="Descartar os pares selecionados (obras diferentes)")
+    @admin.action(description="Descartar os pares selecionados (obras diferentes)", permissions=["change"])
     def descartar(self, request, queryset):
-        n = queryset.exclude(status=VinculoTCEPR.Status.DESCARTADO).update(
-            status=VinculoTCEPR.Status.DESCARTADO, decidido_por=request.user, decidido_em=timezone.now()
-        )
+        # Um a um, para cada decisão ficar no histórico do admin (o update em lote não registra).
+        n = 0
+        with transaction.atomic():
+            for v in queryset.exclude(status=VinculoTCEPR.Status.DESCARTADO).select_for_update():
+                anterior = v.get_status_display()
+                v.status, v.decidido_por, v.decidido_em = VinculoTCEPR.Status.DESCARTADO, request.user, timezone.now()
+                v.save(update_fields=["status", "decidido_por", "decidido_em"])
+                self.log_change(request, v, f"Descartado em lote (antes: {anterior}).")
+                n += 1
         self.message_user(request, f"{n} par(es) descartado(s).", messages.SUCCESS)
 
     # Colunas da lista

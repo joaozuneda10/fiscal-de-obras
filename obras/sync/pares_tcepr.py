@@ -16,7 +16,6 @@ Regra de gravação: par confirmado ou descartado nunca é alterado nem apagado.
 deixam de ser gerados (a fonte mudou) são apagados, porque ninguém decidiu nada sobre eles.
 """
 
-import json
 import re
 from collections import defaultdict
 from decimal import Decimal
@@ -112,12 +111,24 @@ def calcular_pares(obras_tcepr, obras):
     return pares
 
 
+def _textos(valor):
+    if isinstance(valor, str):
+        yield valor
+    elif isinstance(valor, dict):
+        for v in valor.values():
+            yield from _textos(v)
+    elif isinstance(valor, list):
+        for v in valor:
+            yield from _textos(v)
+
+
 def _obras_para_casar():
     obras = list(Obra.objects.filter(ativa_na_fonte=True).only("id_projeto", "nome", "descricao", "valor_previsto", "dados_fonte", "municipio_id").prefetch_related("municipios"))
     for o in obras:
         o.cods_municipio = {m.cod_ibge for m in o.municipios.all()} | ({o.municipio_id} if o.municipio_id else set())
-        # Números do registro inteiro (o CIPI cita o instrumento nas observações), sem os campos de valor e data.
-        o.numeros = numeros_convenio(json.dumps(o.dados_fonte, ensure_ascii=False))
+        # Números citados nos textos do registro (o CIPI cita o instrumento nas observações). Só textos:
+        # um valor numérico como 958150.0 não pode passar por nº de convênio.
+        o.numeros = numeros_convenio(*_textos(o.dados_fonte))
     return obras
 
 
@@ -137,10 +148,14 @@ def gerar_pares():
     for chave, v in existentes.items():
         if chave not in pares and v.status == VinculoTCEPR.Status.CANDIDATO:
             apagar.append(v.pk)
+    candidato = VinculoTCEPR.Status.CANDIDATO
     with transaction.atomic():
         VinculoTCEPR.objects.bulk_create(novos)
-        VinculoTCEPR.objects.bulk_update(alterados, ["nivel", "criterio", "pontuacao"])
-        VinculoTCEPR.objects.filter(pk__in=apagar).delete()
+        # O status é conferido de novo na hora de gravar: alguém pode ter decidido o par no admin
+        # entre a leitura acima e aqui, e decisão nunca é alterada nem apagada.
+        for v in alterados:
+            VinculoTCEPR.objects.filter(pk=v.pk, status=candidato).update(nivel=v.nivel, criterio=v.criterio, pontuacao=v.pontuacao)
+        VinculoTCEPR.objects.filter(pk__in=apagar, status=candidato).delete()
     com_forte = {k[0] for k, r in pares.items() if r[0] == VinculoTCEPR.Nivel.FORTE}
     com_par = {k[0] for k in pares}
     return {

@@ -134,12 +134,16 @@ def ler_ficha(html):
     return campos
 
 
-def ler_convenios(html):
+def ler_aba(html):
+    """Linhas de uma aba (Convênio, Contrato), ou None quando a resposta não é a grade esperada
+    (página de erro ou de manutenção). Grade sem nenhum registro é válida e devolve []."""
+    sopa = BeautifulSoup(html, "html.parser")
+    if sopa.find("table") is None and "nenhum registro" not in sopa.get_text(" ").lower():
+        return None
     return tabela_grid(html)
 
 
-def ler_contratos(html):
-    return tabela_grid(html)
+ler_convenios = ler_contratos = ler_aba
 
 
 def montar_campos(linha, ficha, convenios, contratos):
@@ -268,7 +272,7 @@ def sincronizar_tcepr(cliente=None, hoje=None, limite=None, gerar=True):
         municipios = _municipios_por_nome()
         existentes = {o.id_pit: o for o in ObraTCEPR.objects.all()}
         prazo_ficha = timezone.now() - timedelta(days=ATUALIZAR_FICHA_DIAS)
-        sem_municipio, fichas_vazias, fichas = [], [], 0
+        sem_municipio, fichas_vazias, abas_invalidas, fichas = [], [], [], 0
         for linha in federais:
             id_pit = linha["_id"]
             obra = existentes.get(id_pit)
@@ -283,9 +287,21 @@ def sincronizar_tcepr(cliente=None, hoje=None, limite=None, gerar=True):
                     fichas_vazias.append(id_pit)
                     ficha = None
             if ficha is not None:
+                anteriores = obra.dados_fonte if obra else {}
                 convenios = ler_convenios(cliente.aba("Convenio", id_pit))
                 contratos = ler_contratos(cliente.aba("Contrato", id_pit))
-                brutos = {"lista": linha, "ficha": ficha, "convenios": convenios, "contratos": contratos, "_fichas_em": timezone.now().isoformat()}
+                agora = timezone.now().isoformat()
+                # _ficha_lida_em: data mostrada na tela. _fichas_em: ficha e abas completas (controla a releitura).
+                brutos = {"lista": linha, "ficha": ficha, "convenios": anteriores.get("convenios", []), "contratos": anteriores.get("contratos", []), "_ficha_lida_em": agora}
+                if convenios is not None:
+                    brutos["convenios"] = convenios
+                if contratos is not None:
+                    brutos["contratos"] = contratos
+                if convenios is None or contratos is None:
+                    # Aba inválida: mantém o que havia e não marca a data, para tentar de novo na próxima rodada.
+                    abas_invalidas.append(id_pit)
+                else:
+                    brutos["_fichas_em"] = agora
             elif obra:
                 brutos = {**obra.dados_fonte, "lista": linha}
             else:
@@ -304,6 +320,8 @@ def sincronizar_tcepr(cliente=None, hoje=None, limite=None, gerar=True):
         totais.update(novas=len(ids - set(existentes)), sairam_da_lista=sairam, fichas_consultadas=fichas, chamadas_pit=cliente.chamadas)
         if fichas_vazias:
             avisos.append(f"Ficha sem nome nem objeto em {len(fichas_vazias)} obra(s) (ex.: {', '.join(fichas_vazias[:5])}); dados anteriores mantidos, nova tentativa na próxima rodada.")
+        if abas_invalidas:
+            avisos.append(f"Aba Convênio ou Contrato inválida em {len(abas_invalidas)} obra(s) (ex.: {', '.join(abas_invalidas[:5])}); dados anteriores mantidos, nova tentativa na próxima rodada.")
         if sem_municipio:
             avisos.append(f"Município não reconhecido em {len(sem_municipio)} obra(s): {', '.join(sorted(set(sem_municipio))[:10])}. Ficam sem par.")
         if gerar:

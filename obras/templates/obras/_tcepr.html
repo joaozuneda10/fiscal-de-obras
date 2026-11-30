@@ -3,7 +3,7 @@
 {% for v in tcepr %}{% with p=v.obra_tcepr %}
 {% if p.ativa_na_fonte %}
 <c-ui.alert variant="warning" title="TCE-PR: o município declara esta obra paralisada">
-  <p>Informação declarada pela prefeitura de {{ p.municipio_nome }} ao TCE-PR, no Portal Informação para Todos (PIT){% if p.sincronizacao.concluida_em %}, lida em {{ p.sincronizacao.concluida_em|date:"d/m/Y" }}{% endif %}. O tribunal publica o que o município informa; pode estar desatualizado.</p>
+  <p>Informação declarada pela prefeitura de {{ p.municipio_nome }} ao TCE-PR, no Portal Informação para Todos (PIT){% if p.ficha_lida_em %}, lida em {{ p.ficha_lida_em|date:"d/m/Y" }}{% endif %}. O tribunal publica o que o município informa; pode estar desatualizado.</p>
   {% if obra.categoria != "parada" %}<p class="mt-2 font-medium">No Obrasgov.br, a mesma obra aparece como “{{ obra.situacao_fonte }}”. As duas bases discordam: verificar qual está desatualizada.</p>{% endif %}
   <dl class="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
     <div><dt class="inline font-medium">Motivo declarado:</dt> <dd class="inline">{{ p.motivo_paralisacao|default:"não informado" }}</dd></div>
@@ -18,8 +18,8 @@
   <p class="mt-2"><a href="{{ p.url_detalhe }}" target="_blank" rel="noopener" class="font-medium underline underline-offset-2">Ver a ficha da obra no PIT do TCE-PR</a></p>
 </c-ui.alert>
 {% else %}
-<c-ui.alert variant="info" title="TCE-PR: saiu da lista de obras paralisadas">
-  <p>Esta obra constava como paralisada no PIT do TCE-PR e saiu da lista{% if p.saiu_da_fonte_em %} em {{ p.saiu_da_fonte_em|date:"d/m/Y" }}{% endif %}. Pode ter sido retomada, concluída ou corrigida pelo município. <a href="{{ p.url_detalhe }}" target="_blank" rel="noopener" class="font-medium underline underline-offset-2">Ver no PIT</a></p>
+<c-ui.alert variant="info" title="TCE-PR: saiu da lista de paralisadas com verba federal">
+  <p>Esta obra constava no PIT do TCE-PR como paralisada com verba federal e saiu dessa lista{% if p.saiu_da_fonte_em %} em {{ p.saiu_da_fonte_em|date:"d/m/Y" }}{% endif %}. Pode ter sido retomada, concluída ou corrigida pelo município (situação ou fonte de recurso). <a href="{{ p.url_detalhe }}" target="_blank" rel="noopener" class="font-medium underline underline-offset-2">Ver no PIT</a></p>
 </c-ui.alert>
 {% endif %}
 {% endwith %}{% endfor %}

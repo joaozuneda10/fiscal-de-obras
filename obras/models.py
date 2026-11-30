@@ -5,6 +5,8 @@ cada obra guarda o registro bruto da fonte, a sincronização que a gravou e o h
 das mudanças observadas entre uma sincronização e outra.
 """
 
+from datetime import datetime
+
 from django.db import models
 
 
@@ -310,7 +312,7 @@ class ObraTCEPR(models.Model):
     url_detalhe = models.URLField("página no PIT", max_length=300)
 
     dados_fonte = models.JSONField("campos brutos lidos do PIT", default=dict)
-    ativa_na_fonte = models.BooleanField(default=True, help_text="Falso quando saiu da lista de paralisadas do PIT; o registro não é apagado.")
+    ativa_na_fonte = models.BooleanField(default=True, help_text="Falso quando saiu da lista de paralisadas com verba federal do PIT; o registro não é apagado.")
     saiu_da_fonte_em = models.DateField(null=True, blank=True)
     sincronizacao = models.ForeignKey(SincronizacaoTCEPR, on_delete=models.PROTECT, related_name="obras")
     primeira_vez_em = models.DateTimeField(auto_now_add=True)
@@ -323,6 +325,12 @@ class ObraTCEPR(models.Model):
 
     def __str__(self):
         return f"{self.municipio_nome}: {self.descricao[:70]} (PIT {self.id_pit})"
+
+    @property
+    def ficha_lida_em(self):
+        """Quando a ficha (motivo, objeto, abas) foi lida no PIT; None se nunca foi."""
+        valor = self.dados_fonte.get("_ficha_lida_em") or self.dados_fonte.get("_fichas_em")
+        return datetime.fromisoformat(valor) if valor else None
 
 
 class VinculoTCEPR(models.Model):
@@ -351,7 +359,7 @@ class VinculoTCEPR(models.Model):
     status = models.CharField(max_length=12, choices=Status, default=Status.CANDIDATO, db_index=True)
     decidido_por = models.ForeignKey("auth.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     decidido_em = models.DateTimeField(null=True, blank=True)
-    observacao = models.TextField("observação de quem conferiu", blank=True)
+    observacao = models.TextField("observação de quem conferiu", blank=True, help_text="Aparece na tela, junto com o nome de quem confirmou.")
     gerado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
