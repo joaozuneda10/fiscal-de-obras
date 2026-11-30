@@ -1,0 +1,2082 @@
+<script src="/Scripts/ExpanderJS?v=nnGmLC7zsilj6Ul_PWx-SegDkrC_k9rpGa8nsaJnLIE1"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".mvc-grid th").css("text-align", "left");
+        });
+    </script>
+
+
+
+
+        <div class="panel-default panel-grid">
+            <div class="panel panel-heading tableLightHeading">
+                <h2 class="panel-title"><span>Resultado da consulta&nbsp;</span><span>(37 registros encontrados)</span></h2>
+                <div class="atalhos"><a class='fa fa-file-excel-o bigger-150 green' title='Exportar para Excel' data-placement='TopLeft' href='/Obra/ObraConsulta/Pesquisa?nrPagina=1&nrRegPorPagina=20&idsSituacao=2&idsFonteRecurso=4&nrOrdem=0&flCaminhoObra=0&flPesquisaAvancada=False&idFonteRecursoProprio=0&idFonteRecursoMunicipal=0&idFonteRecursoEstadual=0&idFonteRecursoFederal=1&idFonteRecursoMista=0&flFiltroExecutado=False&flProcessamentoFechado=False&IdLicitacao=0&idEsfera=0&idEstruturaDeAdministracao=0&idNaturezaJuridica=0&tipoExibicao=ExportarXLS'></a><a class='fa fa-print bigger-150 blue' data-toggle='popup' title='Imprimir' data-placement='TopLeft' href='/Obra/ObraConsulta/Pesquisa?nrPagina=1&nrRegPorPagina=20&idsSituacao=2&idsFonteRecurso=4&nrOrdem=0&flCaminhoObra=0&flPesquisaAvancada=False&idFonteRecursoProprio=0&idFonteRecursoMunicipal=0&idFonteRecursoEstadual=0&idFonteRecursoFederal=1&idFonteRecursoMista=0&flFiltroExecutado=False&flProcessamentoFechado=False&IdLicitacao=0&idEsfera=0&idEstruturaDeAdministracao=0&idNaturezaJuridica=0&tipoExibicao=Imprimir'></a></div>
+            </div>
+
+            <div class="table-responsive">
+                
+
+
+<div class="mvc-grid" data-name="Grid" data-using-cardtable="0" data-ajax-url="/Obra/ObraConsulta/Pesquisa?nrPagina=1&amp;nrRegPorPagina=20&amp;idsSituacao=2&amp;idsFonteRecurso=4&amp;nrOrdem=0&amp;flCaminhoObra=0&amp;flPesquisaAvancada=False&amp;idFonteRecursoProprio=0&amp;idFonteRecursoMunicipal=0&amp;idFonteRecursoEstadual=0&amp;idFonteRecursoFederal=1&amp;idFonteRecursoMista=0&amp;flFiltroExecutado=False&amp;flProcessamentoFechado=False&amp;IdLicitacao=0&amp;idEsfera=0&amp;idEstruturaDeAdministracao=0&amp;idNaturezaJuridica=0&amp;tipoExibicao=Ajax" data-loading-text="" data-loading-gif="" id="mvc-grid-Grid"
+     data-totalrows="37" data-reloadendedclient="" data-reloadfailedclient="" data-editable-url=""
+     data-reloadstartedclient="" data-rowclickedclient="" data-initclient=""
+     data-rowexpandedclient="" data-disable-cardtable="0" data-rowcollapsedclient="" data-rowexpandingclient="" data-rowcollapsingclient="">
+    <table class="table mvc-grid-table table-striped table-hover tce-grid stacktable large-only tableLight" border="1">
+        <thead>
+            <tr id="4a0881a763269cb192b5" data-id="4a0881a763269cb192b5">
+                            <th class="mvc-grid-header sortable"
+                                data-name="nmMunicipio"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="width:150px;">
+                                <span class="mvc-grid-header-title">Municipio</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="nmPessoa"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">Entidade</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="dsNrCdIntervencaoCalc"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                title="C&#243;digo que identifica a obra no TCE."
+                                rowspan="1"
+                                style="width:130px;">
+                                <span class="mvc-grid-header-title">C&#243;d. Interven&#231;&#227;o</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable colunaContratoLicitacaoObjeto"
+                                data-name="nmIntervencaoCalc"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="width:250px;">
+                                <span class="mvc-grid-header-title">Nome da Interven&#231;&#227;o</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable text-right"
+                                data-name="vlIntervencao"
+                                data-filterable="False"
+                                data-filter-name="Number"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format="{0:N}"
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="width:150px;">
+                                <span class="mvc-grid-header-title">Valor Estimado(R$)</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="dtInicio"
+                                data-filterable="False"
+                                data-filter-name="Date"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format="{0:dd/MM/yyyy}"
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="width:100px;text-align:right;">
+                                <span class="mvc-grid-header-title">Data In&#237;cio</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="nrPrazoExecucao"
+                                data-filterable="False"
+                                data-filter-name="Number"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="width:100px;text-align:right;">
+                                <span class="mvc-grid-header-title">Prazo(Dias)</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="dsTipoRegimeIntervencao"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="width:100px;">
+                                <span class="mvc-grid-header-title">Regime</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="idSituacao"
+                                data-filterable="False"
+                                data-filter-name="Number"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">Situa&#231;&#227;o</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="dsUltimiMedicaoCalc"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="text-align:right;width:160px;">
+                                <span class="mvc-grid-header-title">&#218;ltima Medi&#231;&#227;o</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="nrContrato"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="width:95px">
+                                <span class="mvc-grid-header-title">Contrato</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="nrLicitacao"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="width:95px">
+                                <span class="mvc-grid-header-title">Licita&#231;&#227;o</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="nrMesAnoProcessamentoCalc"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                title="Data em que a entidade enviou as &#250;ltimas informa&#231;&#245;es da interven&#231;&#227;o ao SIM-AM / M&#234;s e ano a que se referem as &#250;ltimas informa&#231;&#245;es da interven&#231;&#227;o enviadas ao SIM-AM"
+                                rowspan="1"
+                                style="width:205px">
+                                <span class="mvc-grid-header-title">Envio/Processamento</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="dsFonteRecursoCalc"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="width:250px">
+                                <span class="mvc-grid-header-title">Fonte de Recurso</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header text-center noprint"
+                                data-name="idIntervencao"
+                                data-filterable="False"
+                                data-filter-name="Number"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="False"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="width:50px">
+                                <span class="mvc-grid-header-title"></span>
+                                                            </th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr class="mvc-grid-row" id="4236b36cce981a5912ae" data-id="4236b36cce981a5912ae" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            ANTONINA                                
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE ANTONINA
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12189-2-2015
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Implanta&#231;&#227;o da Sinaliza&#231;&#227;o Tur&#237;stica
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            201.750,14
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            28/08/2015
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            540
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            30/11/2024<br />1,00%
+                                    </td>
+                                    <td style="width:95px" >
+                                            1637/2015
+                                    </td>
+                                    <td style="width:95px" >
+                                            1/2015
+                                    </td>
+                                    <td style="width:205px" >
+                                            30/11/2026 (10/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/37323" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4baf84cae243e9420275" data-id="4baf84cae243e9420275" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            ANTONINA                                
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE ANTONINA
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12189-4-2018
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Pavimenta&#231;&#227;o de vias urbanas e rurais do municipio
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            2.210.067,90
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            21/12/2018
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            366
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            30/11/2024<br />47,02%
+                                    </td>
+                                    <td style="width:95px" >
+                                            2375/2019, 2279/2018, 2277/2018
+                                    </td>
+                                    <td style="width:95px" >
+                                            56/2023, 32/2019, 14/2019, 2/2019, 54/2018, 52/2018, 51/2018
+                                    </td>
+                                    <td style="width:205px" >
+                                            30/11/2026 (10/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/68158" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="492ea04fe6a8117bc324" data-id="492ea04fe6a8117bc324" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            ANTONINA                                
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE ANTONINA
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12189-6-2018
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Pavimenta&#231;&#227;o de vias urbanas e rurais do municipio
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.997.800,00
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            14/12/2018
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            366
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            30/11/2024<br />22,49%
+                                    </td>
+                                    <td style="width:95px" >
+                                            2314/2019, 2276/2018
+                                    </td>
+                                    <td style="width:95px" >
+                                            55/2019, 38/2019, 14/2019, 51/2018, 2/2017
+                                    </td>
+                                    <td style="width:205px" >
+                                            30/11/2026 (10/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/68160" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4e418cdc8c25b73c476b" data-id="4e418cdc8c25b73c476b" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            VITORINO                                
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE VITORINO
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12572-10-2025
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             QUADRA ESCOLAR COBERTA E VESTI&#193;RIO - ESCOLA ALEZIO GERVASIO FIN
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.195.280,65
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/12/2025
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            180
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            01/09/2026<br />100,00%
+                                    </td>
+                                    <td style="width:95px" >
+                                            76/2025
+                                    </td>
+                                    <td style="width:95px" >
+                                            11/2025
+                                    </td>
+                                    <td style="width:205px" >
+                                            30/11/2026 (10/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/146419" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="47b7a01b00612fa31a48" data-id="47b7a01b00612fa31a48" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            PONTAL DO PARAN&#193;                        
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE PONTAL DO PARAN&#193;
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12452-8-2026
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             CONSTRU&#199;&#195;O DE UBS - TIPO I - BALNE&#193;RIO PRIMAVERA, SELECIONADA PELO NOVO PAC DO M
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.610.321,48
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            14/08/2026
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            300
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Direto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            11/09/2026<br />15,53%
+                                    </td>
+                                    <td style="width:95px" >
+                                            3942025/2025
+                                    </td>
+                                    <td style="width:95px" >
+                                            9/2025
+                                    </td>
+                                    <td style="width:205px" >
+                                            30/11/2026 (10/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/155826" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4c40911f5612747b3d19" data-id="4c40911f5612747b3d19" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            GOIOERE                                 
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE GOIOER&#202;
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12300-7-2025
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             AMPLIA&#199;&#195;O DO CENTRO ESPECIALIZADO EM SA&#218;DE DO MUNICIPIO DE GOIOERE
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            736.438,29
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/12/2025
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            210
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            23/09/2026<br />57,11%
+                                    </td>
+                                    <td style="width:95px" >
+                                            59/2024
+                                    </td>
+                                    <td style="width:95px" >
+                                            3/2024
+                                    </td>
+                                    <td style="width:205px" >
+                                            25/11/2026 (10/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/146145" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="43fa9c1a0bad685f282f" data-id="43fa9c1a0bad685f282f" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            VER&#202;                                    
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE VER&#202;
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12569-1-2021
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             AMPLA&#199;&#195;O E MELHORIA DO ESPA&#199;O EDUCATIVO COM 12 (DOZE)  SALAS DE AULA - BAIRRO VERDES CAMPOS
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            469.559,04
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/04/2021
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            180
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            23/08/2022<br />15,94%
+                                    </td>
+                                    <td style="width:95px" >
+                                            1392020/2020
+                                    </td>
+                                    <td style="width:95px" >
+                                            6/2020
+                                    </td>
+                                    <td style="width:205px" >
+                                            23/11/2026 (10/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/94216" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4c4b9113e2c613ef10a1" data-id="4c4b9113e2c613ef10a1" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            ARAPOTI                                 
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE ARAPOTI
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12193-5-2015
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             PAVIM POLIEDRICA CERRADO CINZAS
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            228.278,70
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/07/2015
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            180
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Direto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            30/12/2021<br />78,84%
+                                    </td>
+                                    <td style="width:95px" >
+                                            292/2019
+                                    </td>
+                                    <td style="width:95px" >
+                                            9/2019
+                                    </td>
+                                    <td style="width:205px" >
+                                            12/11/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/35090" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="409cba13977ff6174706" data-id="409cba13977ff6174706" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            CASTRO                                  
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE CASTRO
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12244-42-2019
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Constru&#231;&#227;o do Centro Municipal de Especialidades M&#233;dicas
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            4.277.186,18
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            09/12/2019
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            365
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            01/09/2023<br />16,71%
+                                    </td>
+                                    <td style="width:95px" >
+                                            224/2022, 574/2019
+                                    </td>
+                                    <td style="width:95px" >
+                                            1/2022, 3/2019
+                                    </td>
+                                    <td style="width:205px" >
+                                            04/11/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/77433" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="446bb4e726b8aa904867" data-id="446bb4e726b8aa904867" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            CAMBIRA                                 
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE CAMBIRA
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12227-3-2022
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             ESCOLA 6 SALAS - FNDE
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.459.801,92
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            15/12/2022
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            366
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            -
+                                    </td>
+                                    <td style="width:95px" >
+                                            2021079/2021
+                                    </td>
+                                    <td style="width:95px" >
+                                            3/2021
+                                    </td>
+                                    <td style="width:205px" >
+                                            03/11/2026 (7/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/113497" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4769be03bb251be896a2" data-id="4769be03bb251be896a2" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            LONDRINA                                
+                                    </td>
+                                    <td >
+                                            CONS&#211;RCIO INTERMUNICIPAL DE SA&#218;DE DO M&#201;DIO PARANAPANEMA
+                                    </td>
+                                    <td style="width:130px;" >
+                                            9636-1-2021
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             CONSTRU&#199;&#195;O CENTRO ESPECIALIDADE DO PARAN&#193;
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            4.410.691,53
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            27/08/2021
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            550
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            26/04/2024<br />60,47%
+                                    </td>
+                                    <td style="width:95px" >
+                                            1783/2021
+                                    </td>
+                                    <td style="width:95px" >
+                                            1/2021
+                                    </td>
+                                    <td style="width:205px" >
+                                            30/10/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/97336" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="44ec9dee186b92956355" data-id="44ec9dee186b92956355" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            NOVA CANTU                              
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE NOVA CANTU
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12407-6-2024
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             CONTRATA&#199;&#195;O DE EMPRESA PARA EXECU&#199;&#195;O DE PAV. ASFALTICA NO DISTRITO DE SANTO REI E RECAPE E PAV.ASFAL
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            3.149.258,55
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            03/07/2024
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            366
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            15/11/2024<br />82,84%
+                                    </td>
+                                    <td style="width:95px" >
+                                            22025/2025, 822025/2024, 532024/2024
+                                    </td>
+                                    <td style="width:95px" >
+                                            37/2024, 5/2024, 1/2024
+                                    </td>
+                                    <td style="width:205px" >
+                                            29/10/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/132110" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4b188307a7567e4e106d" data-id="4b188307a7567e4e106d" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            BOCAI&#218;VA DO SUL                         
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE BOCAI&#218;VA DO SUL
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12214-1-2011
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Creche Proinfancia Tipo C
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            605.998,65
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            25/10/2011
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            180
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            31/03/2013<br />68,19%
+                                    </td>
+                                    <td style="width:95px" >
+                                            20250248/2025, 29/2020, 71/2016, 2011133/2011
+                                    </td>
+                                    <td style="width:95px" >
+                                            2/2025, 1/2020, 4/2016
+                                    </td>
+                                    <td style="width:205px" >
+                                            29/10/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/1831" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="49a79e56e2af6a55a3d3" data-id="49a79e56e2af6a55a3d3" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            TUNEIRAS DO OESTE                       
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE TUNEIRAS DO OESTE
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12559-3-2014
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             CONSTRU&#199;&#195;O DE UNIDADE DE SA&#218;DE DA FAM&#205;LIA - CONJUNTO BER&#199;O DA FAM&#205;LIA
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            628.500,64
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            02/06/2014
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            270
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            01/03/2016<br />45,84%
+                                    </td>
+                                    <td style="width:95px" >
+                                            999/2014, 981/2014, 835/2013
+                                    </td>
+                                    <td style="width:95px" >
+                                            6/2014, 4/2014, 4/2013
+                                    </td>
+                                    <td style="width:205px" >
+                                            29/10/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/22755" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4ddf86447bc7aa79a6b3" data-id="4ddf86447bc7aa79a6b3" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            CENTEN&#193;RIO DO SUL                       
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE CENTEN&#193;RIO DO SUL
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12246-5-2016
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             AMPLIA&#199;&#195;O DA UAPSF UNIDADE DE ATEN&#199;&#195;O PRIM&#193;RIA DA SA&#218;DE DA FAM&#205;LIA
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            184.673,86
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            24/11/2016
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            180
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            31/08/2024<br />19,38%
+                                    </td>
+                                    <td style="width:95px" >
+                                            102/2017, 104/2016
+                                    </td>
+                                    <td style="width:95px" >
+                                            11/2016
+                                    </td>
+                                    <td style="width:205px" >
+                                            27/10/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/46843" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="42959dbfb5d4856e866d" data-id="42959dbfb5d4856e866d" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            MANGUEIRINHA                            
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE MANGUEIRINHA
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12377-7-2022
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Implanta&#231;&#227;o de Melhorias Sanit&#225;rias Domiciliares na Vila Silvana - Cov&#243;.
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            327.900,63
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            30/06/2022
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            150
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            01/04/2024<br />19,45%
+                                    </td>
+                                    <td style="width:95px" >
+                                            135/2022
+                                    </td>
+                                    <td style="width:95px" >
+                                            4/2022
+                                    </td>
+                                    <td style="width:205px" >
+                                            27/10/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/107726" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4e9a9377846e3eaf5d78" data-id="4e9a9377846e3eaf5d78" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            PAI&#199;ANDU                                
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE PAI&#199;ANDU
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12422-10-2012
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Infra-estrutura Urbana e Recupera&#231;&#227;o de &#224;rea degradada
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            4.253.726,67
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            30/06/2012
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            540
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            30/01/2019<br />100,00%
+                                    </td>
+                                    <td style="width:95px" >
+                                            1222012/2012
+                                    </td>
+                                    <td style="width:95px" >
+                                            -
+                                    </td>
+                                    <td style="width:205px" >
+                                            26/10/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/7439" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="44698f3714572f53b67f" data-id="44698f3714572f53b67f" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            PAI&#199;ANDU                                
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE PAI&#199;ANDU
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12422-14-2012
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Reforma de 89 unidades habitacionais do programa PAC II
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.758.360,79
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            30/06/2012
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            540
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            30/01/2019<br />68,55%
+                                    </td>
+                                    <td style="width:95px" >
+                                            1212012/2012
+                                    </td>
+                                    <td style="width:95px" >
+                                            -
+                                    </td>
+                                    <td style="width:205px" >
+                                            26/10/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/7443" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="487c848dfaeaf96ed4b2" data-id="487c848dfaeaf96ed4b2" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            PAI&#199;ANDU                                
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE PAI&#199;ANDU
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12422-5-2017
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             AVENIDA IVAI - PAVIMENTACAO
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            256.257,19
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/11/2017
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            180
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Direto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            30/04/2018<br />5,02%
+                                    </td>
+                                    <td style="width:95px" >
+                                            -
+                                    </td>
+                                    <td style="width:95px" >
+                                            4/2017
+                                    </td>
+                                    <td style="width:205px" >
+                                            26/10/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/54900" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4956bec75223b4866081" data-id="4956bec75223b4866081" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            C&#194;NDIDO DE ABREU                        
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE C&#194;NDIDO DE ABREU
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12236-5-2013
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             AMPLIA&#199;&#195;O POSTO DE SA&#218;DE - AREI&#195;O
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            98.504,11
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/07/2013
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            350
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Direto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            27/01/2015<br />60,48%
+                                    </td>
+                                    <td style="width:95px" >
+                                            79/2013
+                                    </td>
+                                    <td style="width:95px" >
+                                            5/2013
+                                    </td>
+                                    <td style="width:205px" >
+                                            20/10/2026 (9/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/13444" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4a2db4f7831ea7375c3b" data-id="4a2db4f7831ea7375c3b" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            NOVA F&#193;TIMA                             
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE NOVA F&#193;TIMA
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12410-2-2023
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             PAVIMENTA&#199;&#195;O COM PEDRAS IRREGULARES ESTRADA RURAL BAIRRO DOS MESSIAS
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.306.745,51
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/07/2023
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            300
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Misto (direto + indireto)
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            30/06/2026<br />99,92%
+                                    </td>
+                                    <td style="width:95px" >
+                                            84/2023, 42/2022
+                                    </td>
+                                    <td style="width:95px" >
+                                            3/2022
+                                    </td>
+                                    <td style="width:205px" >
+                                            13/10/2026 (8/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/118547" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="474db55c6d5f56507912" data-id="474db55c6d5f56507912" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            NOVO ITACOLOMI                          
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE NOVO ITACOLOMI
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12418-3-2016
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Constru&#231;&#227;o de Super Creche
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.267.584,59
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/03/2016
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            365
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Direto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            31/08/2020<br />22,86%
+                                    </td>
+                                    <td style="width:95px" >
+                                            11171/2019, 10837/2017, 10525/2015
+                                    </td>
+                                    <td style="width:95px" >
+                                            4/2019, 13/2017, 26/2015
+                                    </td>
+                                    <td style="width:205px" >
+                                            09/10/2026 (8/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/37853" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="459f9e7f7f93d46fd243" data-id="459f9e7f7f93d46fd243" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            AMP&#201;RE                                  
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE AMP&#201;RE
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12185-10-2026
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Pavimenta&#231;&#227;o de vias urbanas ITAIPU - Contrato 94/2026
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            4.512.000,00
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            07/07/2026
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            323
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            07/07/2026<br />6,76%
+                                    </td>
+                                    <td style="width:95px" >
+                                            94/2026
+                                    </td>
+                                    <td style="width:95px" >
+                                            12/2026
+                                    </td>
+                                    <td style="width:205px" >
+                                            09/10/2026 (8/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/155577" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4a6fa77d042248be9de1" data-id="4a6fa77d042248be9de1" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            PEABIRU                                 
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE PEABIRU
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12436-3-2026
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             A obra consiste na finaliza&#231;&#227;o da Quadra Escolar Coberta com Vesti&#225;rio, identificada pelo ID 62507
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            344.990,00
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            16/03/2026
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            366
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            07/04/2026<br />8,72%
+                                    </td>
+                                    <td style="width:95px" >
+                                            2016072/2026
+                                    </td>
+                                    <td style="width:95px" >
+                                            7/2025
+                                    </td>
+                                    <td style="width:205px" >
+                                            07/10/2026 (5/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/155007" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4c8fa2182b6d82202478" data-id="4c8fa2182b6d82202478" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            JACAREZINHO                             
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE JACAREZINHO
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12342-4-2013
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Constru&#231;&#227;o de escola do programa prinfancia tipo B no bairro Aeroporto
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.481.121,04
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            10/12/2013
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            150
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            24/08/2016<br />78,11%
+                                    </td>
+                                    <td style="width:95px" >
+                                            264/2015, 341/2013
+                                    </td>
+                                    <td style="width:95px" >
+                                            22/2015, 31/2013
+                                    </td>
+                                    <td style="width:205px" >
+                                            05/10/2026 (8/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/16668" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4497b1a49077b84450dd" data-id="4497b1a49077b84450dd" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            CORB&#201;LIA                                
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE CORB&#201;LIA
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12258-15-2026
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             CONSTRU&#199;&#195;O DE ESPA&#199;O ESPORTIVO COMUNIT&#193;RIO TERMO 988130 MINISTERIO DO ESPORTE
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.208.900,00
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            06/07/2026
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            179
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            -
+                                    </td>
+                                    <td style="width:95px" >
+                                            427/2026
+                                    </td>
+                                    <td style="width:95px" >
+                                            9/2026
+                                    </td>
+                                    <td style="width:205px" >
+                                            30/09/2026 (8/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/154649" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4eb09145e42e1e10e574" data-id="4eb09145e42e1e10e574" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            IRETAMA                                 
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE IRETAMA
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12329-2-2016
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Constru&#231;&#227;o de Edifica&#231;&#227;o Educacional Projeto Padr&#227;o PROINF&#194;NCIA/FNDE - TIPO SUPER CRECHE, edifica&#231;&#227;o
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.265.153,93
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            15/07/2016
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            366
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Misto (direto + indireto)
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            28/06/2019<br />16,33%
+                                    </td>
+                                    <td style="width:95px" >
+                                            1234043/2018, 1233900/2017, 1233774/2016
+                                    </td>
+                                    <td style="width:95px" >
+                                            2/2018, 40/2017, 1/2016
+                                    </td>
+                                    <td style="width:205px" >
+                                            31/08/2026 (7/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/39776" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="458198436c01b387ed5e" data-id="458198436c01b387ed5e" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            GOIOXIM                                 
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE GOIOXIM
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12301-2-2012
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             modulos sanitarios
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            600.000,00
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/10/2012
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            360
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Direto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            30/04/2014<br />50,00%
+                                    </td>
+                                    <td style="width:95px" >
+                                            11612/2012, 7412/2012
+                                    </td>
+                                    <td style="width:95px" >
+                                            13/2013
+                                    </td>
+                                    <td style="width:205px" >
+                                            31/08/2026 (7/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/8121" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="45e980b002077d373f58" data-id="45e980b002077d373f58" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            SAO JORGE D&#39;OESTE                       
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE S&#195;O JORGE D OESTE
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12521-6-2016
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             implanta&#231;&#227;o do sistema de esgoto sanit&#225;rio da cidade de S&#227;o Jorge D’Oeste com fornecimento total de
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            8.576.050,00
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/06/2016
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            20
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Direto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            21/12/2022<br />64,34%
+                                    </td>
+                                    <td style="width:95px" >
+                                            3362015/2015
+                                    </td>
+                                    <td style="width:95px" >
+                                            3/2015
+                                    </td>
+                                    <td style="width:205px" >
+                                            28/08/2026 (7/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/39242" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="497aaad52260c5c4e2c8" data-id="497aaad52260c5c4e2c8" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            BARRA DO JACAR&#201;                         
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE BARRA DO JACAR&#201;
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12205-3-2015
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Escola de 06 salas
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            910.015,50
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            22/06/2015
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            180
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            05/01/2022<br />68,90%
+                                    </td>
+                                    <td style="width:95px" >
+                                            32026/2026, 5219/2019, 8516/2016, 9915/2015
+                                    </td>
+                                    <td style="width:95px" >
+                                            2/2025, 17/2019, 15/2016, 11/2015
+                                    </td>
+                                    <td style="width:205px" >
+                                            25/08/2026 (7/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/28119" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4232ae706038b44681df" data-id="4232ae706038b44681df" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            QUER&#202;NCIA DO NORTE                      
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE QUER&#202;NCIA DO NORTE
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12468-8-2025
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Drenagem urbana, incluindo implanta&#231;&#227;o de galerias pluviaiscom o objetivo de promover o escoamento a
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.240.000,00
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            29/07/2025
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            361
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            08/05/2026<br />66,13%
+                                    </td>
+                                    <td style="width:95px" >
+                                            1362025/2025
+                                    </td>
+                                    <td style="width:95px" >
+                                            8/2025
+                                    </td>
+                                    <td style="width:205px" >
+                                            29/07/2026 (6/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/150105" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="473aa116c6f4ce8d4df3" data-id="473aa116c6f4ce8d4df3" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            NOVA CANTU                              
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE NOVA CANTU
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12407-1-2026
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             INSTALA&#199;&#195;O DE SISTEMA DE GERA&#199;&#195;O DE ENERGIA FOTOVOLTAICA.
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            769.999,99
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            02/03/2026
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            366
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            13/04/2026<br />100,00%
+                                    </td>
+                                    <td style="width:95px" >
+                                            9992152/2025
+                                    </td>
+                                    <td style="width:95px" >
+                                            1/2025
+                                    </td>
+                                    <td style="width:205px" >
+                                            10/07/2026 (5/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/148394" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="440a902ab8efa24224ae" data-id="440a902ab8efa24224ae" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            NOVA CANTU                              
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE NOVA CANTU
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12407-3-2024
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             CONTRATA&#199;&#195;O DE EMPRESA &#193;RA EXECU&#199;&#195;O DE PAVIMENTA&#199;&#195;O SOBRE PEDRASS - CBUQ - SEDE DO MUNICIIPIO
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            1.254.500,00
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            03/07/2024
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            362
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            03/02/2025<br />97,49%
+                                    </td>
+                                    <td style="width:95px" >
+                                            822025/2024, 702025/2024, 532024/2024, 202024/2024
+                                    </td>
+                                    <td style="width:95px" >
+                                            37/2024, 3/2024, 2/2024, 1/2024
+                                    </td>
+                                    <td style="width:205px" >
+                                            10/07/2026 (5/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/132107" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4fe4a3134efec0454d69" data-id="4fe4a3134efec0454d69" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            ENTRE RIOS DO OESTE                     
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE ENTRE RIOS DO OESTE
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12279-5-2026
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             1 RESERVATORIO EM A&#199;O CARBONO
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            404.965,00
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            26/05/2026
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            162
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            -
+                                    </td>
+                                    <td style="width:95px" >
+                                            439/2026
+                                    </td>
+                                    <td style="width:95px" >
+                                            3/2025
+                                    </td>
+                                    <td style="width:205px" >
+                                            08/07/2026 (6/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/149661" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4d399c2d35409ce72096" data-id="4d399c2d35409ce72096" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            CURITIBA                                
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE CURITIBA
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12268-55-2024
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             Ficha: 2849 CONTRATA&#199;&#195;O DE EMPRESA DE ENGENHARIA CIVIL PARA ELABORA&#199;&#195;O DE PROJETOS DE ENGENH
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            394.834,43
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            09/09/2024
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            270
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            30/09/2025<br />11,93%
+                                    </td>
+                                    <td style="width:95px" >
+                                            26002/2024
+                                    </td>
+                                    <td style="width:95px" >
+                                            17/2023
+                                    </td>
+                                    <td style="width:205px" >
+                                            03/07/2026 (5/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/134372" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="4ffb86a9d108dd0f11a3" data-id="4ffb86a9d108dd0f11a3" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            ITAPERU&#199;U                               
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE ITAPERU&#199;U
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12335-16-2024
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             VERONICA TEIXEIRA DE CRISTO
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            3.116.870,00
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/08/2024
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            120
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            31/01/2025<br />81,39%
+                                    </td>
+                                    <td style="width:95px" >
+                                            1262024/2024
+                                    </td>
+                                    <td style="width:95px" >
+                                            4/2024
+                                    </td>
+                                    <td style="width:205px" >
+                                            26/06/2026 (5/2026)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/132740" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="44a884501bc022024c74" data-id="44a884501bc022024c74" data-editable-keys="" data-keys="">
+                                    <td style="width:150px;" >
+                                            PEABIRU                                 
+                                    </td>
+                                    <td >
+                                            MUNIC&#205;PIO DE PEABIRU
+                                    </td>
+                                    <td style="width:130px;" >
+                                            12436-2-2014
+                                    </td>
+                                    <td class="colunaContratoLicitacaoObjeto" style="width:250px;" >
+                                             EXECU&#199;&#195;O DE UMA QUADRA POLIESPORTIVA COM VESTIARIOS
+                                    </td>
+                                    <td class="text-right" style="width:150px;" >
+                                            509.140,54
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            01/09/2014
+                                    </td>
+                                    <td style="width:100px;text-align:right;" >
+                                            244
+                                    </td>
+                                    <td style="width:100px;" >
+                                            Indireto
+                                    </td>
+                                    <td style=" background-color:#E74C3C; width:130px; color:#fff;" >
+                                            Paralisada
+                                    </td>
+                                    <td style="text-align:right;width:160px;" >
+                                            01/08/2016<br />100,00%
+                                    </td>
+                                    <td style="width:95px" >
+                                            2014173/2015, 2014074/2014
+                                    </td>
+                                    <td style="width:95px" >
+                                            8/2015, 1/2014
+                                    </td>
+                                    <td style="width:205px" >
+                                            06/04/2026 (12/2025)
+                                    </td>
+                                    <td style="width:250px" >
+                                            Federal
+                                    </td>
+                                    <td class="text-center noprint" style="width:50px" >
+                                            <a class="fa fa-search bigger-150" href="/Obra/ObraDetalhes/Detalhes/26944" title="Clique aqui para acessar os detalhes desta obra" data-placement="TopLeft"></a>
+                                    </td>
+                    </tr>
+        </tbody>
+    </table>
+
+
+
+    <div class="mvc-grid-pager">
+        <ul class="pagination">
+                <li class="disabled"><span>&laquo;</span></li>
+                <li class="disabled"><span>&lsaquo;</span></li>
+                                <li class="active"><span>1</span></li>
+                    <li><span data-page="2">2</span></li>
+                            <li><span data-page="2">&rsaquo;</span></li>
+                <li><span data-page="2">&raquo;</span></li>
+        </ul>
+            <div class="mvc-grid-pager-rowsperpage">
+                <select data-rowsperpage="20">
+                        <option value="20" selected>20 registros por página</option>
+                        <option value="50" >50 registros por página</option>
+                        <option value="100" >100 registros por página</option>
+                </select>
+            </div>
+    </div>
+</div>
+
+                <div style="margin-top:20px;">Total de Obras 37, Munic&#237;pios 30, Entidades 30, no Valor de R$ 59.223.227,45</div>
+            </div>
+
+        </div>

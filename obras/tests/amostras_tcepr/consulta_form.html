@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xml:lang="pt-br">
+<head>
+    <!-- title, meta tags, list of stylesheets, etc ... -->
+    <title>Obras - TCE-PR</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="description" content="TCEPR" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <link href="/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+
+    <link href="/Theme/css/CssBundleInit?v=uVArEMfQ95zZJiPsUu_I0qf__B28_kclrttbukWYQR81" rel="stylesheet"/>
+
+    <link href="/Theme/css/CssBundlePlugins?v=rSmx8HHE1IH47ug80Nt6xGXI8uDs2_-J6naE0RBVKAA1" rel="stylesheet"/>
+
+    <link href="/Theme/css/CssBundleAceInit?v=vmmnRP6vALT6U86df2alHTd8dAbxcSBcz8ab5Stj0ek1" rel="stylesheet"/>
+
+    <!--[if lte IE 9]>
+        <link href="/Theme/css/CssBundleAceIe9?v=lDZSfAFlBKboq1hN4kKwXgumcpbkmTXE1-awqodR2so1" rel="stylesheet"/>
+
+    <![endif]-->
+    <link href="/Styles/CssBundleTemaTC?v=3uiMRrQm7Wgcju1PD8BY5BznAMQiOlPNgCcZvucw7rs1" rel="stylesheet"/>
+
+
+    <link href="/Styles/CssBundleCustom?v=JN4-hMbGWqtdL02rtqG1xppefdT9tY_xmLvSYfOgLtk1" rel="stylesheet"/>
+
+    <!-- Principal js only -->
+
+    <script type="text/javascript">
+        var origem = 'ObraConsulta';
+        var baseUrl = 'https://pit.tce.pr.gov.br/';
+
+        //Verifica se existem mensagens a serem exibidas e preenche as constantes necessárias
+        var CONST_TIPO_REQUEST = "";
+        var CONST_MENSAGEM_REQUEST = "";
+    </script>
+
+    <script src="/Theme/js/JSBundleAceExtra?v=84GZnXyneE5c3qDmGzsFNfGFhb64SBg4VGshImWOOeo1"></script>
+
+    <script src="/Theme/js/JSBundleJquery?v=wq3g5SYG9VhyhQeOyE0kapP9xBSvndizi1v9v9XNhGs1"></script>
+
+    <script src="/Theme/js/JSBundleBootstrap?v=DDzGQFwAHvsS6ybjyGBIlCvTT2HN8ld6P5-jqvj9ZBw1"></script>
+
+    <script src="/Theme/js/JSBundlePlugins?v=DEpt0u0x_v6MycEs1f0c0w8xD7_pU2EMTVCBNQntqmk1"></script>
+
+    <script src="/Theme/js/JSBundleAce?v=6o-QhIUKUuIP02X_YLJHF6hs1-g44mMTaWBKMZiGnhI1"></script>
+
+
+    <!--[if lte IE 9]>
+        <script src="/Theme/js/JSBundleJqueryIE?v=I7FYc7uUyUQRigvFtHATTtPKObg9rR_X9HnduBwjLUc1"></script>
+
+        <script src="/Theme/js/JSBundleCanvasIE?v=H_6M1iVAMa8lTnBL7r8FqxyS1k4Y1vl1mQWqCBZdcQw1"></script>
+
+        <script src="/Theme/js/JSBundleIe8Html5?v=6hKvrQliv7GqJRJYnpGuJoxO5yUT0YT8cjxvTa6Qyx01"></script>
+
+    <![endif]-->
+    <script type='text/javascript'>
+        var appInsights = window.appInsights || function (config) {
+            function r(config) { t[config] = function () { var i = arguments; t.queue.push(function () { t[config].apply(t, i) }) } }
+            var t = { config: config }, u = document, e = window, o = 'script', s = u.createElement(o), i, f; for (s.src = config.url || '//az416426.vo.msecnd.net/scripts/a/ai.0.js', u.getElementsByTagName(o)[0].parentNode.appendChild(s), t.cookie = u.cookie, t.queue = [], i = ['Event', 'Exception', 'Metric', 'PageView', 'Trace', 'Ajax']; i.length;)r('track' + i.pop()); return r('setAuthenticatedUserContext'), r('clearAuthenticatedUserContext'), config.disableExceptionTracking || (i = 'onerror', r('_' + i), f = e[i], e[i] = function (config, r, u, e, o) { var s = f && f(config, r, u, e, o); return s !== !0 && t['_' + i](config, r, u, e, o), s }), t
+        }({
+            instrumentationKey: '9a49ab25-290b-4248-a153-f25c6b4e30ab'
+        });
+
+        window.appInsights = appInsights;
+        appInsights.trackPageView();
+    </script>
+</head>
+
+<body class="no-skin tema-tc">
+    <div class="navbar navbar-default" id="navbar">
+        <div id="navbar-container" class="navbar-container">
+            <div class="navbar-header pull-left">
+                <button type="button" class="navbar-toggle menu-toggler pull-left" id="menu-toggler" data-target="#sidebar">
+                    <span class="sr-only">Toggle sidebar</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+
+                <a href="https://servicos.tce.pr.gov.br/TCEPR/Tribunal/Relacon" class="navbar-brand" target="_self">
+                    <small>
+                        <i class="fa ico-tce-pr"></i>
+                        TCEPR
+                    </small>
+                </a>
+
+                <span class="sp-titulo">Portal de Informações para Todos</span>
+            </div>
+
+            
+            <div class="navbar-buttons navbar-header pull-right ">
+                <ul class="nav ace-nav"> 
+            <!-- Botões de notificação -->
+               </ul>
+            </div>
+            
+            <div class="navbar-buttons navbar-header pull-right" role="navigation">
+                <ul class="nav ace-nav">
+                    <li class="light-blue">
+
+                            <a data-toggle="dropdown" href="#" class="dropdown-toggle">
+                                <img class="nav-user-photo" src="/Theme/avatars/avatar2.png" alt="avatar" />
+                                <label class="user-info">Seja Bem-vindo<small>TCE-PR</small></label>
+                            </a>
+                            <ul class="user-menu dropdown-menu dropdown-menu-right dropdown-yellow dropdown-caret dropdown-close">
+                            <li><a onclick="login();" data-url="/Home/IniciaLogin" id="btnLogin" ><i class="ace-icon fa fa-user"></i> Entrar</a></li>
+                        
+                            </ul>
+
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container" id="main-container">
+        <div class="sidebar responsive" id="sidebar">
+            <!-- sidebar goes here -->
+            
+
+    <ul class="nav nav-list">
+            <li style="height:40px;" class="">
+                &nbsp;
+            </li>
+                    <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Mapa_MapaConsulta_Index_GET_Mapa_" href="/Mapa/MapaConsulta" class="dropdown-toggle">
+                    <i class="menu-icon glyphicon glyphicon-map-marker"></i>
+                    <span class="menu-text">
+                        Mapa
+                    </span>
+                        <b class="arrow fa fa-angle-down"></b>
+                </a>
+                <b class="arrow"></b>
+
+
+<ul class="submenu">
+            <li class=" ">
+                <a href="/Mapa/MapaObras" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-road"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Obras
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Mapa/MapaMunicipios" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-building-o"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Munic&#237;pios
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Mapa/MapaReceitas" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-bar-chart"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Receitas
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+</ul>            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Graficos_GraficoConsulta_Consulta_GET_Gr&#225;ficos_" href="/Graficos/GraficoConsulta/Consulta" class="dropdown-toggle">
+                    <i class="menu-icon fa fa-line-chart"></i>
+                    <span class="menu-text">
+                        Gr&#225;ficos
+                    </span>
+                        <b class="arrow fa fa-angle-down"></b>
+                </a>
+                <b class="arrow"></b>
+
+
+<ul class="submenu">
+            <li class=" ">
+                <a href="/Graficos/GraficoReceita/Receitas" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-bar-chart"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Receita
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Graficos/GraficoDespesa/Despesas" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-bar-chart"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Despesa
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+</ul>            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Processos_ProcessosConsulta_Consulta_GET_Processos_" href="/Processos/ProcessosConsulta/Consulta" class="">
+                    <i class="menu-icon fa fa-university"></i>
+                    <span class="menu-text">
+                        Processos
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Entidade_EntidadeConsulta_Index_GET_Painel de Entidades_" href="/Entidade" class="">
+                    <i class="menu-icon fa fa-building-o"></i>
+                    <span class="menu-text">
+                        Painel de Entidades
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Receitas_ReceitaConsulta_Consulta_GET_Receitas_" href="/Receitas" class="">
+                    <i class="menu-icon fa fa-calculator"></i>
+                    <span class="menu-text">
+                        Receitas
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Despesa_DespesaConsulta_Index_GET_Despesas_" href="/Despesa/DespesaConsulta/Index" class="dropdown-toggle">
+                    <i class="menu-icon fa fa-cart-plus"></i>
+                    <span class="menu-text">
+                        Despesas
+                    </span>
+                        <b class="arrow fa fa-angle-down"></b>
+                </a>
+                <b class="arrow"></b>
+
+
+<ul class="submenu">
+            <li class=" ">
+                <a href="/Despesa/DespesaConsulta/Credor" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-street-view"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Credor
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Despesa/DespesaConsultaClassificacaoPadrao/ClassificacaoPadrao" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa fa-list"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Classific. Padr&#227;o
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Despesa/DespesaConsultaClassificacaoEntidade/ClassificacaoEntidade" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa fa-list"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Classific. Entidade
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+</ul>            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Combustiveis_CombustiveisConsulta_Index_GET_Combust&#237;veis_" href="/Combustiveis/CombustiveisConsulta" class="">
+                    <i class="menu-icon fa fa-car"></i>
+                    <span class="menu-text">
+                        Combust&#237;veis
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Diarias_DiariaConsulta_DiariaBI_GET_Di&#225;rias_" href="/Diarias/DiariaConsulta/DiariaBI" class="">
+                    <i class="menu-icon fa fa-plane"></i>
+                    <span class="menu-text">
+                        Di&#225;rias
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class="active open ">
+                <a id="_Home_Index_GET_In&#237;cio_Obra_ObraConsulta_Index_GET_Obras_" href="/Obra/ObraConsulta/Index" class="dropdown-toggle">
+                    <i class="menu-icon fa fa-road"></i>
+                    <span class="menu-text">
+                        Obras
+                    </span>
+                        <b class="arrow fa fa-angle-down"></b>
+                </a>
+                <b class="arrow"></b>
+
+
+<ul class="submenu">
+            <li class=" ">
+                <a href="/Obra/ObraConsulta/Contratado" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa fa-user"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Painel de Obras
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class="active ">
+                <a href="/Obra" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa fa-list-alt"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Consulta Avan&#231;ada
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+</ul>            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio__ContratoConsulta_Consulta_GET_Contratos_" href="/ContratoConsulta/Consulta" class="">
+                    <i class="menu-icon fa fa-file-excel-o"></i>
+                    <span class="menu-text">
+                        Contratos
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Licitacao_LicitacaoConsulta_Consulta_GET_Licita&#231;&#245;es_" href="/Licitacao" class="">
+                    <i class="menu-icon fa fa-gavel"></i>
+                    <span class="menu-text">
+                        Licita&#231;&#245;es
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Convenios_ConveniosConsulta_ConvenioBI_GET_Conv&#234;nios_" href="/Convenios/ConveniosConsulta/ConvenioBI" class="">
+                    <i class="menu-icon fa fa-users"></i>
+                    <span class="menu-text">
+                        Conv&#234;nios
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Educacao_Educacao_EducacaoBI_GET_Educa&#231;&#227;o_" href="/Educacao/Educacao/EducacaoBI" class="">
+                    <i class="menu-icon fa fa-book"></i>
+                    <span class="menu-text">
+                        Educa&#231;&#227;o
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_EmendasParlamentares_EmendasParlamentaresConsulta_EmendasParlamentaresBI_GET_Emendas_" href="/EmendasParlamentares/EmendasParlamentaresConsulta/EmendasParlamentaresBI" class="">
+                    <i class="menu-icon fa fa-bar-chart"></i>
+                    <span class="menu-text">
+                        Emendas
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_RelatoriosFiscalizacao_RelatoriosFiscalizacaoConsulta_RelatoriosFiscalizacaoBI_GET_Relat&#243;rios de Fiscal._" href="/RelatoriosFiscalizacao/RelatoriosFiscalizacaoConsulta/RelatoriosFiscalizacaoBI" class="">
+                    <i class="menu-icon fa fa-book"></i>
+                    <span class="menu-text">
+                        Relat&#243;rios de Fiscal.
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_GestaoMunicipal_GestaoMunicipal_GestaoFocoBI_GET_Gest&#227;o em Foco_" href="/GestaoMunicipal/GestaoMunicipal/GestaoFocoBI" class="">
+                    <i class="menu-icon fa fa-pie-chart"></i>
+                    <span class="menu-text">
+                        Gest&#227;o em Foco
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Dados_DadosConsulta_Consulta_GET_Download de Dados_" href="/Dados/DadosConsulta/Consulta" class="dropdown-toggle">
+                    <i class="menu-icon fa fa fa-database"></i>
+                    <span class="menu-text">
+                        Download de Dados
+                    </span>
+                        <b class="arrow fa fa-angle-down"></b>
+                </a>
+                <b class="arrow"></b>
+
+
+<ul class="submenu">
+            <li class=" ">
+                <a href="/Dados/DadosConsulta/Consulta" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                    <span class="menu-text">
+                        Munic&#237;pios
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Dados/DadosConsulta/Consolidado" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                    <span class="menu-text">
+                        Consolidado
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+</ul>            </li>
+    </ul>
+
+
+            <div class="sidebar-toggle sidebar-collapse" id="sidebar-collapse">
+                <i class="ace-icon fa fa-angle-double-left" data-icon1="ace-icon fa fa-angle-double-left" data-icon2="ace-icon fa fa-angle-double-right"></i>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="breadcrumbs">
+                <!-- breadcrumbs goes here -->
+                <i class="menu-icon fa fa-home"></i>
+                
+    <ul class="breadcrumb">
+                <li><a href="/">In&#237;cio</a></li>
+                <li><a href="/Obra/ObraConsulta/Index">Obras</a></li>
+                    <li class="active">Consulta Avan&#231;ada</li>
+    </ul>
+
+                <!--div class="nav-search" id="nav-search">
+                    <form class="form-search">
+                        <span class="input-icon">
+                            <input type="text" placeholder="ID Atividade" class="nav-search-input" id="nav-search-input" autocomplete="off">
+                            <i class="ace-icon fa fa-search nav-search-icon"></i>
+                        </span>
+                    </form>
+                </div-->
+            </div>
+
+            <div class="page-content">
+                <!-- setting box goes here if needed -->
+
+                <div class="row">
+                    <div class="col-xs-12">
+                        
+
+<script src="/Scripts/AreaObra?v=S53AzZr5wSi9vTp9qGW-MkS3NsQ4V7ANA7i_2jHWiQA1"></script>
+
+
+
+
+<div class="conteudoRelacon">
+    <div class="col-xs-12">
+        <div class="alert alert-warning text-center" style="font-weight: bold;">
+            As informações são declaradas pelas entidades jurisdicionadas e são de sua inteira responsabilidade.
+        </div>
+    </div>
+
+    <div class="col-xs-12">
+        <div class="widget-box">
+            <div class="widget-header">
+                <h3>Consulta de Obras - Avançada</h3>
+                <div class="widget-toolbar no-border" style="padding: 5px 0 0 0;">
+                    <span class="textToolbarInfo" id="exibirForm1">Ocultar formulário de pesquisa.</span>
+                    <span class="textToolbarInfo" id="exibirForm2" style="display: none;">Exibir formulário de pesquisa.</span>
+                    <a href="#" data-action="collapse">
+                        <i class="ace-icon fa fa-chevron-up"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="widget-body">
+                <div class="formRelacon">
+<form action="/Obra/ObraConsulta/Pesquisa?Length=12" data-ajax="true" data-ajax-loading="#loadingConsulta" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-update="#divResultado" id="formConsulta" method="post">                        <div class="col-xs-12">
+                            
+<div class="col-xs-12">
+    <div class=" form-group col-xs-12 col-sm-4 col-md-4 col-lg-4" id="divEsfera_Esfera"><label class=" control-label" for="Esfera_idEsfera">Esfera</label><select class="form-control" data-url="/Obra/ObraConsulta/Modify" id="Esfera_idEsfera" name="Esfera_idEsfera"><option selected="selected" value="0">Todos</option><option value="3">Entidade da Administra&#231;&#227;o P&#250;blica Municipal</option><option value="4">Entidade N&#227;o-integrante da Administra&#231;&#227;o P&#250;blica</option></select></div>
+
+    <div class=" form-group col-xs-12 col-sm-4 col-md-4 col-lg-4" id="divEstruturaadministracao_Estruturadeadministracao"><label class=" control-label" for="EstruturaAdministracao_idEstruturaDeAdministracao">Estrutura de Administração</label><select class="form-control" data-url="/Obra/ObraConsulta/Modify" id="EstruturaAdministracao_idEstruturaDeAdministracao" name="EstruturaAdministracao_idEstruturaDeAdministracao"><option selected="selected" value="0">Todos</option><option value="1">Entidade de Direito P&#250;blico Integrante da Administra&#231;&#227;o Direta</option><option value="2">Entidade de Direito P&#250;blico Integrante da Administra&#231;&#227;o Indireta</option><option value="3">Entidade de Direito Privado Integrante da Administra&#231;&#227;o Indireta</option><option value="4">Conselho</option><option value="5">Entidade de Direito Privado com fins lucrativos</option><option value="6">Entidade de Direito Privado sem fins lucrativos</option></select></div>
+
+    <div class=" form-group col-xs-12 col-sm-4 col-md-4 col-lg-4" id="divNaturezajurica_Naturezajurica"><label class=" control-label" for="NaturezaJuridica_idNaturezaJuridica">Natureza Jurídica</label><select class="form-control" data-url="/Obra/ObraConsulta/Modify" id="NaturezaJuridica_idNaturezaJuridica" name="NaturezaJuridica_idNaturezaJuridica"><option selected="selected" value="0">Todos</option><option value="38">Poder Executivo - o Munic&#237;pio</option><option value="39">Poder Legislativo - a C&#226;mara Municipal</option><option value="22">&#211;rg&#227;o/Unidade Administrativa</option><option value="36">Secretaria Municipal</option><option value="23">Funda&#231;&#227;o P&#250;blica de Direito P&#250;blico</option><option value="25">Autarquia</option><option value="29">Fundo</option><option value="32">Cons&#243;rcio</option><option value="18">Servi&#231;o Social Aut&#244;nomo</option><option value="24">Funda&#231;&#227;o P&#250;blica de Direito Privado</option><option value="30">Empresa P&#250;blica - dependente</option><option value="33">Sociedade de Economia Mista</option><option value="34">&#211;rg&#227;o Previdenci&#225;rio</option><option value="42">Empresa P&#250;blica - independente</option></select></div>
+</div>
+
+<div class="col-xs-12">
+    <div class=" form-group col-xs-12 col-sm-6 col-md-6 col-lg-4" id="divMunicipio_Municipio"><label class=" control-label" for="Municipio_idMunicipio">Município</label><select class="form-control" data-target="#divEntidade" data-url="/Obra/ObraConsulta/Entidade" id="Municipio_idMunicipio" name="Municipio_idMunicipio"><option value="0">Todos</option><option value="35">ABATI&#193;                                  </option><option value="77">ADRIAN&#211;POLIS                            </option><option value="120">AGUDOS DO SUL                           </option><option value="156">ALMIRANTE TAMANDAR&#201;                     </option><option value="188">ALTAMIRA DO PARAN&#193;                      </option><option value="4585">ALTO PARA&#205;SO                            </option><option value="245">ALTO PARAN&#193;                             </option><option value="271">ALTO PIQUIRI                            </option><option value="214">ALT&#212;NIA                                 </option><option value="298">ALVORADA DO SUL                         </option><option value="328">AMAPOR&#195;                                 </option><option value="350">AMP&#201;RE                                  </option><option value="366">ANAHY                                   </option><option value="374">ANDIR&#193;                                  </option><option value="393">&#194;NGULO                                  </option><option value="402">ANTONINA                                </option><option value="449">ANT&#212;NIO OLINTO                          </option><option value="473">APUCARANA                               </option><option value="500">ARAPONGAS                               </option><option value="527">ARAPOTI                                 </option><option value="540">ARAPU&#195;                                  </option><option value="554">ARARUNA                                 </option><option value="582">ARAUC&#193;RIA                               </option><option value="594">ARIRANHA DO IVA&#205;                        </option><option value="608">ASSA&#205;                                   </option><option value="635">ASSIS CHATEAUBRIAND                     </option><option value="689">ASTORGA                                 </option><option value="718">ATALAIA                                 </option><option value="741">BALSA NOVA                              </option><option value="767">BANDEIRANTES                            </option><option value="794">BARBOSA FERRAZ                          </option><option value="848">BARRA DO JACAR&#201;                         </option><option value="822">BARRAC&#195;O                                </option><option value="864">BELA VISTA DA CAROBA                    </option><option value="878">BELA VISTA DO PARA&#205;SO                   </option><option value="902">BITURUNA                                </option><option value="937">BOA ESPERAN&#199;A                           </option><option value="941">BOA ESPERAN&#199;A DO IGUA&#199;U                 </option><option value="942">BOA VENTURA DE S&#195;O ROQUE                </option><option value="946">BOA VISTA DA APARECIDA                  </option><option value="966">BOCAI&#218;VA DO SUL                         </option><option value="976">BOM JESUS DO SUL                        </option><option value="996">BOM SUCESSO                             </option><option value="1004">BOM SUCESSO DO SUL                      </option><option value="1026">BORRAZ&#211;POLIS                            </option><option value="1040">BRAGANEY                                </option><option value="1042">BRASIL&#194;NDIA DO SUL                      </option><option value="1056">CAFEARA                                 </option><option value="1067">CAFEL&#194;NDIA                              </option><option value="1071">CAFEZAL DO SUL                          </option><option value="1083">CALIF&#211;RNIA                              </option><option value="1108">CAMBAR&#193;                                 </option><option value="1129">CAMB&#201;                                   </option><option value="1153">CAMBIRA                                 </option><option value="1201">CAMPINA DA LAGOA                        </option><option value="1213">CAMPINA DO SIM&#195;O                        </option><option value="1228">CAMPINA GRANDE DO SUL                   </option><option value="1238">CAMPO BONITO                            </option><option value="1259">CAMPO DO TENENTE                        </option><option value="1290">CAMPO LARGO                             </option><option value="1304">CAMPO MAGRO                             </option><option value="1318">CAMPO MOUR&#195;O                            </option><option value="1341">C&#194;NDIDO DE ABREU                        </option><option value="1356">CAND&#211;I                                  </option><option value="1357">CANTAGALO                               </option><option value="1367">CAPANEMA                                </option><option value="1392">CAPIT&#195;O LE&#212;NIDAS MARQUES                </option><option value="1419">CARAMBE&#205;                                </option><option value="1443">CARL&#211;POLIS                              </option><option value="1464">CASCAVEL                                </option><option value="1486">CASTRO                                  </option><option value="1507">CATANDUVAS                              </option><option value="1530">CENTEN&#193;RIO DO SUL                       </option><option value="1568">CERRO AZUL                              </option><option value="1594">C&#201;U AZUL                                </option><option value="1638">CHOPINZINHO                             </option><option value="1669">CIANORTE                                </option><option value="1703">CIDADE GA&#218;CHA                           </option><option value="1727">CLEVEL&#194;NDIA                             </option><option value="1745">COLOMBO                                 </option><option value="1765">COLORADO                                </option><option value="1783">CONGONHINHAS                            </option><option value="1803">CONSELHEIRO MAIRINCK                    </option><option value="1846">CONTENDA                                </option><option value="1875">CORB&#201;LIA                                </option><option value="1901">CORN&#201;LIO PROC&#211;PIO                       </option><option value="1913">CORONEL DOMINGOS SOARES                 </option><option value="1925">CORONEL VIVIDA                          </option><option value="1934">CORUMBATA&#205; DO SUL                       </option><option value="1995">CRUZ MACHADO                            </option><option value="1936">CRUZEIRO DO IGUA&#199;U                      </option><option value="1947">CRUZEIRO DO OESTE                       </option><option value="1972">CRUZEIRO DO SUL                         </option><option value="2008">CRUZMALTINA                             </option><option value="2016">CURITIBA                                </option><option value="2049">CURI&#218;VA                                 </option><option value="2076">DIAMANTE D&#39;OESTE                        </option><option value="2068">DIAMANTE DO NORTE                       </option><option value="2073">DIAMANTE DO SUL                         </option><option value="2091">DOIS VIZINHOS                           </option><option value="2102">DOURADINA                               </option><option value="2116">DOUTOR CAMARGO                          </option><option value="4586">DOUTOR ULYSSES                          </option><option value="2138">EN&#201;AS MARQUES                           </option><option value="2161">ENGENHEIRO BELTR&#195;O                      </option><option value="2172">ENTRE RIOS DO OESTE                     </option><option value="2170">ESPERAN&#199;A NOVA                          </option><option value="2173">ESPIG&#195;O ALTO DO IGUA&#199;U                  </option><option value="2175">FAROL                                   </option><option value="2188">FAXINAL                                 </option><option value="2201">FAZENDA RIO GRANDE                      </option><option value="2211">F&#202;NIX                                   </option><option value="2223">FERNANDES PINHEIRO                      </option><option value="2226">FIGUEIRA                                </option><option value="2253">FLOR DA SERRA DO SUL                    </option><option value="2236">FLORA&#205;                                  </option><option value="2259">FLORESTA                                </option><option value="2298">FLOREST&#211;POLIS                           </option><option value="2322">FL&#211;RIDA                                 </option><option value="2338">FORMOSA DO OESTE                        </option><option value="2359">FOZ DO IGUA&#199;U                           </option><option value="2391">FOZ DO JORD&#195;O                           </option><option value="2369">FRANCISCO ALVES                         </option><option value="2379">FRANCISCO BELTR&#195;O                       </option><option value="2400">GENERAL CARNEIRO                        </option><option value="2411">GODOY MOREIRA                           </option><option value="2417">GOIOERE                                 </option><option value="2430">GOIOXIM                                 </option><option value="2433">GRANDES RIOS                            </option><option value="2461">GUA&#205;RA                                  </option><option value="2478">GUAIRA&#199;&#193;                                </option><option value="2485">GUAMIRANGA                              </option><option value="2492">GUAPIRAMA                               </option><option value="2509">GUAPOREMA                               </option><option value="2530">GUARACI                                 </option><option value="2549">GUARANIA&#199;U                              </option><option value="2567">GUARAPUAVA                              </option><option value="2587">GUARAQUE&#199;ABA                            </option><option value="2615">GUARATUBA                               </option><option value="2618">HON&#211;RIO SERPA                           </option><option value="2629">IBAITI                                  </option><option value="2634">IBEMA                                   </option><option value="2644">IBIPOR&#195;                                 </option><option value="2660">ICARA&#205;MA                                </option><option value="2676">IGUARA&#199;U                                </option><option value="2689">IGUATU                                  </option><option value="2691">IMBA&#218;                                   </option><option value="2695">IMBITUVA                                </option><option value="2707">IN&#193;CIO MARTINS                          </option><option value="2724">INAJ&#193;                                   </option><option value="2754">INDIAN&#211;POLIS                            </option><option value="2767">IPIRANGA                                </option><option value="2784">IPOR&#195;                                   </option><option value="2792">IRACEMA DO OESTE                        </option><option value="2801">IRATI                                   </option><option value="2819">IRETAMA                                 </option><option value="2836">ITAGUAJ&#201;                                </option><option value="2847">ITAIPUL&#194;NDIA                            </option><option value="2850">ITAMBARAC&#193;                              </option><option value="2868">ITAMB&#201;                                  </option><option value="2896">ITAPEJARA D&#39;OESTE                       </option><option value="2902">ITAPERU&#199;U                               </option><option value="2914">ITA&#218;NA DO SUL                           </option><option value="2927">IVA&#205;                                    </option><option value="2942">IVAIPOR&#195;                                </option><option value="2951">IVAT&#201;                                   </option><option value="2960">IVATUBA                                 </option><option value="2978">JABOTI                                  </option><option value="2998">JACAREZINHO                             </option><option value="3013">JAGUAPIT&#195;                               </option><option value="3039">JAGUARIA&#205;VA                             </option><option value="3056">JANDAIA DO SUL                          </option><option value="3069">JANI&#211;POLIS                              </option><option value="3087">JAPIRA                                  </option><option value="3101">JAPUR&#193;                                  </option><option value="3121">JARDIM ALEGRE                           </option><option value="3134">JARDIM OLINDA                           </option><option value="3150">JATAIZINHO                              </option><option value="3163">JESU&#205;TAS                                </option><option value="3168">JOAQUIM T&#193;VORA                          </option><option value="3182">JUNDIA&#205; DO SUL                          </option><option value="3196">JURANDA                                 </option><option value="3204">JUSSARA                                 </option><option value="3221">KALOR&#201;                                  </option><option value="3233">LAPA                                    </option><option value="3240">LARANJAL                                </option><option value="3245">LARANJEIRAS DO SUL                      </option><option value="3263">LE&#211;POLIS                                </option><option value="3272">LIDIAN&#211;POLIS                            </option><option value="3274">LINDOESTE                               </option><option value="3279">LOANDA                                  </option><option value="3290">LOBATO                                  </option><option value="3303">LONDRINA                                </option><option value="3315">LUIZIANA                                </option><option value="3318">LUNARDELLI                              </option><option value="3330">LUPION&#211;POLIS                            </option><option value="3343">MALLET                                  </option><option value="3359">MAMBOR&#202;                                 </option><option value="3376">MANDAGUA&#199;U                              </option><option value="3386">MANDAGUARI                              </option><option value="3396">MANDIRITUBA                             </option><option value="3405">MANFRIN&#211;POLIS                           </option><option value="3406">MANGUEIRINHA                            </option><option value="3422">MANOEL RIBAS                            </option><option value="3444">MARECHAL C&#194;NDIDO RONDON                 </option><option value="3454">MARIA HELENA                            </option><option value="3467">MARIALVA                                </option><option value="3481">MARIL&#194;NDIA DO SUL                       </option><option value="3488">MARILENA                                </option><option value="3502">MARILUZ                                 </option><option value="3520">MARING&#193;                                 </option><option value="3540">MARI&#211;POLIS                              </option><option value="3546">MARIP&#193;                                  </option><option value="3554">MARMELEIRO                              </option><option value="3559">MARQUINHO                               </option><option value="3567">MARUMBI                                 </option><option value="3578">MATEL&#194;NDIA                              </option><option value="3593">MATINHOS                                </option><option value="3599">MATO RICO                               </option><option value="3602">MAU&#193; DA SERRA                           </option><option value="3607">MEDIANEIRA                              </option><option value="3613">MERCEDES                                </option><option value="3616">MIRADOR                                 </option><option value="3625">MIRASELVA                               </option><option value="3635">MISSAL                                  </option><option value="3643">MOREIRA SALES                           </option><option value="3653">MORRETES                                </option><option value="3663">MUNHOZ DE MELLO                         </option><option value="3673">NOSSA SENHORA DAS GRA&#199;AS                </option><option value="3686">NOVA ALIAN&#199;A DO IVA&#205;                    </option><option value="3694">NOVA AM&#201;RICA DA COLINA                  </option><option value="3702">NOVA AURORA                             </option><option value="3712">NOVA CANTU                              </option><option value="3721">NOVA ESPERAN&#199;A                          </option><option value="3729">NOVA ESPERAN&#199;A DO SUDOESTE              </option><option value="3736">NOVA F&#193;TIMA                             </option><option value="3739">NOVA LARANJEIRAS                        </option><option value="3745">NOVA LONDRINA                           </option><option value="3753">NOVA OL&#205;MPIA                            </option><option value="3762">NOVA PRATA DO IGUA&#199;U                    </option><option value="3758">NOVA SANTA B&#193;RBARA                      </option><option value="3759">NOVA SANTA ROSA                         </option><option value="3763">NOVA TEBAS                              </option><option value="3764">NOVO ITACOLOMI                          </option><option value="3769">ORTIGUEIRA                              </option><option value="3777">OURIZONA                                </option><option value="3782">OURO VERDE DO OESTE                     </option><option value="3784">PAI&#199;ANDU                                </option><option value="3793">PALMAS                                  </option><option value="3799">PALMEIRA                                </option><option value="3808">PALMITAL                                </option><option value="3822">PALOTINA                                </option><option value="3830">PARA&#205;SO DO NORTE                        </option><option value="3840">PARANACITY                              </option><option value="3845">PARANAGU&#193;                               </option><option value="3853">PARANAPOEMA                             </option><option value="3863">PARANAVA&#205;                               </option><option value="3872">PATO BRAGADO                            </option><option value="3879">PATO BRANCO                             </option><option value="3889">PAULA FREITAS                           </option><option value="3904">PAULO FRONTIN                           </option><option value="3915">PEABIRU                                 </option><option value="3920">PEROBAL                                 </option><option value="3929">P&#201;ROLA                                  </option><option value="3937">PEROLA D&#39;OESTE                          </option><option value="3947">PI&#202;N                                    </option><option value="3954">PINHAIS                                 </option><option value="3965">PINHAL DE S&#195;O BENTO                     </option><option value="3959">PINHAL&#195;O                                </option><option value="3968">PINH&#195;O                                  </option><option value="3979">PIRA&#205; DO SUL                            </option><option value="3993">PIRAQUARA                               </option><option value="3999">PITANGA                                 </option><option value="4001">PITANGUEIRAS                            </option><option value="4006">PLANALTINA DO PARAN&#193;                    </option><option value="4018">PLANALTO                                </option><option value="4025">PONTA GROSSA                            </option><option value="4029">PONTAL DO PARAN&#193;                        </option><option value="4032">PORECATU                                </option><option value="4040">PORTO AMAZONAS                          </option><option value="4047">PORTO BARREIRO                          </option><option value="4051">PORTO RICO                              </option><option value="4067">PORTO VIT&#211;RIA                           </option><option value="4070">PRADO FERREIRA                          </option><option value="4072">PRANCHITA                               </option><option value="4077">PRESIDENTE CASTELO BRANCO               </option><option value="4088">PRIMEIRO DE MAIO                        </option><option value="4096">PRUDENT&#211;POLIS                           </option><option value="4100">QUARTO CENTEN&#193;RIO                       </option><option value="4107">QUATIGU&#193;                                </option><option value="4111">QUATRO BARRAS                           </option><option value="4117">QUATRO PONTES                           </option><option value="4121">QUEDAS DO IGUA&#199;U                        </option><option value="4129">QUER&#202;NCIA DO NORTE                      </option><option value="4142">QUINTA DO SOL                           </option><option value="4149">QUITANDINHA                             </option><option value="4152">RAMIL&#194;NDIA                              </option><option value="4158">RANCHO ALEGRE                           </option><option value="4164">RANCHO ALEGRE D&#39;OESTE                   </option><option value="4168">REALEZA                                 </option><option value="4180">REBOU&#199;AS                                </option><option value="4187">RENASCEN&#199;A                              </option><option value="4195">RESERVA                                 </option><option value="4200">RESERVA DO IGUA&#199;U                       </option><option value="4201">RIBEIR&#195;O CLARO                          </option><option value="4210">RIBEIR&#195;O DO PINHAL                      </option><option value="4221">RIO AZUL                                </option><option value="4228">RIO BOM                                 </option><option value="4233">RIO BONITO DO IGUA&#199;U                    </option><option value="4235">RIO BRANCO DO IVA&#205;                      </option><option value="4240">RIO BRANCO DO SUL                       </option><option value="4248">RIO NEGRO                               </option><option value="4257">ROL&#194;NDIA                                </option><option value="4263">RONCADOR                                </option><option value="4272">RONDON                                  </option><option value="4277">ROS&#193;RIO DO IVA&#205;                         </option><option value="4280">SAB&#193;UDIA                                </option><option value="4287">SALGADO FILHO                           </option><option value="4298">SALTO DO ITARAR&#201;                        </option><option value="4301">SALTO DO LONTRA                         </option><option value="4308">SANTA AM&#201;LIA                            </option><option value="4312">SANTA CEC&#205;LIA DO PAV&#195;O                  </option><option value="4316">SANTA CRUZ DE MONTE CASTELO             </option><option value="4323">SANTA F&#201;                                </option><option value="4329">SANTA HELENA                            </option><option value="4335">SANTA IN&#202;S                              </option><option value="4344">SANTA ISABEL DO IVA&#205;                    </option><option value="4349">SANTA IZABEL DO OESTE                   </option><option value="4351">SANTA L&#218;CIA                             </option><option value="4352">SANTA MARIA DO OESTE                    </option><option value="4355">SANTA MARIANA                           </option><option value="4358">SANTA M&#212;NICA                            </option><option value="4363">SANTA TEREZA DO OESTE                   </option><option value="4364">SANTA TEREZINHA DE ITAIPU               </option><option value="4359">SANTANA DO ITARAR&#201;                      </option><option value="4366">SANTO ANT&#212;NIO DA PLATINA                </option><option value="4370">SANTO ANT&#212;NIO DO CAIU&#193;                  </option><option value="4374">SANTO ANT&#212;NIO DO PARA&#205;SO                </option><option value="4378">SANTO ANT&#212;NIO DO SUDOESTE               </option><option value="4385">SANTO IN&#193;CIO                            </option><option value="4388">S&#195;O CARLOS DO IVA&#205;                      </option><option value="4393">S&#195;O JER&#212;NIMO DA SERRA                   </option><option value="4397">S&#195;O JO&#195;O                                </option><option value="4401">S&#195;O JO&#195;O DO CAIU&#193;                       </option><option value="4404">S&#195;O JO&#195;O DO IVA&#205;                        </option><option value="4408">S&#195;O JO&#195;O DO TRIUNFO                     </option><option value="4415">SAO JORGE D&#39;OESTE                       </option><option value="4419">S&#195;O JORGE DO IVA&#205;                       </option><option value="4421">S&#195;O JORGE DO PATROC&#205;NIO                 </option><option value="4423">S&#195;O JOS&#201; DA BOA VISTA                   </option><option value="4426">S&#195;O JOS&#201; DAS PALMEIRAS                  </option><option value="4428">S&#195;O JOS&#201; DOS PINHAIS                    </option><option value="4431">S&#195;O MANOEL DO PARAN&#193;                    </option><option value="4433">S&#195;O MATEUS DO SUL                       </option><option value="4436">S&#195;O MIGUEL DO IGUA&#199;U                    </option><option value="4440">S&#195;O PEDRO DO IGUA&#199;U                     </option><option value="4442">S&#195;O PEDRO DO IVA&#205;                       </option><option value="4447">S&#195;O PEDRO DO PARAN&#193;                     </option><option value="4457">S&#195;O SEBASTI&#195;O DA AMOREIRA               </option><option value="4460">S&#195;O TOM&#201;                                </option><option value="4463">SAPOPEMA                                </option><option value="4466">SARANDI                                 </option><option value="4467">SAUDADE DO IGUA&#199;U                       </option><option value="4469">SENG&#201;S                                  </option><option value="4472">SERRAN&#211;POLIS DO IGUA&#199;U                  </option><option value="4474">SERTANEJA                               </option><option value="4477">SERTAN&#211;POLIS                            </option><option value="4481">SIQUEIRA CAMPOS                         </option><option value="4485">SULINA                                  </option><option value="4487">TAMARANA                                </option><option value="4488">TAMBOARA                                </option><option value="4493">TAPEJARA                                </option><option value="4497">TAPIRA                                  </option><option value="4503">TEIXEIRA SOARES                         </option><option value="4509">TEL&#202;MACO BORBA                          </option><option value="4513">TERRA BOA                               </option><option value="4517">TERRA RICA                              </option><option value="4525">TERRA ROXA                              </option><option value="4529">TIBAGI                                  </option><option value="4533">TIJUCAS DO SUL                          </option><option value="4537">TOLEDO                                  </option><option value="4544">TOMAZINA                                </option><option value="4545">TR&#202;S BARRAS DO PARAN&#193;                   </option><option value="4546">TUNAS DO PARAN&#193;                         </option><option value="4549">TUNEIRAS DO OESTE                       </option><option value="4551">TUP&#195;SSI                                 </option><option value="4552">TURVO                                   </option><option value="4554">UBIRAT&#195;                                 </option><option value="4558">UMUARAMA                                </option><option value="4562">UNI&#195;O DA VIT&#211;RIA                        </option><option value="4567">UNIFLOR                                 </option><option value="4571">URA&#205;                                    </option><option value="4579">VENTANIA                                </option><option value="4580">VERA CRUZ DO OESTE                      </option><option value="4584">VER&#202;                                    </option><option value="4587">VIRMOND                                 </option><option value="4590">VITORINO                                </option><option value="4575">WENCESLAU BRAZ                          </option><option value="4593">XAMBR&#202;                                  </option></select></div>
+    <div id="divEntidade" class="form-group col-xs-12 col-sm-6 col-md-6 col-lg-8">
+<label class="control-label" for="Entidade_idPessoa">Entidade</label><select class="form-control" data-val="true" data-val-number="The field idPessoa must be a number." data-val-required="The idPessoa field is required." disabled="disabled" id="Entidade_idPessoa" name="Entidade.idPessoa" placeholder="Selecione um Município"><option value="-1">Selecione um Munic&#237;pio.</option>
+</select>    </div>
+</div>
+                            <div class="col-xs-12">
+                                <div class="form-group col-xs-12 col-sm-6 col-md-6 col-lg-4" id="divCdIntervencao">
+<label class="control-label" for="cdIntervencao">Código Intervenção</label>
+<div class="input-group">
+<input class="form-control" id="cdIntervencaoPessoa" name="cdIntervencaoPessoa" data-name="Codigo_cdIntervencao" type="text" value="">
+<span class="input-group-addon">-</span>
+<input class="form-control" id="cdIntervencao" name="cdIntervencao" data-name="Digito_cdIntervencao" type="text" value="">
+<span class="input-group-addon">/</span>
+<select class="form-control" id="nrAno" name="nrAno" data-name="Ano" style="width: 100px;">
+<option value="-1" selected='selected'>Todos</option><option value="2026" >2026</option>
+<option value="2025" >2025</option>
+<option value="2024" >2024</option>
+<option value="2023" >2023</option>
+<option value="2022" >2022</option>
+<option value="2021" >2021</option>
+<option value="2020" >2020</option>
+<option value="2019" >2019</option>
+<option value="2018" >2018</option>
+<option value="2017" >2017</option>
+<option value="2016" >2016</option>
+<option value="2015" >2015</option>
+<option value="2014" >2014</option>
+<option value="2013" >2013</option>
+<option value="2012" >2012</option>
+<option value="2011" >2011</option>
+<option value="2010" >2010</option>
+<option value="2009" >2009</option>
+<option value="2008" >2008</option>
+<option value="2007" >2007</option>
+<option value="2006" >2006</option>
+<option value="2005" >2005</option>
+<option value="2004" >2004</option>
+<option value="2003" >2003</option>
+<option value="2002" >2002</option>
+<option value="2001" >2001</option>
+<option value="2000" >2000</option>
+<option value="1999" >1999</option>
+<option value="1998" >1998</option>
+<option value="1997" >1997</option>
+<option value="1996" >1996</option>
+<option value="1995" >1995</option>
+<option value="1994" >1994</option>
+<option value="1993" >1993</option>
+<option value="1992" >1992</option>
+<option value="1991" >1991</option>
+<option value="1990" >1990</option>
+</select>
+</div>
+</div>
+
+                                <div class=" form-group col-xs-12 col-sm-6 col-lg-6 col-lg-4" id="divSsituacao"><label class=" control-label" for="idsSituacao">Situação da Obra</label><select class="chosen-select" data-maxselected="0" data-placeholder="Situação da Obra" id="idsSituacao" multiple="multiple" name="idsSituacao"><option disabled="disabled" selected="selected" value="-1">Todas</option><option value="1">Em Andamento</option><option value="2">Paralisada</option><option value="3">Conclu&#237;da</option><option value="4">Cancelada</option><option value="5">Cadastro Indevido</option><option value="99">N&#227;o Iniciada</option></select></div>
+
+                                <div class=" form-group col-xs-12 col-sm-6 col-lg-6 col-lg-4" id="divNmobra"><label class=" control-label" for="nmObra">Nome da Obra</label><input class="form-control" id="nmObra" name="nmObra" placeholder="Informe o nome da obra" type="text" value=""></input></div>
+                                <div class="form-group col-xs-12 col-sm-6 col-md-6 col-lg-4" id="divVlObra">
+<label class="control-label" for="vlObra">Valor da Obra (R$)</label>
+<div class="input-group">
+<input class="form-control maskMoneySemR" id="vlObra" name="moneyRangeMin" style="width:100%;" type="text" value="" placeholder="R$ (Min.)">
+<span class="input-group-addon">Até</span>
+<input class="form-control maskMoneySemR" id="vlObraAte" name="moneyRangeMax" style="width:100%;" type="text" value="" placeholder="R$ (Max.)">
+</div>
+</div>
+
+
+                                <div class=" form-group col-xs-12 col-sm-6 col-md-6 col-lg-4" id="divDtinicioobra"><label class=" control-label" for="dtInicioObra">Início Obra</label><div class="input-daterange input-group"><input class="maskDate" data-date="" id="dtInicioObra" name="dtInicioObra" style="width:100%;" type="text" value=""></input><span class="input-group-addon">Até</span><input class="maskDate" data-date="" id="dtFimObra" name="dtFimObra" style="width:100%;" type="text" value=""></input></div></div>
+                                <div class=" form-group col-xs-12 col-sm-6 col-md-6 col-lg-4" id="divDtinicioacompanhamento"><label class=" control-label" for="dtInicioAcompanhamento">Último Acompanhamento</label><div class="input-daterange input-group"><input class="maskDate" data-date="" id="dtInicioAcompanhamento" name="dtInicioAcompanhamento" style="width:100%;" type="text" value=""></input><span class="input-group-addon">Até</span><input class="maskDate" data-date="" id="dtFimAcompanhamento" name="dtFimAcompanhamento" style="width:100%;" type="text" value=""></input></div></div>
+
+                                <div class=" form-group col-xs-12 col-sm-4 col-md-4 col-lg-2" id="divTipointervencao"><label class=" control-label" for="idTipoIntervencao">Tipo Intervenção</label><select class="form-control" id="idTipoIntervencao" name="idTipoIntervencao"><option value="0">Todas</option><option value="1">Execu&#231;&#227;o de Obra</option><option value="2">Projeto</option><option value="3">Outras Atividades T&#233;cnicas</option><option value="99">Adapta&#231;&#227;o &#224; base nova</option></select></div>
+                                <div class=" form-group col-xs-12 col-sm-4 col-md-4 col-lg-2" id="divClassificacaointervencao"><label class=" control-label" for="idClassificacaoIntervencao" style="white-space:nowrap;">Classificação Intervenção</label><select class="form-control" id="idClassificacaoIntervencao" name="idClassificacaoIntervencao"><option value="0">Todas</option><option value="1">Constru&#231;&#227;o</option><option value="2">Amplia&#231;&#227;o</option><option value="3">Reforma</option><option value="4">Outra</option><option value="9">Adapta&#231;&#227;o &#224; base nova</option></select></div>
+                                <div class=" form-group col-xs-12 col-sm-4 col-md-4 col-lg-2" id="divTipoobra"><label class=" control-label" for="idTipoObra">Tipo Obra</label><select class="form-control" id="idTipoObra" name="idTipoObra"><option value="0">Todas</option><option value="1">Edifica&#231;&#227;o</option><option value="2">Pavimenta&#231;&#227;o</option><option value="3">Saneamento</option><option value="4">Parque ou pra&#231;a</option><option value="5">Equipamento Urbano</option><option value="6">Ilumina&#231;&#227;o P&#250;blica</option></select></div>
+
+                                <div class=" form-group col-xs-12 col-sm-4 col-md-4 col-lg-2" id="divClassificacaoobra"><label class=" control-label" for="idClassificacaoObra">Classificação Obra</label><select class="form-control" id="idClassificacaoObra" name="idClassificacaoObra"><option value="0">Todas</option><option value="1">Abatedouro</option><option value="2">Barrac&#227;o</option><option value="3">Creche</option><option value="4">Edif&#237;cio Administrativo</option><option value="5">Escola/Col&#233;gio</option><option value="6">Hospital</option><option value="7">Posto de Sa&#250;de</option><option value="8">Unidade Habitacional</option><option value="9">Outros Edif&#237;cios</option><option value="10">Malha Vi&#225;ria Urbana</option><option value="11">Estrada Municipal</option><option value="12">Estrada Rural</option><option value="13">Obra de Arte Especial</option><option value="14">Abastecimento de &#193;gua</option><option value="15">Aterro Sanit&#225;rio</option><option value="16">Canaliza&#231;&#227;o de Rio</option><option value="17">Cemit&#233;rio</option><option value="18">Dragagem</option><option value="19">Esgoto</option><option value="20">Fundo de Vale</option><option value="21">Galeria Pluvial</option><option value="22">Outras Obras de Saneamento</option><option value="23">Parque ou Pra&#231;a</option><option value="24">Abrigo de &#244;nibus</option><option value="25">Outros Equipamentos Urbanos</option><option value="26">Ilumina&#231;&#227;o P&#250;blica</option></select></div>
+                                <div class=" form-group col-xs-12 col-sm-4 col-md-4 col-lg-2" id="divMotivoparalisacao"><label class=" control-label" for="idMotivoParalisacao">Motivo Paralisação</label><select class="form-control" id="idMotivoParalisacao" name="idMotivoParalisacao"><option value="0">Todas</option><option value="1">Falta de recurso pr&#243;prio</option><option value="2">Aus&#234;ncia/ Atraso na libera&#231;&#227;o de recursos do conv&#234;nio</option><option value="3">Valor or&#231;ado insuficiente para conclus&#227;o da obra</option><option value="4">Altera&#231;&#227;o de projeto/ Servi&#231;os necess&#225;rios &#224; conclus&#227;o da obra n&#227;o foram previstos</option><option value="5">Descumprimento de obriga&#231;&#245;es contratuais pela empresa contratada</option><option value="6">A&#231;&#227;o judicial</option><option value="7">N&#227;o atendimento a exig&#234;ncias legais (Ex. ambientais, pend&#234;ncias em rela&#231;&#227;o &#224; regularidade do terreno, etc.)</option><option value="8">Obra incompat&#237;vel com interesses do munic&#237;pio</option><option value="99">Adapta&#231;&#227;o &#224; base nova</option></select></div>
+                                <div class=" form-group col-xs-12 col-sm-4 col-md-4 col-lg-2" id="divTiporegimeintervencao"><label class=" control-label" for="idTipoRegimeIntervencao">Regime Intervenção</label><select class="form-control" id="idTipoRegimeIntervencao" name="idTipoRegimeIntervencao"><option value="0">Todas</option><option value="1">Direto</option><option value="2">Indireto</option><option value="3">Misto (direto + indireto)</option></select></div>
+
+                                <div class="form-group col-xs-12 col-sm-6 col-md-6 col-lg-4 " id="divNrEmpenho"><label class="control-label" for="nrEmpenho">Nº Empenho</label><div class="input-group">
+<input class="form-control" id="nrEmpenho" name="nrEmpenho" data-name="inputNumeroEmpenho" data-id="Numero_nrEmpenho" type="text" value=""><span class="input-group-addon">/</span>
+<select class="form-control" id="nrAno" name="nrAno" data-name="inputAnoEmpenho" data-id="Ano_nrEmpenho"><option value="-1" selected='selected'>Todos</option><option value="2026" >2026</option><option value="2025" >2025</option><option value="2024" >2024</option><option value="2023" >2023</option><option value="2022" >2022</option><option value="2021" >2021</option><option value="2020" >2020</option><option value="2019" >2019</option><option value="2018" >2018</option><option value="2017" >2017</option><option value="2016" >2016</option><option value="2015" >2015</option><option value="2014" >2014</option><option value="2013" >2013</option><option value="2012" >2012</option><option value="2011" >2011</option><option value="2010" >2010</option><option value="2009" >2009</option><option value="2008" >2008</option><option value="2007" >2007</option><option value="2006" >2006</option><option value="2005" >2005</option><option value="2004" >2004</option><option value="2003" >2003</option><option value="2002" >2002</option><option value="2001" >2001</option><option value="2000" >2000</option><option value="1999" >1999</option><option value="1998" >1998</option><option value="1997" >1997</option><option value="1996" >1996</option><option value="1995" >1995</option><option value="1994" >1994</option><option value="1993" >1993</option><option value="1992" >1992</option><option value="1991" >1991</option><option value="1990" >1990</option></select>
+</div>
+</div>
+
+                                <div class="form-group col-xs-12 col-sm-6 col-md-6 col-lg-8" id="divCdBemPatrimonial">
+<label class="control-label" for="cdBemPatrimonial">Patrimonial</label>
+<div class="input-group">
+<input class="form-control" Placeholder="Código" id="cdBemPatrimonial" name="cdBemPatrimonial" data-name="Codigo_cdBemPatrimonial" type="text" value="">
+<span class="input-group-addon">-</span>
+<input class="form-control" Placeholder="Descrição"  id="cdBemPatrimonialDigito" name="cdBemPatrimonialDigito" data-name="Digito_cdBemPatrimonial" type="text" value="">
+</div>
+</div>
+
+
+                                <div class="form-group col-xs-12 col-sm-6 col-md-6 col-lg-4 " id="divNrConvenio"><label class="control-label" for="nrConvenio">Nº Convênio</label><div class="input-group">
+<input class="form-control" id="nrConvenio" name="nrConvenio" data-name="inputNumeroEmpenho" data-id="Numero_nrConvenio" type="text" value=""><span class="input-group-addon">/</span>
+<select class="form-control" id="nrAno" name="nrAno" data-name="inputAnoEmpenho" data-id="Ano_nrConvenio"><option value="-1" selected='selected'>Todos</option><option value="2026" >2026</option><option value="2025" >2025</option><option value="2024" >2024</option><option value="2023" >2023</option><option value="2022" >2022</option><option value="2021" >2021</option><option value="2020" >2020</option><option value="2019" >2019</option><option value="2018" >2018</option><option value="2017" >2017</option><option value="2016" >2016</option><option value="2015" >2015</option><option value="2014" >2014</option><option value="2013" >2013</option><option value="2012" >2012</option><option value="2011" >2011</option><option value="2010" >2010</option><option value="2009" >2009</option><option value="2008" >2008</option><option value="2007" >2007</option><option value="2006" >2006</option><option value="2005" >2005</option><option value="2004" >2004</option><option value="2003" >2003</option><option value="2002" >2002</option><option value="2001" >2001</option><option value="2000" >2000</option><option value="1999" >1999</option><option value="1998" >1998</option><option value="1997" >1997</option><option value="1996" >1996</option><option value="1995" >1995</option><option value="1994" >1994</option><option value="1993" >1993</option><option value="1992" >1992</option><option value="1991" >1991</option><option value="1990" >1990</option></select>
+</div>
+</div>
+
+
+                                
+
+                                <div class=" form-group col-xs-6 col-sm-3 col-md-3 col-lg-8" id="divSfonterecurso"><label class=" control-label" for="idsFonteRecurso">Fonte de Recursos</label><select class="chosen-select" data-maxselected="0" data-placeholder="Selecione uma opção" id="idsFonteRecurso" multiple="multiple" name="idsFonteRecurso"><option disabled="disabled" selected="selected" value="-1">Todos</option><option value="1">Pr&#243;prio</option><option value="2">Municipal</option><option value="3">Estadual</option><option value="4">Federal</option><option value="5">Mista/Hibrida</option></select></div>
+
+                                <div class="form-group col-xs-12 col-sm-6 col-md-6 col-lg-4 " id="divNrLicitacao"><label class="control-label" for="nrLicitacao">Nº Licitação</label><div class="input-group">
+<input class="form-control" id="nrLicitacao" name="nrLicitacao" data-name="inputNumeroEmpenho" data-id="Numero_nrLicitacao" type="text" value=""><span class="input-group-addon">/</span>
+<select class="form-control" id="nrAno" name="nrAno" data-name="inputAnoEmpenho" data-id="Ano_nrLicitacao"><option value="-1" selected='selected'>Todos</option><option value="2026" >2026</option><option value="2025" >2025</option><option value="2024" >2024</option><option value="2023" >2023</option><option value="2022" >2022</option><option value="2021" >2021</option><option value="2020" >2020</option><option value="2019" >2019</option><option value="2018" >2018</option><option value="2017" >2017</option><option value="2016" >2016</option><option value="2015" >2015</option><option value="2014" >2014</option><option value="2013" >2013</option><option value="2012" >2012</option><option value="2011" >2011</option><option value="2010" >2010</option><option value="2009" >2009</option><option value="2008" >2008</option><option value="2007" >2007</option><option value="2006" >2006</option><option value="2005" >2005</option><option value="2004" >2004</option><option value="2003" >2003</option><option value="2002" >2002</option><option value="2001" >2001</option><option value="2000" >2000</option><option value="1999" >1999</option><option value="1998" >1998</option><option value="1997" >1997</option><option value="1996" >1996</option><option value="1995" >1995</option><option value="1994" >1994</option><option value="1993" >1993</option><option value="1992" >1992</option><option value="1991" >1991</option><option value="1990" >1990</option></select>
+</div>
+</div>
+
+                                <div class=" form-group col-xs-12 col-sm-6 col-md-6 col-lg-8" id="divDsobjeto"><label class=" control-label" for="dsObjeto">Objeto Licitado</label><input class="form-control" id="dsObjeto" name="dsObjeto" type="text" value=""></input></div>
+
+
+                                <div class="form-group col-xs-12 col-sm-6 col-md-6 col-lg-4 " id="divNrContrato"><label class="control-label" for="nrContrato">Nº Contrato</label><div class="input-group">
+<input class="form-control" id="nrContrato" name="nrContrato" data-name="inputNumeroEmpenho" data-id="Numero_nrContrato" type="text" value=""><span class="input-group-addon">/</span>
+<select class="form-control" id="nrAno" name="nrAno" data-name="inputAnoEmpenho" data-id="Ano_nrContrato"><option value="-1" selected='selected'>Todos</option><option value="2026" >2026</option><option value="2025" >2025</option><option value="2024" >2024</option><option value="2023" >2023</option><option value="2022" >2022</option><option value="2021" >2021</option><option value="2020" >2020</option><option value="2019" >2019</option><option value="2018" >2018</option><option value="2017" >2017</option><option value="2016" >2016</option><option value="2015" >2015</option><option value="2014" >2014</option><option value="2013" >2013</option><option value="2012" >2012</option><option value="2011" >2011</option><option value="2010" >2010</option><option value="2009" >2009</option><option value="2008" >2008</option><option value="2007" >2007</option><option value="2006" >2006</option><option value="2005" >2005</option><option value="2004" >2004</option><option value="2003" >2003</option><option value="2002" >2002</option><option value="2001" >2001</option><option value="2000" >2000</option><option value="1999" >1999</option><option value="1998" >1998</option><option value="1997" >1997</option><option value="1996" >1996</option><option value="1995" >1995</option><option value="1994" >1994</option><option value="1993" >1993</option><option value="1992" >1992</option><option value="1991" >1991</option><option value="1990" >1990</option></select>
+</div>
+</div>
+
+                                <div class=" form-group col-xs-12 col-sm-6 col-md-6 col-lg-4" id="divNmpessoa"><label class=" control-label" for="nmPessoa">Nome Contratado</label><input class="form-control" id="nmPessoa" name="nmPessoa" type="text" value=""></input></div>
+
+                                <div class=" form-group col-xs-12 col-sm-6 col-md-6 col-lg-2" id="divNrdocumento"><label class=" control-label" for="nrDocumento">CPF/CNPJ Contratado</label><input class="maskCPFCNPJ form-control" id="nrDocumento" name="nrDocumento" placeholder="Número CPF ou CNPJ" type="text" value=""></input></div>
+                                <div class=" form-group col-xs-12 col-sm-6 col-md-6 col-lg-2" id="divCdcontroledocumento"><label class=" control-label" for="cdControleDocumento">Cod. de Controle</label><input class="form-control" id="cdControleDocumento" name="cdControleDocumento" placeholder="Cód. Controle Atoteca" type="text" value=""></input></div>
+                            </div>
+                        </div>
+                        <div class="row divBotoes">
+                            <div class="col-xs-12">
+                                <button class="btn btn-info" type="button" id="btnEnviarConsulta">
+                                    <i class="fa fa-search bigger-110"></i>&nbsp;Pesquisar
+                                </button>
+
+                                <button class="btn" type="reset" id="btnLimparConsulta">
+                                    <i class="fa fa-filter bigger-110"></i>&nbsp;Limpar Filtros
+                                </button>
+                            </div>
+                        </div>
+</form>                </div>
+            </div>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+    <div class="col-xs-12">
+        <div id="divResultado">
+        </div>
+    </div>
+</div>
+<div id="loadingConsulta" class="col-xs-12" style="position: fixed; text-align: center; height: 100%; top: 0; right: 0; left: 0; z-index: 9999999; background-color: #ffffff; opacity: 0.7; display:none;">
+    <span style="border-width: 0px; position: relative; padding: 50px; background-color: #ffffff; color: #6FB3E0; font-size: 36px; top: 40%;">
+        <img src="/Styles/images/imagem_carregamento.gif" alt="">
+        Carregando
+    </span>
+</div>
+<span style="float: right;position: relative;width: 76%;">As informações das obras públicas municipais são declaradas pelas entidades jurisdicionadas e são de sua inteira responsabilidade. Referem-se a obras não concluídas até dez/2012 e obras iniciadas a partir de 2013.</span>
+                        <!-- page content goes here -->
+                    </div><!-- /.col -->
+                </div><!-- /.row -->
+            </div><!-- /.page-content -->
+        </div><!-- /.main-content -->
+        <div class="footer"><div class="footer-inner"><div class="footer-content bigger-120"><a href="http://www.tce.pr.gov.br/" class="blue">Tribunal de Contas do Estado do Paraná</a> - Portal de Informações para Todos - <small>v2024.4.19.0</small></div></div></div>
+        <!-- footer area -->
+
+    </div><!-- /.main-container -->
+    
+    
+    <script type="text/javascript">
+    </script>
+
+    <div class="tabLoading" id="tabLoadingBase" style="display:none;"><span><img src="/Styles/images/imagem_carregamento.gif" />Carregando</span></div>
+</body>
+</html>
+
+<script>
+    (function (i, s, o, g, r, a, m) {
+        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
+            (i[r].q = i[r].q || []).push(arguments)
+        }, i[r].l = 1 * new Date(); a = s.createElement(o),
+        m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
+    })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
+
+    ga('create', 'UA-2108192-16', 'auto');
+    ga('send', 'pageview');
+
+</script>
+
+<script type="text/javascript">
+    function login() {
+        var temp = window.location.href;
+        var urlEncoded = encodeURIComponent(temp);
+        var url = $("#btnLogin").data('url') + '?UrlRedirect=' + urlEncoded;
+
+        window.location.href = url;
+    }
+</script>
