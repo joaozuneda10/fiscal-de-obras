@@ -100,6 +100,13 @@ class IndiciosTest(TestCase):
         self.assertNotIn("conta do convênio", html)
         self.assertIn("pagamento antecipado", html)
 
+    def test_pago_a_frente_sem_teto_de_100(self):
+        # Pago R$ 150 mil sobre base de R$ 100 mil (150%) contra 75% executado: 75 pontos.
+        Obra.objects.filter(pk="LIMITE").update(percentual_fisico=75, valor_previsto=Decimal("100000"))
+        Empenho.objects.filter(obra_id="LIMITE").update(valor_portal=Decimal("100000"), pago=Decimal("150000"))
+        motivos = indicios.calcular()["LIMITE"][0].motivos
+        self.assertIn("150,0% do valor da obra", motivos[0])
+
     def test_pago_a_frente_exige_todos_os_pagamentos_consultados(self):
         nota("PARADA", "2024NE000009", "10", pago=None)
         self.assertNotIn("PARADA", self.codigos())
@@ -142,6 +149,16 @@ class IndiciosTelasTest(IndiciosTest):
         self.assertContains(r, "Indício para verificar: Cadastro possivelmente desatualizado")
         r = self.client.get(reverse("obras:mapa"), {"indicio": indicios.PAGO_A_FRENTE})
         self.assertEqual({p["id"] for p in r.context["dados_mapa"]["pontos"]}, {"PARADA"})
+        # O navegador envia a situação padrão (vazia) junto com o indício: continua valendo "todas".
+        r = self.client.get(reverse("obras:lista"), {"indicio": indicios.CADASTRO_DESATUALIZADO, "categoria": ""})
+        self.assertEqual({o.pk for o in r.context["page_obj"]}, {"SI-EXEC", "SI-PAGO"})
+        # Endereço antigo com "problemas" se comporta como o padrão.
+        r = self.client.get(reverse("obras:lista"), {"indicio": indicios.CADASTRO_DESATUALIZADO, "categoria": "problemas"})
+        self.assertEqual({o.pk for o in r.context["page_obj"]}, {"SI-EXEC", "SI-PAGO"})
+        # Indício inválido é ignorado e não muda a situação padrão.
+        r = self.client.get(reverse("obras:lista"), {"indicio": "invalido"})
+        self.assertEqual({o.pk for o in r.context["page_obj"]}, {"PARADA", "ATRASADA", "LIMITE", "PREV-VELHO"})
+        self.assertContains(r, "Situação: Paradas e atrasadas")
         # Com situação escolhida, ela continua valendo.
         r = self.client.get(reverse("obras:lista"), {"indicio": indicios.CADASTRO_DESATUALIZADO, "categoria": "parada"})
         self.assertEqual(r.context["page_obj"].paginator.count, 0)

@@ -15,7 +15,9 @@ PROBLEMATICAS = [Obra.Categoria.PARADA, Obra.Categoria.ATRASADA, Obra.Categoria.
 
 REGIOES = [("", "Todo o PR"), ("rmc", "Grande Curitiba"), ("curitiba", "Só Curitiba")]
 CATEGORIAS = [
-    ("problemas", "Paradas e atrasadas"),
+    # Valor vazio = padrão. Com indício ou "casos verificados" escolhido, o padrão vira "todas";
+    # por isso o padrão não pode ser um valor explícito, que o navegador enviaria junto.
+    ("", "Paradas e atrasadas"),
     ("com_sem_inicio", "Com sem início"),
     ("todas", "Todas"),
 ] + list(Obra.Categoria.choices)
@@ -52,6 +54,10 @@ class FiltroObras(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.is_bound and self.data.get("categoria") == "problemas":
+            # Endereços antigos (até 30/11/2026) usavam "problemas" para o padrão.
+            self.data = self.data.copy()
+            self.data["categoria"] = ""
         if self.is_bound and self._todas_por_padrao(self.data) and not self.data.get("categoria"):
             # A caixa de situação mostra o que está valendo ("Todas"), não o padrão.
             self.data = self.data.copy()
@@ -118,7 +124,8 @@ class FiltroObras(forms.Form):
 
     @staticmethod
     def _todas_por_padrao(valores):
-        return bool(valores.get("indicio") or valores.get("verificado"))
+        # Só valores válidos: um parâmetro inválido é ignorado e não pode mudar a situação.
+        return valores.get("indicio") in indicios.ROTULOS or valores.get("verificado") == "sim"
 
     def principais(self):
         return [self[n] for n in self.PRINCIPAIS]
@@ -141,5 +148,6 @@ class FiltroObras(forms.Form):
             if valor in (None, ""):
                 continue
             escolhas = dict(getattr(campo, "choices", []))
+            escolhas.setdefault("problemas", escolhas.get(""))
             rotulos.append(f"{campo.label}: {escolhas.get(valor, valor)}")
         return rotulos

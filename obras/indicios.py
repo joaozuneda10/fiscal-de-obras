@@ -91,7 +91,8 @@ def _pago_a_frente(obra, g):
     base = max(obra.valor_previsto or 0, g["empenhado"])
     if not base:
         return None
-    pct_pago = min(g["pago"] / base * CEM, CEM)
+    # Sem teto: pago acima da base (reforço de empenho) aparece como está, por exemplo 150%.
+    pct_pago = g["pago"] / base * CEM
     if pct_pago - obra.percentual_fisico < DIFERENCA_MINIMA:
         return None
     return Indicio(PAGO_A_FRENTE, (
