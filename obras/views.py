@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, F, Q, Sum
 from django.shortcuts import get_object_or_404, render
@@ -5,7 +7,8 @@ from django.urls import reverse
 
 from .filtros import FiltroObras
 from .models import Municipio
-from .models import Obra, Sincronizacao
+from .sync.gastos import CATEGORIAS_FOCO
+from .models import Empenho, Obra, Sincronizacao, SincronizacaoGastos
 
 POR_PAGINA = (20, 50, 100)
 
@@ -130,11 +133,39 @@ def lista(request):
     return render(request, template, contexto)
 
 
+def resumo_gastos(obra):
+    """Empenhado, liquidado e pago da obra, com o que falta saber dito com todas as letras."""
+    empenhos = list(obra.empenhos.filter(ativo_na_fonte=True))
+    if not SincronizacaoGastos.objects.filter(status=Sincronizacao.Status.OK).exists() and not empenhos:
+        return None
+    encontrados = [e for e in empenhos if e.situacao_portal == Empenho.SituacaoPortal.ENCONTRADO]
+    com_pagamento = [e for e in encontrados if e.pagamentos_consultados_em]
+    empenhado = sum((e.valor for e in empenhos if e.valor is not None), Decimal(0))
+    r = {
+        "empenhos": empenhos,
+        "empenhado": empenhado,
+        "nao_encontrados": sum(1 for e in empenhos if e.situacao_portal == Empenho.SituacaoPortal.NAO_ENCONTRADO),
+        "pendentes": sum(1 for e in empenhos if e.situacao_portal == Empenho.SituacaoPortal.PENDENTE),
+        "divergentes": [e for e in empenhos if e.divergente],
+        # Liquidado e pago só valem como total quando todos os empenhos achados foram consultados.
+        "pagamentos_completos": bool(encontrados) and len(com_pagamento) == len(encontrados),
+        "foco": obra.categoria in CATEGORIAS_FOCO,
+        "acima_do_previsto": bool(obra.valor_previsto) and empenhado > obra.valor_previsto,
+    }
+    if r["pagamentos_completos"]:
+        # O liquidado fica guardado mas não aparece: o Portal não atribui ao empenho a liquidação de restos a pagar.
+        r["pago"] = sum((e.pago for e in com_pagamento), Decimal(0))
+        r["pct_pago"] = r["pago"] / empenhado * 100 if empenhado else None
+        r["pago_acima"] = r["pago"] > empenhado
+    return r
+
+
 def detalhe(request, id_projeto):
     obra = get_object_or_404(Obra.objects.select_related("municipio", "sincronizacao").prefetch_related("municipios"), pk=id_projeto)
     historico = obra.historico.select_related("sincronizacao")[:50]
     return render(request, "obras/detalhe.html", {
         "obra": obra,
+        "gastos": resumo_gastos(obra),
         "historico": historico,
         "breadcrumbs": [("Mapa", reverse("obras:mapa")), ("Obras", reverse("obras:lista")), (obra.id_projeto, None)],
         "sinc": _ultima_sincronizacao(),

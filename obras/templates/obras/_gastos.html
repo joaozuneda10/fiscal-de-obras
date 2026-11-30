@@ -1,0 +1,46 @@
+{% load l10n obras_formato %}
+{# Gastos da obra: empenhos do Obrasgov.br conferidos no Portal da Transparência (sync_gastos). #}
+<c-cartao titulo="Gastos (Portal da Transparência)">
+  {% if not gastos.empenhos %}
+  <p class="text-sm text-ink-600">O Obrasgov.br não registra empenho para esta obra. Isso não quer dizer que não houve gasto: a ligação entre obra e empenho depende de o órgão informá-la. A maior parte das obras do Paraná está nessa situação.</p>
+  {% else %}
+  <div class="space-y-4 text-sm">
+    {% if gastos.acima_do_previsto %}<c-ui.alert variant="warning" title="Empenhado acima do previsto">Foram empenhados {{ gastos.empenhado|reais }}, mais que o valor previsto de {{ obra.valor_previsto|reais }}.</c-ui.alert>{% endif %}
+    {% if gastos.pago_acima %}<c-ui.alert variant="warning" title="Pago acima do valor das notas">O pago passa do valor original das notas de empenho. Em geral é reforço do empenho, registrado no Portal em documento separado.</c-ui.alert>{% endif %}
+    {% if gastos.divergentes %}<c-ui.alert variant="warning" title="Valores diferentes entre as fontes">{{ gastos.divergentes|length }} empenho{{ gastos.divergentes|length|pluralize }} com valor diferente no Obrasgov.br e no Portal. A tabela mostra os dois.</c-ui.alert>{% endif %}
+    <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+      <div><dt class="text-ink-500">Empenhado</dt><dd class="font-medium text-ink-900 tabular-nums">{{ gastos.empenhado|reais }}</dd></div>
+      {% if gastos.pagamentos_completos %}
+      <div><dt class="text-ink-500">Pago</dt><dd class="font-medium text-ink-900 tabular-nums">{{ gastos.pago|reais }}{% if gastos.pct_pago is not None %} <span class="font-normal text-ink-500">({{ gastos.pct_pago|percentual }} do empenhado)</span>{% endif %}</dd></div>
+      <div class="sm:col-span-3"><dt class="text-ink-500">Executado × pago</dt><dd class="font-medium text-ink-900">Execução física {{ obra.percentual_fisico|percentual }} · pago {{ gastos.pct_pago|percentual }} do empenhado</dd></div>
+      {% elif gastos.foco %}
+      <div class="sm:col-span-2"><dt class="text-ink-500">Pago</dt><dd class="text-ink-700">Ainda não consultado no Portal para todos os empenhos desta obra.</dd></div>
+      {% else %}
+      <div class="sm:col-span-2"><dt class="text-ink-500">Pago</dt><dd class="text-ink-700">Consultado só para obras paradas e atrasadas.</dd></div>
+      {% endif %}
+    </dl>
+    {% if gastos.nao_encontrados or gastos.pendentes %}<p class="text-ink-600">{% if gastos.nao_encontrados %}{{ gastos.nao_encontrados }} empenho{{ gastos.nao_encontrados|pluralize }} não encontrado{{ gastos.nao_encontrados|pluralize }} no Portal (entra{{ gastos.nao_encontrados|pluralize:"m" }} no total pelo valor do Obrasgov.br). {% endif %}{% if gastos.pendentes %}{{ gastos.pendentes }} ainda não consultado{{ gastos.pendentes|pluralize }}.{% endif %}</p>{% endif %}
+    <div class="-mx-4 overflow-x-auto">
+      <table class="w-full min-w-[40rem] text-left">
+        <caption class="sr-only">Empenhos da obra</caption>
+        <thead class="border-y border-ink-200 bg-ink-50 text-xs text-ink-500 uppercase"><tr>
+          <th scope="col" class="px-4 py-2 font-medium">Nota de empenho</th><th scope="col" class="px-4 py-2 font-medium">Favorecido</th>
+          <th scope="col" class="px-4 py-2 text-right font-medium">Empenhado</th><th scope="col" class="px-4 py-2 text-right font-medium">Pago</th>
+        </tr></thead>
+        <tbody class="divide-y divide-ink-100">
+          {% for e in gastos.empenhos %}
+          <tr class="align-top">
+            <td class="px-4 py-2">{% if e.url_portal %}<a href="{{ e.url_portal }}" target="_blank" rel="noopener" class="font-mono text-ink-900 underline decoration-ink-300 underline-offset-2 hover:decoration-ink-700">{{ e.numero }}</a>{% else %}<span class="font-mono text-ink-900">{{ e.numero }}</span>{% endif %}
+              <span class="block text-xs text-ink-500">{% if e.data_emissao %}{{ e.data_emissao|date:"d/m/Y" }} · {% endif %}UG {{ e.ug|unlocalize }}{% if e.situacao_portal != "encontrado" %} · {{ e.get_situacao_portal_display }}{% endif %}</span></td>
+            <td class="px-4 py-2 text-ink-700">{{ e.favorecido_exibido|default:"—" }}</td>
+            <td class="px-4 py-2 text-right tabular-nums whitespace-nowrap text-ink-900">{{ e.valor|reais }}{% if e.divergente %}<span class="block text-xs text-orange-700">Obrasgov.br: {{ e.valor_obrasgov|reais }}</span>{% endif %}</td>
+            <td class="px-4 py-2 text-right tabular-nums whitespace-nowrap text-ink-900">{% if e.pagamentos_consultados_em %}{{ e.pago|reais }}{% else %}<span class="text-ink-400">—</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs text-ink-500">Empenhado é o valor original da nota no Portal (ou do Obrasgov.br, se não achada); reforços e anulações não entram. Pago inclui restos a pagar. Ligação obra–empenho informada pelo Obrasgov.br.</p>
+  </div>
+  {% endif %}
+</c-cartao>

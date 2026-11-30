@@ -15,6 +15,7 @@ pip install -r requirements.txt
 python manage.py migrate
 python manage.py carregar_municipios
 python manage.py sync_obras      # ~3 minutos; baixa as ~6.800 obras do PR
+python manage.py sync_gastos     # opcional; precisa da PORTAL_TRANSPARENCIA_API_KEY (primeira carga ~1h30)
 python manage.py runserver
 ```
 
@@ -22,7 +23,7 @@ Abra http://127.0.0.1:8000/. O fundo do mapa (OpenStreetMap) precisa de internet
 
 ### Atualização diária
 
-Agende `python manage.py sync_obras` uma vez por dia. No Windows, pelo Agendador de Tarefas, com o programa `C:\caminho\fiscal-de-obras\.venv\Scripts\python.exe`, os argumentos `manage.py sync_obras` e a pasta do projeto em "Iniciar em". Se a sincronização falhar, os dados anteriores continuam valendo e a falha fica registrada em "Sobre os dados".
+Agende `python manage.py sync_obras` uma vez por dia, e `python manage.py sync_gastos` logo depois. No Windows, pelo Agendador de Tarefas, com o programa `C:\caminho\fiscal-de-obras\.venv\Scripts\python.exe`, os argumentos `manage.py sync_obras` e a pasta do projeto em "Iniciar em". Se a sincronização falhar, os dados anteriores continuam valendo e a falha fica registrada em "Sobre os dados".
 
 ### Testes
 
@@ -87,9 +88,26 @@ Dias de atraso = data da sincronização menos o prazo final previsto, só para 
 
 **Limites conhecidos**
 
-- Contratos e pagamentos quase não vêm no Obrasgov.br: "mais caro que o previsto" e as fases do recurso (empenhado, liquidado, pago) dependem do Portal da Transparência (`PORTAL_TRANSPARENCIA_API_KEY`), ainda não integrado.
+- Contratos e pagamentos quase não vêm no Obrasgov.br; empenhado, liquidado e pago vêm do Portal da Transparência (abaixo).
 - Obras lineares (rodovias do DNIT, por exemplo) costumam vir com o ponto da sede regional, não do trecho.
 - "Sem início" pode ser obra que não saiu do papel ou cadastro desatualizado pelo órgão; a tela diz isso.
+
+## Gastos (Portal da Transparência)
+
+`sync_gastos` roda depois do `sync_obras`, em comando separado: se o Portal cair, as obras continuam valendo. A chave gratuita do Portal vai na variável `PORTAL_TRANSPARENCIA_API_KEY`.
+
+1. Baixa do Obrasgov.br os empenhos ligados a cada obra (UG e número da nota). Em 29/11/2026, 2.164 das 6.798 obras do PR tinham empenho (3.646 notas). Obra sem empenho aparece como "o Obrasgov.br não registra empenho", nunca como gasto zero.
+2. Busca cada nota no Portal (`/despesas/documentos/{UG+gestão+número}`). O Obrasgov.br não informa a gestão: tenta 00001 e, se não achar, descobre a gestão própria da UG (DNIT 39252, FNDE 15253, UFPR 15232...) e guarda em `UnidadeGestora`. A nota é consultada uma vez; a não encontrada é tentada de novo depois de 7 dias.
+3. Pago só para obras **paradas e atrasadas** (decisão de 29/11/2026, pelo volume de consultas): soma, em cada liquidação e pagamento da nota, a parte deste empenho (`empenhos-impactados`). Pago inclui restos a pagar.
+
+O liquidado é guardado, mas não aparece na tela: na liquidação de restos a pagar o Portal devolve valor zero para o empenho, e o total sairia menor que o pago. O empenhado é o valor original da nota; reforços e anulações são documentos à parte no Portal e não entram (o Obrasgov.br às vezes já traz o valor atualizado, daí parte das divergências: 455 de 3.616 notas em 29/11/2026).
+
+Regras de integridade:
+
+- O valor do Obrasgov.br e o do Portal ficam lado a lado; nenhum sobrescreve o outro. Diferença acima de R$ 1 vira alerta na obra.
+- Cada nota é gravada só depois da consulta completa. Uma queda no meio deixa as já consultadas gravadas e as outras como estavam.
+- Empenhado acima do valor previsto vira alerta ("mais caro que o previsto").
+- A chamada respeita o limite por minuto do Portal (uma a cada 0,7 s; espera 1 minuto se receber 429).
 
 ## Visual neutro (django-cotton-ui)
 

@@ -141,3 +141,88 @@ class ObraHistorico(models.Model):
 
     def get_campo_rotulo(self):
         return self.ROTULOS.get(self.campo, self.campo)
+
+
+class SincronizacaoGastos(models.Model):
+    """Rodada do sync_gastos: empenhos do Obrasgov.br conferidos no Portal da Transparência."""
+
+    iniciada_em = models.DateTimeField(auto_now_add=True)
+    concluida_em = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=12, choices=Sincronizacao.Status, default=Sincronizacao.Status.EXECUTANDO)
+    totais = models.JSONField(default=dict, blank=True)
+    avisos = models.JSONField(default=list, blank=True)
+    erro = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-iniciada_em"]
+        get_latest_by = "iniciada_em"
+        verbose_name = "sincronização de gastos"
+        verbose_name_plural = "sincronizações de gastos"
+
+
+class UnidadeGestora(models.Model):
+    """Gestão de cada UG no SIAFI, descoberta no Portal (o Obrasgov.br não informa)."""
+
+    codigo = models.PositiveIntegerField("código da UG", primary_key=True)
+    gestao = models.CharField(max_length=5, blank=True, help_text="Vazio quando não foi possível descobrir.")
+    nome = models.CharField(max_length=200, blank=True)
+    consultada_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "unidade gestora"
+        verbose_name_plural = "unidades gestoras"
+
+
+class Empenho(models.Model):
+    """Empenho ligado a uma obra pelo Obrasgov.br, com os valores conferidos no Portal.
+
+    Os valores das duas fontes ficam lado a lado e nenhum sobrescreve o outro.
+    """
+
+    class SituacaoPortal(models.TextChoices):
+        PENDENTE = "pendente", "Ainda não consultado"
+        ENCONTRADO = "encontrado", "Encontrado no Portal"
+        NAO_ENCONTRADO = "nao_encontrado", "Não encontrado no Portal"
+
+    obra = models.ForeignKey(Obra, on_delete=models.PROTECT, related_name="empenhos")
+    ug = models.PositiveIntegerField("UG emitente")
+    numero = models.CharField(max_length=12)
+    valor_obrasgov = models.DecimalField("valor no Obrasgov.br", max_digits=16, decimal_places=2, null=True, blank=True)
+    dados_obrasgov = models.JSONField(default=dict)
+    ativo_na_fonte = models.BooleanField(default=True)
+
+    situacao_portal = models.CharField(max_length=16, choices=SituacaoPortal, default=SituacaoPortal.PENDENTE, db_index=True)
+    codigo_portal = models.CharField(max_length=23, blank=True)
+    valor_portal = models.DecimalField("valor da nota no Portal", max_digits=16, decimal_places=2, null=True, blank=True)
+    data_emissao = models.DateField(null=True, blank=True)
+    favorecido = models.CharField(max_length=300, blank=True)
+    observacao = models.TextField(blank=True)
+    consultado_em = models.DateTimeField(null=True, blank=True)
+
+    liquidado = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
+    pago = models.DecimalField("pago (inclui restos a pagar)", max_digits=16, decimal_places=2, null=True, blank=True)
+    pagamentos_consultados_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-data_emissao", "numero"]
+        constraints = [models.UniqueConstraint(fields=["ug", "numero"], name="empenho_unico_por_ug")]
+
+    def __str__(self):
+        return f"{self.ug} {self.numero}"
+
+    @property
+    def valor(self):
+        """Valor de referência: o do Portal quando encontrado, senão o do Obrasgov."""
+        return self.valor_portal if self.valor_portal is not None else self.valor_obrasgov
+
+    @property
+    def favorecido_exibido(self):
+        return self.favorecido or self.dados_obrasgov.get("credor") or ""
+
+    @property
+    def divergente(self):
+        return self.valor_portal is not None and self.valor_obrasgov is not None and abs(self.valor_portal - self.valor_obrasgov) > 1
+
+    @property
+    def url_portal(self):
+        return f"https://portaldatransparencia.gov.br/despesas/empenho/{self.codigo_portal}" if self.codigo_portal else ""
