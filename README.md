@@ -23,7 +23,7 @@ Abra http://127.0.0.1:8000/. O fundo do mapa (OpenStreetMap) precisa de internet
 
 ### Atualização diária
 
-Agende `python manage.py sync_obras` uma vez por dia, e `python manage.py sync_gastos` logo depois. No Windows, pelo Agendador de Tarefas, com o programa `C:\caminho\fiscal-de-obras\.venv\Scripts\python.exe`, os argumentos `manage.py sync_obras` e a pasta do projeto em "Iniciar em". Se a sincronização falhar, os dados anteriores continuam valendo e a falha fica registrada em "Sobre os dados".
+Agende `python manage.py sync_obras` uma vez por dia, e `python manage.py sync_gastos` e `python manage.py sync_tcepr` logo depois. No Windows, pelo Agendador de Tarefas, com o programa `C:\caminho\fiscal-de-obras\.venv\Scripts\python.exe`, os argumentos `manage.py sync_obras` e a pasta do projeto em "Iniciar em". Se a sincronização falhar, os dados anteriores continuam valendo e a falha fica registrada em "Sobre os dados".
 
 ### Testes
 
@@ -141,6 +141,20 @@ Decisões e porquês:
 Decidido em 30/11/2026: obra conferida à mão (Portal, Transferegov.br, notícia, foto) é registrada no admin do Django (`/admin/`, modelo `CasoVerificado`). É o único cadastro manual do sistema e fica separado da obra, que é cópia da fonte, então a sincronização nunca o apaga. Cada registro guarda data, quem conferiu, resultado (indício confirmado, explicado ou inconclusivo), o que foi conferido e os links das provas. O histórico do admin guarda quem criou ou mudou cada registro. A tela mostra a verificação mais recente no detalhe, no balão e na lista, e o filtro "Caso verificado" em "Mais filtros".
 
 Para entrar no admin, crie um usuário uma vez: `python manage.py createsuperuser`. Logado, o detalhe da obra mostra o link "Registrar verificação desta obra". As obras não aparecem no admin, de propósito.
+
+## TCE-PR: obras paralisadas declaradas pelos municípios
+
+Decidido em 30/11/2026 (plano "Cruzamento com TCU e TCE-PR", opção "TCE-PR conferido + links"). O comando `sync_tcepr` lê no Portal Informação para Todos (PIT) do TCE-PR as obras que os municípios declaram paralisadas e guarda as que têm verba federal (coluna "Fonte de Recurso" com "Federal": 188 de 1.096 em 30/11/2026). Para cada uma, lê a ficha (motivo, objeto completo) e as abas Convênio e Contrato (nº do convênio, contratada e CNPJ), e só volta a ler depois de 7 dias. A rede da nuvem não alcança o PIT: o comando roda no Mac. O PIT devolve erro 429 acima de ~1 consulta a cada 1,5 s; o comando espera 2,5 s entre consultas (primeira carga: ~565 consultas, ~25 min; depois, 1 consulta por dia mais as fichas novas ou vencidas).
+
+Proteções: obra que sai da lista fica marcada com a data, nunca apagada (pode ter sido retomada). Se o PIT devolver menos de 500 paralisadas, ou as federais caírem mais de 30% de uma vez, a coleta para sem marcar nenhuma como saída.
+
+**Não há chave comum entre o PIT e o Obrasgov.br.** O comando gera pares candidatos (`obras/sync/pares_tcepr.py`) no mesmo município: forte = valor a até 10% e 2 ou mais palavras do objeto em comum, ou nº de convênio/contrato de repasse citado nas duas bases; fraco = 2 ou mais palavras sem valor próximo (até 3 por obra, só quando ela não tem forte). Numa amostra de 30/11/2026, 2 de 15 pares fortes estavam errados, por isso **a tela só mostra o par confirmado por uma pessoa** no admin (`/admin/` > "Pares TCE-PR × Obrasgov.br"). O formulário mostra as duas obras lado a lado, com links; quem confirma e quando ficam gravados, e o histórico do admin guarda cada mudança. Pares não se criam nem se apagam no admin; a geração automática nunca muda um par confirmado ou descartado. Uma obra do PIT só pode ter um par confirmado.
+
+Na tela: bloco "TCE-PR: o município declara esta obra paralisada" no detalhe (motivo, % executado declarado, última medição, contratada, quem conferiu o par), destacando quando o Obrasgov.br diz outra coisa; marca na lista e no balão; filtro "TCE-PR" em "Mais filtros".
+
+**Consultar nos tribunais.** Todo detalhe de obra tem botões que abrem a pesquisa pública do TCU (acórdãos que citam "Município/PR" e, com par confirmado, o CNPJ da contratada) e do TCE-PR (ficha da obra no PIT ou, sem par, a lista de obras do município). São só buscas e a tela diz isso: não indicam processo sobre a obra. A consulta do PIT só aceita POST, por isso esse botão é um formulário; o código de cada município no PIT está em `obras/sync/pit_municipios.json`.
+
+Fora deste escopo (decisão de 30/11/2026): sanções do TCU por CNPJ, acórdãos, impedidos de licitar.
 
 ## Visual neutro (django-cotton-ui)
 
