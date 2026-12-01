@@ -78,6 +78,9 @@ class LeituraHTMLTest(TestCase):
         self.assertIsNone(tcepr.ler_aba("<html><table><tr><th>Aviso</th></tr></table></html>"))
         self.assertIsNone(tcepr.ler_aba("<html>Manutenção</html>"))
         self.assertEqual(tcepr.ler_aba("<html><p>Nenhum registro encontrado</p></html>"), [])
+        # Tabela de aviso antes da grade: lê a grade, não a primeira tabela.
+        com_aviso = "<table><tr><th>Aviso</th></tr></table>" + amostra("contrato_151634.html")
+        self.assertEqual(tcepr.ler_aba(com_aviso)[0]["Contratados"], "MARJON ARTEFATOS DE CONCRETO LTDA (95.404.968/0001-90)")
 
     def test_numeros_e_textos(self):
         self.assertEqual(tcepr.numero_br("1.235.500,00"), Decimal("1235500.00"))

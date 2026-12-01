@@ -96,13 +96,22 @@ def percentual(valor):
     return Decimal(m[1].replace(",", ".")).quantize(Decimal("0.01")) if m else None
 
 
-def tabela_grid(html):
-    """Linhas da grade do PIT como dicionários {cabeçalho: texto}, mais o link da última coluna."""
+def _cabecalhos(tabela):
+    return [texto(th.get_text(" ")) for th in tabela.find_all("th")]
+
+
+def tabela_grid(html, exigir=None):
+    """Linhas da grade do PIT como dicionários {cabeçalho: texto}, mais o link da última coluna.
+
+    Com `exigir`, usa a primeira tabela que tenha um desses cabeçalhos (e não a primeira da página)."""
     sopa = BeautifulSoup(html, "html.parser")
-    tabela = sopa.find("table")
-    if tabela is None:
+    tabelas = sopa.find_all("table")
+    if exigir:
+        tabelas = [t for t in tabelas if set(_cabecalhos(t)) & exigir]
+    if not tabelas:
         return []
-    cabecalhos = [texto(th.get_text(" ")) for th in tabela.find_all("th")]
+    tabela = tabelas[0]
+    cabecalhos = _cabecalhos(tabela)
     linhas = []
     for tr in tabela.select("tbody tr"):
         tds = tr.find_all("td", recursive=False)
@@ -139,11 +148,12 @@ def ler_aba(html):
     """Linhas de uma aba (Convênio, Contrato), ou None quando a resposta não é a grade esperada
     (página de erro ou de manutenção). Grade sem nenhum registro é válida e devolve []."""
     sopa = BeautifulSoup(html, "html.parser")
-    # Só vale a grade com os cabeçalhos conhecidos das abas (qualquer outra tabela é página errada).
-    cabecalhos = {texto(th.get_text(" ")) for th in sopa.find_all("th")}
-    if not cabecalhos & CABECALHOS_ABAS and "nenhum registro" not in sopa.get_text(" ").lower():
+    # Só vale a grade com os cabeçalhos conhecidos das abas (qualquer outra tabela é página errada),
+    # e é essa mesma tabela que se lê.
+    tem_grade = any(set(_cabecalhos(t)) & CABECALHOS_ABAS for t in sopa.find_all("table"))
+    if not tem_grade and "nenhum registro" not in sopa.get_text(" ").lower():
         return None
-    return tabela_grid(html)
+    return tabela_grid(html, exigir=CABECALHOS_ABAS)
 
 
 ler_convenios = ler_contratos = ler_aba
