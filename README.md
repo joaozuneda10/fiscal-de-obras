@@ -3,7 +3,7 @@
 Mapa das obras federais no Paraná: onde há obras **paradas**, **atrasadas** ou **sem início**, separando as executadas por órgão federal das executadas por prefeitura ou estado com recurso federal (convênio ou repasse). Protótipo de uso interno, com identidade visual neutra.
 
 - Fonte: [Obrasgov.br](https://www.gov.br/obrasgov/pt-br) (MGI), pela API pública `api-publica.obrasgov.gestao.gov.br/obras/`.
-- Stack: Django 6, SQLite, [django-cotton](https://github.com/wrabit/django-cotton) 2.9 e [django-cotton-ui](https://github.com/wrabit/django-cotton-ui) 0.3.4 (Tailwind CSS 4 e Alpine.js 3), htmx 2, Leaflet 1.9.4 e Leaflet.markercluster 1.5.3. Os JS de terceiros ficam em `obras/static/obras/vendor/`, sem CDN.
+- Stack: Django 6, SQLite, [django-cotton](https://github.com/wrabit/django-cotton) 2.9 e [django-cotton-ui](https://github.com/wrabit/django-cotton-ui) 0.3.4 (Tailwind CSS 4 e Alpine.js 3), htmx 2 e MapLibre GL JS 6.18 (fundo vetorial do OpenFreeMap, sem chave). Os JS de terceiros ficam em `obras/static/obras/vendor/`, sem CDN.
 - A tela nunca consulta a API na hora: lê a cópia local, atualizada pelo comando de sincronização.
 
 ## Rodar
@@ -19,7 +19,7 @@ python manage.py sync_gastos     # opcional; precisa da PORTAL_TRANSPARENCIA_API
 python manage.py runserver
 ```
 
-Abra http://127.0.0.1:8000/. O fundo do mapa (OpenStreetMap) precisa de internet. Sem internet, a malha dos municípios, os pontos, os indicadores e a lista continuam funcionando.
+Abra http://127.0.0.1:8000/. O fundo do mapa (ruas e nomes, do OpenFreeMap) precisa de internet. Sem internet, a malha dos municípios, os pontos, os indicadores e a lista continuam funcionando.
 
 ### Atualização diária
 
@@ -39,7 +39,7 @@ O CSS compilado (`obras/static/obras/css/app.css`) fica no repositório, então 
 npm install
 npm run css          # compila assets/app.css (Tailwind 4) para obras/static/obras/css/app.css
 npm run css:watch    # recompila a cada mudança, durante o desenvolvimento
-npm run vendor       # recopia Alpine, htmx e os ícones Lucide para o projeto
+npm run vendor       # recopia Alpine, htmx, MapLibre e os ícones Lucide para o projeto
 python manage.py cotton_ui_sources -o assets/cotton-ui.sources.css   # depois de atualizar o django-cotton-ui
 ```
 

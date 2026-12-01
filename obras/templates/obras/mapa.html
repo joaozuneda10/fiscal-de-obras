@@ -2,15 +2,12 @@
 {% load static %}
 {% block title %}Mapa das obras{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'obras/vendor/leaflet/leaflet.css' %}">
-<link rel="stylesheet" href="{% static 'obras/vendor/markercluster/MarkerCluster.css' %}">
-<script src="{% static 'obras/vendor/leaflet/leaflet.js' %}" defer></script>
-<script src="{% static 'obras/vendor/markercluster/leaflet.markercluster.js' %}" defer></script>
-<script src="{% static 'obras/js/mapa.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'obras/vendor/maplibre/maplibre-gl.css' %}">
+<script type="module" src="{% static 'obras/js/mapa.js' %}"></script>
 {% endblock %}
 {% block eyebrow %}<p class="text-xs font-semibold tracking-wider text-ink-500 uppercase">Obras federais no Paraná</p>{% endblock %}
 {% block page_title %}Onde há obras paradas ou atrasadas{% endblock %}
-{% block subtitle %}<p class="text-ink-600">Obras com recurso federal no estado, do cadastro oficial Obrasgov.br. Clique num município para filtrar.</p>{% endblock %}
+{% block subtitle %}<p class="text-ink-600">Obras com recurso federal no estado, do cadastro oficial Obrasgov.br. Passe o mouse sobre um município para ver os números; clique para ver só ele.</p>{% endblock %}
 {% block actions %}
 <button type="button" data-fiscal-apresentacao aria-pressed="false" hidden class="hidden items-center gap-2 rounded-button px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-100 focus-ring lg:inline-flex"><c-icone nome="presentation" class="size-4" /><span data-fiscal-apresentacao-rotulo>Modo apresentação</span></button>
 <c-ui.button href="{{ url_lista }}" class="inline-flex! items-center gap-2"><c-icone nome="file-text" class="size-4" />Ver em lista</c-ui.button>

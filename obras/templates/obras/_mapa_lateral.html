@@ -1,10 +1,14 @@
 {% load humanize %}
 <aside id="mapa-lateral" class="space-y-6"{% if oob %} hx-swap-oob="true"{% endif %}>
   <c-cartao titulo="Municípios com mais obras mostradas">
-    {% if ranking %}<ol class="space-y-2.5">{% for m in ranking %}<li class="text-sm">
-      <div class="flex items-baseline justify-between gap-2"><a href="{{ m.url }}" class="truncate text-ink-800 underline-offset-2 hover:underline">{{ m.municipio__nome }}</a><span class="tabular-nums font-medium text-ink-900">{{ m.n|intcomma }}</span></div>
-      <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true"><div class="h-full rounded-full bg-ink-700" style="width: {{ m.pct }}%"></div></div>
+    {% if ranking %}<ol class="fiscal-ranking space-y-1">{% for m in ranking %}<li data-municipio="{{ m.cod|stringformat:"s" }}">
+      <a href="{{ m.url }}" class="fiscal-ranking__linha focus-ring">
+        <span class="flex items-baseline justify-between gap-2 text-sm"><span class="truncate text-ink-800">{{ m.nome }}</span><span class="tabular-nums font-medium text-ink-900">{{ m.n|intcomma }}</span></span>
+        <span class="fiscal-ranking__barra" aria-hidden="true">{% for p in m.partes %}<span class="fiscal-ranking__parte" data-c="{{ p.c }}" style="width: {{ p.pct|stringformat:'s' }}%; background: var(--color-cat-{{ p.c }})"></span>{% endfor %}</span>
+        <span class="sr-only"> ({% for p in m.partes %}{{ p.rotulo }}: {{ p.n|intcomma }}{% if not forloop.last %}, {% endif %}{% endfor %})</span>
+      </a>
     </li>{% endfor %}</ol>
+    <p class="mt-3 text-xs text-ink-500">Passe o mouse para achar o município no mapa; clique para ver só ele.</p>
     {% else %}<p class="text-sm text-ink-600">Nenhuma obra com estes filtros.</p>{% endif %}
   </c-cartao>
   <c-cartao titulo="Como cada obra é classificada">
