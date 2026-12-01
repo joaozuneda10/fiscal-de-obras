@@ -51,7 +51,6 @@ ATUALIZAR_FICHA_DIAS = 7
 MINIMO_PARALISADAS = 500
 QUEDA_MAXIMA = 0.3  # federais: queda de mais de 30% de uma vez para a coleta, sem marcar ninguém como saído
 
-CABECALHOS_ABAS = {"N° Convênio", "Contratados"}
 RE_ID = re.compile(r"/Detalhes/(\d+)")
 RE_DATA = re.compile(r"(\d{2})/(\d{2})/(\d{4})")
 RE_PCT = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
@@ -144,19 +143,26 @@ def ler_ficha(html):
     return campos
 
 
-def ler_aba(html):
-    """Linhas de uma aba (Convênio, Contrato), ou None quando a resposta não é a grade esperada
-    (página de erro ou de manutenção). Grade sem nenhum registro é válida e devolve []."""
+def ler_aba(html, cabecalho):
+    """Linhas de uma aba, ou None quando a resposta não é a grade esperada (página de erro, de
+    manutenção ou a grade de outra aba). Grade sem nenhum registro é válida e devolve [].
+
+    Cada aba tem um cabeçalho próprio ("N° Convênio" na de convênios, "Contratados" na de
+    contratos): só vale a tabela com esse cabeçalho, e é essa mesma tabela que se lê.
+    """
     sopa = BeautifulSoup(html, "html.parser")
-    # Só vale a grade com os cabeçalhos conhecidos das abas (qualquer outra tabela é página errada),
-    # e é essa mesma tabela que se lê.
-    tem_grade = any(set(_cabecalhos(t)) & CABECALHOS_ABAS for t in sopa.find_all("table"))
+    tem_grade = any(cabecalho in _cabecalhos(t) for t in sopa.find_all("table"))
     if not tem_grade and "nenhum registro" not in sopa.get_text(" ").lower():
         return None
-    return tabela_grid(html, exigir=CABECALHOS_ABAS)
+    return tabela_grid(html, exigir={cabecalho})
 
 
-ler_convenios = ler_contratos = ler_aba
+def ler_convenios(html):
+    return ler_aba(html, "N° Convênio")
+
+
+def ler_contratos(html):
+    return ler_aba(html, "Contratados")
 
 
 def montar_campos(linha, ficha, convenios, contratos):

@@ -74,13 +74,16 @@ class LeituraHTMLTest(TestCase):
         self.assertIn("LINHA JANJÃO", c["descricao"])
 
     def test_aba_so_vale_com_a_grade_esperada(self):
-        self.assertEqual(len(tcepr.ler_aba(amostra("contrato_151634.html"))), 1)
-        self.assertIsNone(tcepr.ler_aba("<html><table><tr><th>Aviso</th></tr></table></html>"))
-        self.assertIsNone(tcepr.ler_aba("<html>Manutenção</html>"))
-        self.assertEqual(tcepr.ler_aba("<html><p>Nenhum registro encontrado</p></html>"), [])
+        self.assertEqual(len(tcepr.ler_contratos(amostra("contrato_151634.html"))), 1)
+        # Grade da outra aba não vale: não pode apagar o convênio guardado.
+        self.assertIsNone(tcepr.ler_convenios(amostra("contrato_151634.html")))
+        self.assertIsNone(tcepr.ler_contratos(amostra("convenio_151634.html")))
+        self.assertIsNone(tcepr.ler_contratos("<html><table><tr><th>Aviso</th></tr></table></html>"))
+        self.assertIsNone(tcepr.ler_contratos("<html>Manutenção</html>"))
+        self.assertEqual(tcepr.ler_convenios("<html><p>Nenhum registro encontrado</p></html>"), [])
         # Tabela de aviso antes da grade: lê a grade, não a primeira tabela.
         com_aviso = "<table><tr><th>Aviso</th></tr></table>" + amostra("contrato_151634.html")
-        self.assertEqual(tcepr.ler_aba(com_aviso)[0]["Contratados"], "MARJON ARTEFATOS DE CONCRETO LTDA (95.404.968/0001-90)")
+        self.assertEqual(tcepr.ler_contratos(com_aviso)[0]["Contratados"], "MARJON ARTEFATOS DE CONCRETO LTDA (95.404.968/0001-90)")
 
     def test_numeros_e_textos(self):
         self.assertEqual(tcepr.numero_br("1.235.500,00"), Decimal("1235500.00"))
