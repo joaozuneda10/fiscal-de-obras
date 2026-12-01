@@ -109,7 +109,7 @@ class SincronizacaoTCEPRTest(TestCase):
                     investimentos_previstos=[{"vl_investimento_previsto": 550999.91}], dt_final_prevista="2027-12-31"),
             # Mesmo município, objeto diferente: não é candidato.
             projeto("CANT2", desc_nome="Reforma da unidade de saúde", investimentos_previstos=[{"vl_investimento_previsto": 550000}]),
-            # Guarapuava: valor muito diferente, duas palavras em comum -> fraco.
+            # Guarapuava: valor muito diferente, duas palavras em comum -> não é forte, não vira par.
             projeto("GUA", desc_nome="Pavimentação poliédrica estrada rural Rio das Pedras", investimentos_previstos=[{"vl_investimento_previsto": 2800000}]),
             # Sertanópolis: convênio citado no texto do Obrasgov.br -> forte, mesmo sem palavras.
             projeto("SER", desc_nome="Barracão", desc_projeto="Contrato de repasse 914310/2021", investimentos_previstos=[{"vl_investimento_previsto": 100}]),
@@ -133,14 +133,15 @@ class SincronizacaoTCEPRTest(TestCase):
         pares = {(v.obra_tcepr_id, v.obra_id): v for v in VinculoTCEPR.objects.all()}
         self.assertEqual(pares[("151634", "CANT")].nivel, "forte")
         self.assertNotIn(("151634", "CANT2"), pares)
-        self.assertEqual(pares[("137034", "GUA")].nivel, "fraco")
+        self.assertNotIn(("137034", "GUA"), pares)
+        self.assertIn("valor difere 0% (limite de 10%) e o objeto tem", pares[("151634", "CANT")].criterio)
         self.assertEqual(pares[("128504", "SER")].nivel, "forte")
-        self.assertIn("914310", pares[("128504", "SER")].criterio)
+        self.assertTrue(pares[("128504", "SER")].criterio.startswith("o nº de convênio ou repasse 914310 aparece nas duas bases"))
         self.assertTrue(all(v.status == "candidato" for v in pares.values()))
 
     def test_segunda_rodada_nao_reconsulta_fichas_e_preserva_decisao(self):
         self.sincronizar()
-        v = VinculoTCEPR.objects.get(obra_tcepr="137034", obra="GUA")
+        v = VinculoTCEPR.objects.get(obra_tcepr="128504", obra="SER")
         v.status = VinculoTCEPR.Status.DESCARTADO
         v.save()
         cliente = PITFalso()
@@ -194,8 +195,8 @@ class SincronizacaoTCEPRTest(TestCase):
 
     def test_gerar_nao_apaga_par_decidido_depois_da_leitura(self):
         self.sincronizar()
-        v = VinculoTCEPR.objects.get(obra_tcepr="137034", obra="GUA")
-        Obra.objects.filter(pk="GUA").update(nome="Outra coisa", descricao="")
+        v = VinculoTCEPR.objects.get(obra_tcepr="151634", obra="CANT")
+        Obra.objects.filter(pk="CANT").update(nome="Outra coisa", descricao="")
         original = VinculoTCEPR.objects.all
 
         def ler_e_decidir():
@@ -220,10 +221,10 @@ class SincronizacaoTCEPRTest(TestCase):
         conf = VinculoTCEPR.objects.get(obra_tcepr="151634", obra="CANT")
         conf.status = VinculoTCEPR.Status.CONFIRMADO
         conf.save()
-        Obra.objects.filter(pk__in=["CANT", "GUA"]).update(nome="Outra coisa", descricao="")
+        Obra.objects.filter(pk__in=["CANT", "SER"]).update(nome="Outra coisa", descricao="", dados_fonte={})
         gerar_pares()
         self.assertTrue(VinculoTCEPR.objects.filter(pk=conf.pk, status="confirmado").exists())
-        self.assertFalse(VinculoTCEPR.objects.filter(obra_tcepr="137034", obra="GUA").exists())
+        self.assertFalse(VinculoTCEPR.objects.filter(obra_tcepr="128504", obra="SER").exists())
 
 
 class TelaTCEPRTest(TestCase):

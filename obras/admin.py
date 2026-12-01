@@ -50,7 +50,7 @@ class VinculoTCEPRAdmin(admin.ModelAdmin):
     """
 
     form = VinculoTCEPRForm
-    list_display = ("municipio", "objeto_pit", "valor_pit", "obra_obrasgov", "valor_obrasgov", "situacao_obrasgov", "nivel", "status")
+    list_display = ("municipio", "objeto_pit", "valor_pit", "obra_obrasgov", "valor_obrasgov", "situacao_obrasgov", "por_que_forte", "status")
     list_filter = ("status", "nivel", ("obra_tcepr__municipio", admin.RelatedOnlyFieldListFilter))
     search_fields = ("obra_tcepr__id_pit", "obra_tcepr__descricao", "obra_tcepr__municipio_nome", "obra__id_projeto", "obra__nome")
     list_select_related = ("obra_tcepr", "obra")
@@ -59,10 +59,10 @@ class VinculoTCEPRAdmin(admin.ModelAdmin):
     fieldsets = (
         ("Obra no TCE-PR (declarada pelo município)", {"fields": ("pit_objeto", "pit_dados", "pit_link")}),
         ("Obra no Obrasgov.br (informada pelo órgão federal)", {"fields": ("obrasgov_nome", "obrasgov_dados", "obrasgov_link")}),
-        ("Por que é candidato", {"fields": ("nivel", "criterio")}),
+        ("Por que é um par forte", {"fields": ("motivo",)}),
         ("Decisão", {"fields": ("status", "observacao", "decidido_por", "decidido_em")}),
     )
-    readonly_fields = ("pit_objeto", "pit_dados", "pit_link", "obrasgov_nome", "obrasgov_dados", "obrasgov_link", "nivel", "criterio", "decidido_por", "decidido_em")
+    readonly_fields = ("pit_objeto", "pit_dados", "pit_link", "obrasgov_nome", "obrasgov_dados", "obrasgov_link", "motivo", "decidido_por", "decidido_em")
 
     def has_add_permission(self, request):
         # Par novo só pelo gerador: assim todo par tem o critério que o justificou.
@@ -92,6 +92,18 @@ class VinculoTCEPRAdmin(admin.ModelAdmin):
         self.message_user(request, f"{n} par(es) descartado(s).", messages.SUCCESS)
 
     # Colunas da lista
+    @admin.display(description="por que é forte")
+    def por_que_forte(self, v):
+        return v.criterio
+
+    @admin.display(description="por que é forte")
+    def motivo(self, v):
+        regra = (
+            "Só se sugerem pares fortes, no mesmo município: nº de convênio ou repasse citado nas duas bases, "
+            "ou valor até 10% diferente com 2 ou mais palavras do objeto em comum."
+        )
+        return format_html("Forte porque {}.<br><small>{}</small>", v.criterio, regra)
+
     @admin.display(description="município", ordering="obra_tcepr__municipio_nome")
     def municipio(self, v):
         return v.obra_tcepr.municipio_nome

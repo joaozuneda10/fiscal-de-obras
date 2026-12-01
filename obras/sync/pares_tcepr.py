@@ -7,11 +7,13 @@ Não há chave comum entre as bases (o Obrasgov.br não tem campo de convênio).
 - nº de convênio ou contrato de repasse do PIT (aba Convênio ou objeto) citado em algum campo do
   registro do Obrasgov.br (só o CIPI traz).
 
-Forte = valor próximo e 2 ou mais palavras, ou convênio citado. Fraco = 2 ou mais palavras, sem
-valor próximo (no máximo 3 por obra do PIT, e só quando ela não tem par forte).
-Medição de 01/12/2026 (188 obras do PIT, com fichas): 34 com par forte (39 pares), 79 só com
-fracos, 75 sem par; numa amostra de 10 fortes, 2 estavam errados (valor próximo e duas palavras
-pouco distintivas, como "agua, sistema"). Por isso nenhum par aparece na tela sem confirmação no admin.
+Só se geram pares fortes: valor próximo e 2 ou mais palavras em comum, ou convênio citado nas duas
+bases. O critério gravado diz qual dessas regras o par cumpriu. Pares fracos (só palavras, valor
+diferente) deixaram de ser gerados por decisão do usuário em 01/12/2026: eram 150 de 189 e quase
+todos obras diferentes.
+Medição de 01/12/2026 (188 obras do PIT, com fichas): 34 com par forte (39 pares), 154 sem par
+forte; numa amostra de 10 fortes, 2 estavam errados (valor próximo e duas palavras pouco
+distintivas, como "agua, sistema"). Por isso nenhum par aparece na tela sem confirmação no admin.
 
 Regra de gravação: par confirmado ou descartado nunca é alterado nem apagado. Candidatos que
 deixam de ser gerados (a fonte mudou) são apagados, porque ninguém decidiu nada sobre eles.
@@ -29,8 +31,6 @@ from .normalizacao import normalizar_nome
 
 TOLERANCIA_VALOR = Decimal("0.10")
 PALAVRAS_FORTE = 2
-# Para obras do PIT sem par forte, quantos fracos mostrar (os de mais palavras em comum).
-MAX_FRACOS = 3
 TAMANHO_MINIMO_PALAVRA = 4
 GENERICAS = set(
     """
@@ -63,32 +63,44 @@ def valor_proximo(a, b):
     return abs(a - b) / max(a, b) <= TOLERANCIA_VALOR
 
 
+def _diferenca(a, b):
+    return abs(a - b) / max(a, b) * 100
+
+
 def avaliar(obra_tcepr, obra, palavras_pit, convenios, numeros_obra):
-    """Nível, critério e pontuação do par, ou None quando não é candidato."""
-    comuns = palavras_pit & palavras(f"{obra.nome} {obra.descricao}")
+    """(nível, critério, pontuação) do par forte, ou None quando o par não é forte.
+
+    O critério é uma oração que diz por que o par é forte, para ler no admin e na tela
+    ("o nº 700106 aparece nas duas bases e ..."), mais os dados que completam a conferência.
+    """
+    comuns = sorted(palavras_pit & palavras(f"{obra.nome} {obra.descricao}"))
     perto = valor_proximo(obra_tcepr.valor, obra.valor_previsto)
     citados = sorted(convenios & numeros_obra)
-    cita_convenio = bool(citados)
-    if not comuns and not cita_convenio:
+    por_valor = perto and len(comuns) >= PALAVRAS_FORTE
+    if not citados and not por_valor:
         return None
-    partes = []
-    if cita_convenio:
-        partes.append(f"nº {', '.join(citados)} citado nas duas bases")
-    if perto:
-        diff = abs(obra_tcepr.valor - obra.valor_previsto) / max(obra_tcepr.valor, obra.valor_previsto) * 100
-        partes.append(f"valor {diff:.0f}% diferente")
-    if comuns:
-        partes.append("palavras em comum: " + ", ".join(sorted(comuns)[:8]))
-    forte = cita_convenio or (perto and len(comuns) >= PALAVRAS_FORTE)
-    pontuacao = len(comuns) + (3 if perto else 0) + (5 if cita_convenio else 0)
-    if not forte and len(comuns) < PALAVRAS_FORTE:
-        # Fraco com uma palavra só ("pavimentação") é ruído: não vira candidato.
-        return None
-    return (VinculoTCEPR.Nivel.FORTE if forte else VinculoTCEPR.Nivel.FRACO), "; ".join(partes)[:300], float(pontuacao)
+    motivos = []
+    if citados:
+        motivos.append(f"o nº de convênio ou repasse {', '.join(citados)} aparece nas duas bases")
+    tem_valores = bool(obra_tcepr.valor and obra.valor_previsto)
+    if por_valor:
+        motivos.append(
+            f"o valor difere {_diferenca(obra_tcepr.valor, obra.valor_previsto):.0f}% (limite de {TOLERANCIA_VALOR:.0%}) "
+            f"e o objeto tem {len(comuns)} palavras em comum (mínimo de {PALAVRAS_FORTE}): {', '.join(comuns[:8])}"
+        )
+    else:
+        # Forte só pelo convênio: o resto também ajuda a conferir, mesmo sem contar para a regra.
+        if tem_valores:
+            motivos.append(f"o valor difere {_diferenca(obra_tcepr.valor, obra.valor_previsto):.0f}%")
+        if comuns:
+            motivos.append(f"palavras em comum: {', '.join(comuns[:8])}")
+    criterio = (motivos[0] + "".join(f"; {m}" for m in motivos[1:]))[:300]
+    pontuacao = len(comuns) + (3 if perto else 0) + (5 if citados else 0)
+    return VinculoTCEPR.Nivel.FORTE, criterio, float(pontuacao)
 
 
 def calcular_pares(obras_tcepr, obras):
-    """Pares candidatos {(id_pit, id_projeto): (nivel, criterio, pontuacao)}. Função pura, sem banco."""
+    """Pares fortes {(id_pit, id_projeto): (nivel, criterio, pontuacao)}. Função pura, sem banco."""
     por_municipio = defaultdict(list)
     for o in obras:
         for cod in o.cods_municipio:
@@ -100,15 +112,10 @@ def calcular_pares(obras_tcepr, obras):
         excluir = set(normalizar_nome(pit.municipio_nome).split())
         palavras_pit = palavras(pit.descricao, excluir)
         convenios = numeros_convenio(pit.numero_convenio, pit.descricao)
-        achados = []
         for o in por_municipio.get(pit.municipio_id, []):
             r = avaliar(pit, o, palavras_pit, convenios, o.numeros)
             if r:
-                achados.append((o.id_projeto, r))
-        fortes = [a for a in achados if a[1][0] == VinculoTCEPR.Nivel.FORTE]
-        escolhidos = fortes or sorted(achados, key=lambda a: -a[1][2])[:MAX_FRACOS]
-        for id_projeto, r in escolhidos:
-            pares[(pit.id_pit, id_projeto)] = r
+                pares[(pit.id_pit, o.id_projeto)] = r
     return pares
 
 
@@ -157,13 +164,11 @@ def gerar_pares():
         for v in alterados:
             VinculoTCEPR.objects.filter(pk=v.pk, status=candidato).update(nivel=v.nivel, criterio=v.criterio, pontuacao=v.pontuacao)
         VinculoTCEPR.objects.filter(pk__in=apagar, status=candidato).delete()
-    com_forte = {k[0] for k, r in pares.items() if r[0] == VinculoTCEPR.Nivel.FORTE}
     com_par = {k[0] for k in pares}
     return {
         "pares_novos": len(novos),
         "pares_atualizados": len(alterados),
         "candidatos_apagados": len(apagar),
-        "obras_pit_com_par_forte": len(com_forte),
-        "obras_pit_so_com_par_fraco": len(com_par - com_forte),
+        "obras_pit_com_par_forte": len(com_par),
         "obras_pit_sem_par": len(pits) - len(com_par),
     }
