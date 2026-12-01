@@ -73,6 +73,12 @@ class LeituraHTMLTest(TestCase):
         self.assertEqual(c["cnpj_contratada"], "95404968000190")
         self.assertIn("LINHA JANJÃO", c["descricao"])
 
+    def test_aba_so_vale_com_a_grade_esperada(self):
+        self.assertEqual(len(tcepr.ler_aba(amostra("contrato_151634.html"))), 1)
+        self.assertIsNone(tcepr.ler_aba("<html><table><tr><th>Aviso</th></tr></table></html>"))
+        self.assertIsNone(tcepr.ler_aba("<html>Manutenção</html>"))
+        self.assertEqual(tcepr.ler_aba("<html><p>Nenhum registro encontrado</p></html>"), [])
+
     def test_numeros_e_textos(self):
         self.assertEqual(tcepr.numero_br("1.235.500,00"), Decimal("1235500.00"))
         self.assertIsNone(tcepr.numero_br(""))

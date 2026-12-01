@@ -51,6 +51,7 @@ ATUALIZAR_FICHA_DIAS = 7
 MINIMO_PARALISADAS = 500
 QUEDA_MAXIMA = 0.3  # federais: queda de mais de 30% de uma vez para a coleta, sem marcar ninguém como saído
 
+CABECALHOS_ABAS = {"N° Convênio", "Contratados"}
 RE_ID = re.compile(r"/Detalhes/(\d+)")
 RE_DATA = re.compile(r"(\d{2})/(\d{2})/(\d{4})")
 RE_PCT = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
@@ -138,7 +139,9 @@ def ler_aba(html):
     """Linhas de uma aba (Convênio, Contrato), ou None quando a resposta não é a grade esperada
     (página de erro ou de manutenção). Grade sem nenhum registro é válida e devolve []."""
     sopa = BeautifulSoup(html, "html.parser")
-    if sopa.find("table") is None and "nenhum registro" not in sopa.get_text(" ").lower():
+    # Só vale a grade com os cabeçalhos conhecidos das abas (qualquer outra tabela é página errada).
+    cabecalhos = {texto(th.get_text(" ")) for th in sopa.find_all("th")}
+    if not cabecalhos & CABECALHOS_ABAS and "nenhum registro" not in sopa.get_text(" ").lower():
         return None
     return tabela_grid(html)
 

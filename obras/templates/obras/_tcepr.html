@@ -14,7 +14,7 @@
     {% if p.numero_convenio %}<div><dt class="inline font-medium">Convênio:</dt> <dd class="inline">{{ p.numero_convenio }}</dd></div>{% endif %}
     {% if p.contratada %}<div class="sm:col-span-2"><dt class="inline font-medium">Contratada:</dt> <dd class="inline">{{ p.contratada }}</dd></div>{% endif %}
   </dl>
-  <p class="mt-2">As duas bases não têm código em comum. A ligação foi sugerida por município, valor e objeto e conferida à mão{% if v.decidido_por %} por {{ v.decidido_por.get_full_name|default:v.decidido_por.username }}{% endif %}{% if v.decidido_em %} em {{ v.decidido_em|date:"d/m/Y" }}{% endif %}.{% if v.observacao %} Observação: {{ v.observacao }}{% endif %}</p>
+  <p class="mt-2">As duas bases não têm código em comum. A ligação foi sugerida por município, valor e objeto e conferida à mão{% if v.decidido_por.get_full_name %} por {{ v.decidido_por.get_full_name }}{% endif %}{% if v.decidido_em %} em {{ v.decidido_em|date:"d/m/Y" }}{% endif %}.{% if v.observacao %} Observação: {{ v.observacao }}{% endif %}</p>
   <p class="mt-2"><a href="{{ p.url_detalhe }}" target="_blank" rel="noopener" class="font-medium underline underline-offset-2">Ver a ficha da obra no PIT do TCE-PR</a></p>
 </c-ui.alert>
 {% else %}
