@@ -9,8 +9,9 @@ Não há chave comum entre as bases (o Obrasgov.br não tem campo de convênio).
 
 Forte = valor próximo e 2 ou mais palavras, ou convênio citado. Fraco = 2 ou mais palavras, sem
 valor próximo (no máximo 3 por obra do PIT, e só quando ela não tem par forte).
-Medição de 30/11/2026: 47 fortes, 119 fracos, 22 sem par; numa amostra de 15 fortes, 2 estavam
-errados. Por isso nenhum par aparece na tela sem confirmação no admin.
+Medição de 01/12/2026 (188 obras do PIT, com fichas): 34 com par forte (39 pares), 79 só com
+fracos, 75 sem par; numa amostra de 10 fortes, 2 estavam errados (valor próximo e duas palavras
+pouco distintivas, como "agua, sistema"). Por isso nenhum par aparece na tela sem confirmação no admin.
 
 Regra de gravação: par confirmado ou descartado nunca é alterado nem apagado. Candidatos que
 deixam de ser gerados (a fonte mudou) são apagados, porque ninguém decidiu nada sobre eles.
