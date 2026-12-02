@@ -67,9 +67,9 @@ def link_tcu(valor):
         return ""
     try:
         u = urlsplit(texto)
-    except ValueError:
-        return ""
-    if u.scheme != "https" or u.username is not None or u.password is not None or u.port is not None:
+        if u.scheme != "https" or u.username is not None or u.password is not None or u.port is not None:
+            return ""
+    except ValueError:  # u.port lança ValueError em ":abc" ou ":99999"
         return ""
     return u.geturl() if (u.hostname or "") in HOSTS_TCU else ""
 
