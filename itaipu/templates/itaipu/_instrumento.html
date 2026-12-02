@@ -8,7 +8,7 @@
     <span class="rounded-full border border-ink-300 px-2 py-0.5 font-medium text-ink-700">{{ i.get_destino_display }}{% if i.municipio %}: {{ i.municipio.nome }}{% endif %}</span>
   </p>
   <h3 class="text-sm font-medium text-ink-900"><a href="{% url 'itaipu:detalhe' i.conjunto i.numero %}" class="hover:underline">{{ i.beneficiario|default:"(beneficiário não informado)"|truncatechars:140 }}</a></h3>
-  <p class="text-sm text-ink-700">{{ i.objeto|truncatechars:220 }}</p>
+  <p class="text-sm text-ink-700 wrap-anywhere">{{ i.objeto|truncatechars:220 }}</p>
   <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs text-ink-600">
     {% if i.soma %}
       <dt>{% if i.base_valor == "total" %}Valor total{% elif i.conjunto == "patrocinio" %}Valor{% else %}Valor da Itaipu{% endif %}</dt>

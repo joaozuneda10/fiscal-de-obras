@@ -6,7 +6,8 @@ objeto, sempre com a evidência (onde, trecho, regra), na ordem abaixo; a primei
 1. Beneficiário é prefeitura ("Município de X", "Prefeitura Municipal de X"): X, se for do PR
    (aceita erro de grafia leve); nome que só lembra um do PR fica sem local; senão, fora do Paraná.
 2. O texto cita outro estado, obra da COP 30 ou "município de X" com X fora do PR: fora do Paraná.
-2b. Tabela de entidades (cadastro manual no admin), se a entidade abre o nome do beneficiário.
+2b. Tabela de entidades (cadastro manual no admin), se a entidade está no nome do beneficiário
+    e ele não é uma lista de entidades (com "+" ou "/").
 3. Beneficiário é o Estado do PR, secretaria de estado ou órgão estadual: Estado do Paraná (com o
    município, se o objeto citar um só).
 4. Exatamente um município do PR no beneficiário; depois, no objeto.
@@ -115,8 +116,9 @@ class _Indice:
             if not m:
                 continue
             resto = original[m.end() :].lstrip()
-            # "Palmeira das Missões" não é Palmeira: depois do nome tem de vir fim, pontuação ou "PR".
-            if not resto or not resto[0].isalpha() or re.match(r"(pr|paran[aá])\b", resto, re.I):
+            # "Palmeira das Missões" e "Santa Helena de Goiás" não são do PR: o nome não pode seguir
+            # com "de/do/da…". "Cascavel - Secretaria…" e "Foz do Iguaçu e região" valem.
+            if not re.match(r"(de|do|da|dos|das)\b", resto, re.I):
                 exatos.append((m.end() - m.start(), cod))
         if exatos:
             return max(exatos)[1], "exato"
@@ -127,6 +129,17 @@ class _Indice:
         melhor = max(((difflib.SequenceMatcher(None, nome, n).ratio(), n) for n in self.municipios), default=(0, ""))
         if melhor[0] >= GRAFIA_MINIMA and len(melhor[1].split()) == len(nome.split()):
             return self.municipios[melhor[1]], "aproximado"
+        juntos = {nome.replace(" ", ""), normalizar(trecho).replace(" ", "")}
+        mesmo = [n for n in self.municipios if n.replace(" ", "") in juntos]  # "TR~ES BARRAS DO PARANÁ"
+        if len(mesmo) == 1:
+            return self.municipios[mesmo[0]], "aproximado"
+        # Nome cortado pela coluna do PDF ("SANTA TEREZINHA - PR", "TRÊS BARRAS DO PA"): vale se só um
+        # nome do PR começa assim e o corte caiu no meio de uma palavra ou o texto diz que é do PR.
+        comeca = [n for n in self.municipios if n.startswith(nome) and n != nome]
+        if len(comeca) == 1 and len(nome) >= 5:
+            no_meio = not comeca[0].startswith(nome + " ")
+            if no_meio or _MARCA_PR.search(norm[ini:]):
+                return self.municipios[comeca[0]], "cortado"
         # Nome maior que contém um do PR inteiro ("Nova Alvorada do Sul", "Palmeira das Missões",
         # "Santa Helena de Goiás") é outro município, de fora.
         if any(n != nome and re.search(rf"(?<![a-z]){re.escape(n)}(?![a-z])", nome) for n in self.municipios):
@@ -156,7 +169,8 @@ def classificar(beneficiario, objeto, municipios, entidades):
         cod, como = indice.prefeitura(nb, beneficiario, m.start(1))
         trecho = _trecho(beneficiario, m.start(1), m.end(1))
         if cod and not _OUTRO_ESTADO.search(nb):
-            return Local("municipio_pr", cod, "conveniado", trecho, "prefeitura (nome aproximado)" if como == "aproximado" else "prefeitura")
+            regra = {"aproximado": "prefeitura (nome aproximado)", "cortado": "prefeitura (nome cortado no PDF)"}.get(como, "prefeitura")
+            return Local("municipio_pr", cod, "conveniado", trecho, regra)
         if como == "parecido" or (not cod and _MARCA_PR.search(nb[m.start(1) :])):
             return Local("sem_local", None, "conveniado", trecho, "prefeitura com nome não reconhecido: conferir")
         return Local("fora_pr", None, "conveniado", trecho, "prefeitura de município que não é do PR")
@@ -177,11 +191,11 @@ def classificar(beneficiario, objeto, municipios, entidades):
             if cod is None and como is None:
                 return Local("fora_pr", None, onde, _trecho(original, m.start(), m.end()), "cita município que não é do PR")
 
-    # 2b. Tabela de entidades (admin): a entidade tem de abrir o nome do beneficiário, e o
-    # beneficiário não pode ser uma lista de entidades ("FPTI + SANEPAR", "BELÉM / FADESP / FPTI").
+    # 2b. Tabela de entidades (admin): a entidade aparece no nome do beneficiário, que não pode ser
+    # uma lista de entidades ("FPTI + SANEPAR", "BELÉM / FADESP / FPTI").
     nb_c = _compacto(nb)
     if not re.search(r"\+|/", beneficiario):
-        casos = [k for k in entidades if re.match(rf"{re.escape(k)}(?![a-z0-9])", nb_c)]
+        casos = [k for k in entidades if re.search(rf"(?<![a-z0-9]){re.escape(k)}(?![a-z0-9])", nb_c)]
         if casos:
             destino, cod = entidades[max(casos, key=len)]
             return Local(destino, cod, "conveniado", " ".join(beneficiario.split())[:200], "tabela de entidades")

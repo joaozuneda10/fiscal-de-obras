@@ -4,7 +4,7 @@
   <tbody class="divide-y divide-ink-100">
     {% for i in itens %}
     <tr class="align-top">
-      <td class="px-4 py-2.5">
+      <td class="px-4 py-2.5 wrap-anywhere">
         <a href="{% url 'itaipu:detalhe' i.conjunto i.numero %}" class="font-medium text-ink-900 hover:underline">{{ i.beneficiario|default:"(não informado)"|truncatechars:70 }}</a>
         <p class="text-xs text-ink-500">{{ i.objeto|truncatechars:110 }} · {{ i.mes|stringformat:"02d" }}/{{ i.ano|unlocalize }}</p>
       </td>
