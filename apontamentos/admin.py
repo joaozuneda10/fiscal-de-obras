@@ -23,6 +23,9 @@ class ApontamentoAdmin(admin.ModelAdmin):
 
 @admin.register(Coleta)
 class ColetaAdmin(admin.ModelAdmin):
+    """Só consulta: o histórico das coletas é trilha de auditoria, e `publicar` decide quem
+    publica pela existência de uma coleta mais nova. Apagar uma delas mudaria essa decisão."""
+
     list_display = ("pk", "fonte", "status", "iniciada_em", "concluida_em")
     list_filter = ("fonte", "status")
 
@@ -30,4 +33,7 @@ class ColetaAdmin(admin.ModelAdmin):
         return False
 
     def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
         return False
