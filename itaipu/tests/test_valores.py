@@ -50,6 +50,15 @@ class LerValorTest(SimpleTestCase):
         self.assertEqual(ler_valor(None), Valor("vazio", None, None, None))
 
 
+class SinalTest(SimpleTestCase):
+    def test_valor_negativo_e_ambiguo(self):
+        for texto in ("R$ -1.000,00", "-R$ 1.000,00", "De R$ 1.000,00 Para R$ -500,00"):
+            with self.subTest(texto=texto):
+                self.assertEqual(ler_valor(texto).status, "ambiguo")
+        self.assertEqual(ler_valor_patrocinio("- R$ 1.000,00")[0].status, "ambiguo")
+        self.assertEqual(ler_valor_patrocinio("JUF R$ 60.000,00")[0].valor, D("60000.00"))
+
+
 class PatrocinioTest(SimpleTestCase):
     def test_letras_vazadas_antes_do_valor(self):
         self.assertEqual(ler_valor_patrocinio("JUF R$ 60.000,00"), (Valor("valor", D("60000.00"), None, None), True))

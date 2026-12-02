@@ -50,8 +50,10 @@ ALERTA_NUMERO_REPETIDO = (
     "o PDF usa este número para instrumentos de beneficiários diferentes; cada um ficou separado, "
     "com sufixo “-2”, “-3”… depois do número"
 )
-# Grafias do mesmo beneficiário em meses diferentes ("…DE FOZ" e "…DE FOZ DO IGUAÇU.") não separam.
-MESMO_BENEFICIARIO = 0.85
+ALERTA_ADITAMENTO_OUTRO_BENEFICIARIO = "há aditamento com beneficiário diferente do original: conferir no PDF"
+# Grafias do mesmo beneficiário ("…DE FOZ" e "…DE FOZ DO IGUAÇU.", "AMIGOS"/"AMIGO") não separam: um
+# nome estende o outro, ou têm as mesmas palavras com no máximo erros de digitação em cada uma.
+MESMA_PALAVRA = 0.8
 
 
 def categoria(conjunto, tipo):
@@ -139,8 +141,12 @@ def _guardar(conteudo, sha):
     pasta = settings.ITAIPU_PDF_DIR
     pasta.mkdir(parents=True, exist_ok=True)
     caminho = pasta / f"{sha}.pdf"
-    if not caminho.exists():
-        caminho.write_bytes(conteudo)
+    # Grava num temporário e troca de uma vez: uma escrita interrompida nunca fica no nome final. Um
+    # arquivo que já está lá mas não bate com o hash (resto de versão antiga) é regravado.
+    if not caminho.exists() or hashlib.sha256(caminho.read_bytes()).hexdigest() != sha:
+        temporario = caminho.with_suffix(".tmp")
+        temporario.write_bytes(conteudo)
+        temporario.replace(caminho)
     return caminho.name
 
 
@@ -216,7 +222,9 @@ def _mesmo_beneficiario(a, b):
     a, b = normalizar_nome(a), normalizar_nome(b)
     if a == b or a.startswith(b + " ") or b.startswith(a + " "):
         return True
-    return difflib.SequenceMatcher(None, a, b).ratio() >= MESMO_BENEFICIARIO
+    pa, pb = a.split(), b.split()
+    # Palavra a palavra: "APAE DE CASCAVEL" e "APAE DE CORBÉLIA" são diferentes, por mais que o resto bata.
+    return len(pa) == len(pb) and all(x == y or difflib.SequenceMatcher(None, x, y).ratio() >= MESMA_PALAVRA for x, y in zip(pa, pb))
 
 
 def _separar(lista):
@@ -229,6 +237,8 @@ def _separar(lista):
         if p.categoria == Publicacao.Categoria.ORIGINAL and not any(_mesmo_beneficiario(p.beneficiario, b) for b, _ in grupos):
             grupos.append((p.beneficiario, []))
     if len(grupos) <= 1:
+        # Com um original só, tudo fica junto (o aditamento costuma abreviar o nome: "FPTI-BR"); o que
+        # não bater com o beneficiário do original ganha alerta para conferir.
         return [lista]
     orfas = []
     for p in lista:
@@ -288,6 +298,11 @@ def consolidar():
             alertas.append(ALERTA_REPUBLICADO)
         if repetido:
             alertas.append(ALERTA_NUMERO_REPETIDO)
+        elif originais and any(
+            p.categoria != Publicacao.Categoria.ORIGINAL and p.beneficiario and not _mesmo_beneficiario(p.beneficiario, primeira.beneficiario)
+            for p in lista
+        ):
+            alertas.append(ALERTA_ADITAMENTO_OUTRO_BENEFICIARIO)
         for p in lista:
             if (p is primeira and originais) or p.categoria not in (Publicacao.Categoria.ADITAMENTO, Publicacao.Categoria.ENCERRAMENTO):
                 continue

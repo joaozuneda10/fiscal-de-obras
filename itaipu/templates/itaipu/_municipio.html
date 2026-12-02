@@ -2,7 +2,7 @@
 <div class="space-y-1">
   <div class="flex items-start justify-between gap-2">
     <h2 class="text-lg font-semibold text-ink-900">{{ municipio.nome }}</h2>
-    <a href="{% url 'itaipu:lista' %}?municipio={{ municipio.pk|unlocalize }}" class="shrink-0 text-sm font-medium text-ink-700 underline underline-offset-2">Ver em lista</a>
+    <a href="{% url 'itaipu:lista' %}{% querystring municipio=municipio.pk page=None %}" class="shrink-0 text-sm font-medium text-ink-700 underline underline-offset-2">Ver em lista</a>
   </div>
   <p class="text-sm text-ink-600"><strong class="text-ink-900">{{ totais.convenios|reais_curto }}</strong> em {{ totais.n_convenios }} convênio{{ totais.n_convenios|pluralize }} e {{ totais.patrocinios|reais_curto }} em {{ totais.n_patrocinios }} patrocínio{{ totais.n_patrocinios|pluralize }}{% if f.ano or f.conjunto or f.q %} com os filtros escolhidos{% endif %}.</p>
 </div>
@@ -14,5 +14,5 @@
 </section>
 {% endif %}
 {% if itens %}<div class="divide-y divide-ink-200">{% for i in itens|slice:":30" %}{% include "itaipu/_instrumento.html" %}{% endfor %}</div>
-{% if itens|length > 30 %}<p class="pt-2 text-sm"><a href="{% url 'itaipu:lista' %}?municipio={{ municipio.pk|unlocalize }}&amp;ordem=valor" class="font-medium text-ink-900 underline underline-offset-2">Ver os {{ itens|length }} na lista</a></p>{% endif %}
+{% if itens|length > 30 %}<p class="pt-2 text-sm"><a href="{% url 'itaipu:lista' %}{% querystring municipio=municipio.pk page=None ordem='valor' %}" class="font-medium text-ink-900 underline underline-offset-2">Ver os {{ itens|length }} na lista</a></p>{% endif %}
 {% else %}<p class="py-4 text-sm text-ink-600">Nenhum convênio ou patrocínio aqui com estes filtros.</p>{% endif %}

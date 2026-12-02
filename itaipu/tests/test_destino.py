@@ -49,6 +49,12 @@ class DestinoTest(SimpleTestCase):
         self.assertEqual(c("MUNICÍPIO DE CASCAVEL SECRETARIA MUNICIPAL DE SAÚDE").cod_ibge, 4104808)
         self.assertNotEqual(c("APAE", "Atendimento no município de Foz do Iguaçu e região").destino, "fora_pr")
 
+    def test_sigla_de_outro_estado_depois_do_nome(self):
+        for texto in ("MUNICÍPIO DE CASCAVEL - CE", "MUNICÍPIO DE CASCAVEL/CE", "MUNICÍPIO DE PALMAS - TO"):
+            with self.subTest(texto=texto):
+                self.assertEqual(c(texto).destino, "fora_pr")
+        self.assertEqual(c("MUNICÍPIO DE CASCAVEL - PR").cod_ibge, 4104808)
+
     def test_prefeitura_de_fora(self):
         for texto in ("MUNICIPIO DE BELEM", "MUNICÍPIO DE MUNDO NOVO",
                       "MUNICIPIO DE PONTA PORA. / SECRETARIA DE ESTADO DA CIDADANIA DO MATO GROSSO DO SUL.",

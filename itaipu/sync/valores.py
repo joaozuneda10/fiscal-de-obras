@@ -24,6 +24,7 @@ _ESPACO_NO_NUMERO = re.compile(r"(?<=[\d.,])\s+(?=[\d.,])")
 # 1.234.567,89 ou 1234567,89; não pode estar colado a outro dígito ou separador seguido de dígito.
 _VALOR = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}(?![\d]|[.,]\d)")
 _DE_PARTIDO = re.compile(r"\bD\s+e\b")  # "D e/Para" (espaço espúrio do PDF)
+_NEGATIVO = re.compile(r"-\s*(?:R\s*\$\s*)?\d")  # sinal de menos: nunca vira valor positivo
 _DOLAR = re.compile(r"U\s*S?\s*\$|d[oó]lar", re.I)
 VAZIO = Valor("vazio", None, None, None)
 SEM_VALOR = Valor("sem_valor", None, None, None)
@@ -41,7 +42,7 @@ def ler_valor(texto):
         return VAZIO
     if not re.search(r"\d", bruto):
         return SEM_VALOR
-    if _DOLAR.search(bruto):
+    if _DOLAR.search(bruto) or _NEGATIVO.search(bruto):
         return AMBIGUO
     limpo = _ESPACO_NO_NUMERO.sub("", _DE_PARTIDO.sub("De", bruto))
     achados = list(_VALOR.finditer(limpo))
@@ -67,7 +68,7 @@ def ler_valor(texto):
 
 
 # "JUF R$ 60.000,00": letras da coluna vizinha (patrocinada) vazadas antes do valor, no PDF de patrocínios.
-_VAZADO = re.compile(r"^[A-ZÀ-Ü/\-. ]{1,6}\s*(R\s*\$\s*[\d.,\s]+)$")
+_VAZADO = re.compile(r"^[A-ZÀ-Ü/. ]{1,6}\s*(R\s*\$\s*[\d.,\s]+)$")
 
 
 def ler_valor_patrocinio(texto):

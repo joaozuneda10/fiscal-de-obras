@@ -159,6 +159,9 @@ class EntidadeLocal(models.Model):
     def clean(self):
         from django.core.exceptions import ValidationError
 
+        repetido = EntidadeLocal.objects.filter(nome_normalizado=normalizar_nome(self.nome_exibicao)).exclude(pk=self.pk)
+        if repetido.exists():
+            raise ValidationError({"nome_exibicao": f"Já existe uma entidade com este nome: {repetido.first().nome_exibicao}."})
         if self.destino == Destino.MUNICIPIO_PR and not self.municipio_id:
             raise ValidationError({"municipio": "Informe o município."})
         if self.destino != Destino.MUNICIPIO_PR and self.municipio_id:

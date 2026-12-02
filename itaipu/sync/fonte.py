@@ -104,6 +104,8 @@ def baixar(url):
         try:
             pedido = urllib.request.Request(alvo, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(pedido, timeout=60) as r:
+                if not r.geturl().startswith(BASE):
+                    raise ErroFonte(f"{url} redirecionou para fora do site da Itaipu ({r.geturl()}); não baixado.")
                 corpo = r.read()
             time.sleep(INTERVALO)
             return corpo

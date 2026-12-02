@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static humanize obras_formato %}
+{% load static humanize obras_formato l10n %}
 {% block title %}Mapa da Itaipu{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'obras/vendor/maplibre/maplibre-gl.css' %}">
@@ -16,7 +16,7 @@
 {% include "itaipu/_filtros.html" %}
 <p class="text-sm text-ink-600">
   {% for d in por_destino %}{% if d.destino == "municipio_pr" %}<strong class="text-ink-900 tabular-nums">{{ d.valor|reais_curto }}</strong> em {{ d.n|intcomma }} convênio{{ d.n|pluralize }} com município do PR no mapa.{% endif %}{% endfor %}
-  {% for d in por_destino %}{% if d.destino != "municipio_pr" and d.n %} <a class="underline underline-offset-2" href="{% url 'itaipu:lista' %}?destino={{ d.destino }}&conjunto=convenio&ordem=valor">{{ d.rotulo }}: {{ d.valor|reais_curto }}</a>{% if not forloop.last %};{% endif %}{% endif %}{% endfor %}
+  {% for d in por_destino %}{% if d.destino != "municipio_pr" and d.n %} <a class="underline underline-offset-2" href="{% url 'itaipu:lista' %}?destino={{ d.destino }}&amp;conjunto=convenio&amp;ordem=valor{% if f.ano %}&amp;ano={{ f.ano|unlocalize }}{% endif %}{% if f.q %}&amp;q={{ f.q|urlencode }}{% endif %}">{{ d.rotulo }}: {{ d.valor|reais_curto }}</a>{% if not forloop.last %};{% endif %}{% endif %}{% endfor %}
 </p>
 <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_28rem]">
   <div class="space-y-3">

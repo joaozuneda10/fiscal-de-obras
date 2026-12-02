@@ -30,3 +30,14 @@ class SemearEntidadesTest(TestCase):
         call_command("semear_entidades_itaipu", stdout=open("/dev/null", "w"))
         self.assertEqual(EntidadeLocal.objects.count(), n)
         self.assertTrue(EntidadeLocal.objects.filter(nome_normalizado="fpti", incluido_por__startswith="carga inicial").exists())
+
+
+class NomeRepetidoTest(TestCase):
+    def test_nome_que_normaliza_igual_e_recusado_no_formulario(self):
+        from django.core.exceptions import ValidationError
+
+        EntidadeLocal.objects.create(nome_exibicao="FPTI-BR", destino=Destino.FORA_PR)
+        with self.assertRaises(ValidationError):
+            EntidadeLocal(nome_exibicao="FPTI BR", destino=Destino.FORA_PR).full_clean()
+        e = EntidadeLocal.objects.get()
+        e.full_clean()  # editar a mesma entidade continua valendo

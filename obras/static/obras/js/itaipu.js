@@ -85,11 +85,30 @@ async function abrirPainel(cod, nome) {
     painel.innerHTML = `<p class="text-sm text-ink-600">Não foi possível carregar ${nome || "o município"}. Veja na <a class="underline" href="${dados.url_lista}?municipio=${cod}">lista</a>.</p>`;
   }
   if (selecionado !== null) mapa.setFeatureState({ source: "itaipu", id: selecionado }, { selecionado: false });
-  selecionado = Number(cod);
-  mapa.setFeatureState({ source: "itaipu", id: selecionado }, { selecionado: true });
+  // Município sem círculo neste recorte (ex.: nada no ano escolhido) abre o painel sem destaque.
+  selecionado = dados.municipios[cod] ? Number(cod) : null;
+  if (selecionado !== null) mapa.setFeatureState({ source: "itaipu", id: selecionado }, { selecionado: true });
   const busca = new URL(location.href);
   busca.searchParams.set("municipio", cod);
   history.replaceState(null, "", busca);
+  manterMunicipioNosFiltros(cod);
+}
+
+// Os filtros vêm prontos do servidor com o município da carga da página; acompanham o clique.
+function manterMunicipioNosFiltros(cod) {
+  for (const form of document.querySelectorAll('form[role="search"]')) {
+    let campo = form.querySelector('input[type="hidden"][name="municipio"]');
+    if (!campo) {
+      campo = Object.assign(document.createElement("input"), { type: "hidden", name: "municipio" });
+      form.prepend(campo);
+    }
+    campo.value = cod;
+  }
+  for (const a of document.querySelectorAll('nav[aria-label="Filtrar por tipo e destino"] a[href]')) {
+    const alvo = new URL(a.href, location.href);
+    alvo.searchParams.set("municipio", cod);
+    a.href = alvo.pathname + alvo.search;
+  }
 }
 
 function adicionarCamadas(malha) {
@@ -152,7 +171,7 @@ async function iniciar() {
     mapa.off("error", estiloRecusado);
     adicionarCamadas(malha);
     ligarEventos();
-    if (dados.aberto && dados.municipios[dados.aberto]) abrirPainel(dados.aberto, dados.municipios[dados.aberto].nome);
+    if (dados.aberto) abrirPainel(dados.aberto, dados.municipios[dados.aberto]?.nome);
   });
   new ResizeObserver(() => mapa.resize()).observe(el);
 }

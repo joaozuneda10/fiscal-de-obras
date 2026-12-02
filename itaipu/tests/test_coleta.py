@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 
 from itaipu.models import Arquivo, Coleta, Conjunto, Instrumento, Publicacao
 from itaipu.sync.coleta import (
-    ALERTA_ADITAMENTO_SEM_DE_PARA, ALERTA_NUMERO_REPETIDO, ALERTA_REPUBLICADO, ALERTA_RESCINDIDO, ALERTA_SEM_ORIGINAL, ALERTA_VALOR_TOTAL, consolidar, sincronizar_itaipu,
+    ALERTA_ADITAMENTO_OUTRO_BENEFICIARIO, ALERTA_ADITAMENTO_SEM_DE_PARA, ALERTA_NUMERO_REPETIDO, ALERTA_REPUBLICADO, ALERTA_RESCINDIDO, ALERTA_SEM_ORIGINAL, ALERTA_VALOR_TOTAL, consolidar, sincronizar_itaipu,
 )
 from itaipu.sync.fonte import listar_pdfs
 from obras.models import Municipio
@@ -285,6 +285,22 @@ class ConsolidarTest(TestCase):
         self.assertEqual(i.valor_atual, D("1200.00"))
         self.assertEqual(Publicacao.objects.get(tipo="Termo de Rerratificação").categoria, "aditamento")
 
+    def test_nomes_parecidos_de_municipios_diferentes_nao_se_juntam(self):
+        self.pub(2024, 3, "4800000020", "original", {"itaipu": self.v("valor", "100.00")}, linha=1,
+                 beneficiario="ASSOCIAÇÃO DE PAIS E AMIGOS DOS EXCEPCIONAIS DE CASCAVEL")
+        self.pub(2024, 3, "4800000020", "original", {"itaipu": self.v("valor", "200.00")}, linha=2,
+                 beneficiario="ASSOCIAÇÃO DE PAIS E AMIGOS DOS EXCEPCIONAIS DE CORBÉLIA")
+        consolidar()
+        self.assertEqual({i.numero: i.valor_atual for i in Instrumento.objects.all()},
+                         {"4800000020": D("100.00"), "4800000020-2": D("200.00")})
+
+    def test_aditamento_de_outro_beneficiario_com_um_original_fica_com_alerta(self):
+        self.pub(2024, 3, "4800000021", "original", {"itaipu": self.v("valor", "100.00")}, beneficiario="MUNICÍPIO DE CASCAVEL")
+        self.pub(2024, 9, "4800000021", "aditamento", {"itaipu": self.v("de_para", "900.00", "100.00", "900.00")}, beneficiario="MUNICÍPIO DE IBEMA")
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertIn(ALERTA_ADITAMENTO_OUTRO_BENEFICIARIO, i.alertas)
+
     def test_valor_ilegivel(self):
         self.pub(2024, 1, "4500000006", "original", {"itaipu": self.v("ambiguo")})
         consolidar()
@@ -301,3 +317,52 @@ class BaixarTest(TestCase):
             "https://www.itaipu.gov.br/sites/default/files/u93/Conv%C3%AAnios%20-%20Julho%202022.pdf",
         )
         self.assertEqual(url_segura("https://www.itaipu.gov.br/a%20b.pdf"), "https://www.itaipu.gov.br/a%20b.pdf")
+
+    def test_redirecionamento_para_fora_do_site_e_recusado(self):
+        from unittest import mock
+
+        from itaipu.sync import fonte
+        from obras.sync.cliente import ErroFonte
+
+        class Resposta:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def geturl(self):
+                return "https://outro.site/x.pdf"
+
+            def read(self):
+                return b"%PDF"
+
+        with mock.patch.object(fonte.urllib.request, "urlopen", return_value=Resposta()), mock.patch.object(fonte.time, "sleep"):
+            with self.assertRaises(ErroFonte):
+                fonte.baixar("https://www.itaipu.gov.br/a.pdf")
+
+
+class GuardarTest(TestCase):
+    def test_arquivo_parcial_e_reescrito(self):
+        import hashlib
+
+        from itaipu.sync.coleta import _guardar
+
+        pasta = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, pasta)
+        conteudo = b"%PDF-1.4 completo"
+        sha = hashlib.sha256(conteudo).hexdigest()
+        (pasta / f"{sha}.pdf").write_bytes(b"%PDF-1.4 cor")  # escrita interrompida numa coleta anterior
+        with override_settings(ITAIPU_PDF_DIR=pasta):
+            _guardar(conteudo, sha)
+        self.assertEqual((pasta / f"{sha}.pdf").read_bytes(), conteudo)
+        self.assertEqual(list(pasta.glob("*.tmp")), [])
+
+
+class DestravarTest(TestCase):
+    def test_coleta_interrompida_pode_ser_liberada(self):
+        from django.core.management import call_command
+
+        Coleta.objects.create()
+        call_command("sync_itaipu", "--liberar-travada", stdout=open("/dev/null", "w"))
+        self.assertEqual(Coleta.objects.get().status, Coleta.Status.FALHA)

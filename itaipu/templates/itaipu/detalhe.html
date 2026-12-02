@@ -7,7 +7,7 @@
 {% block actions %}<c-ui.button href="{% url 'itaipu:lista' %}" class="inline-flex! items-center gap-2"><c-icone nome="list" class="size-4" />Lista</c-ui.button>{% endblock %}
 {% block content %}
 <section class="grid gap-3 sm:grid-cols-3" aria-label="Resumo">
-  <c-kpi rotulo="{% if i.base_valor == 'total' %}Valor total{% elif i.conjunto == 'patrocinio' %}Valor{% else %}Valor da Itaipu{% endif %}" valor="{% if i.valor_atual is not None %}{{ i.valor_atual|reais }}{% else %}Ilegível{% endif %}" meta="{% if i.valor_original is not None and i.valor_original != i.valor_atual %}Original: {{ i.valor_original|reais }}{% elif not i.soma %}Não soma nos totais{% else %}Sem aditamento de valor no período{% endif %}" />
+  <c-kpi rotulo="{% if i.base_valor == 'total' %}Valor total{% elif i.conjunto == 'patrocinio' %}Valor{% else %}Valor da Itaipu{% endif %}" valor="{% if i.valor_atual is not None %}{{ i.valor_atual|reais }}{% elif i.valor_legivel %}Não informado{% else %}Ilegível{% endif %}" meta="{% if i.valor_original is not None and i.valor_original != i.valor_atual %}Original: {{ i.valor_original|reais }}{% elif not i.soma %}Não soma nos totais{% else %}Sem aditamento de valor no período{% endif %}" />
   <c-kpi rotulo="Destino" valor="{% if i.municipio %}{{ i.municipio.nome }}{% else %}{{ i.get_destino_display }}{% endif %}" meta="{{ i.evidencia.regra|default:'' }}" />
   <c-kpi rotulo="Primeiro relatório" valor="{% if i.ano %}{{ i.mes|stringformat:'02d' }}/{{ i.ano|unlocalize }}{% else %}Fora do período{% endif %}" meta="{{ i.n_publicacoes }} publicaç{{ i.n_publicacoes|pluralize:'ão,ões' }} nos PDFs" />
 </section>

@@ -1,5 +1,8 @@
 from django.core.management.base import BaseCommand, CommandError
 
+from django.utils import timezone
+
+from itaipu.models import Coleta
 from itaipu.sync.coleta import sincronizar_itaipu
 from obras.sync.cliente import ErroFonte
 from obras.sync.servico import DadoIncompleto, SincronizacaoEmAndamento
@@ -11,7 +14,19 @@ class Command(BaseCommand):
         "instrumentos. Rodar no Mac: a nuvem não alcança www.itaipu.gov.br."
     )
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--liberar-travada", action="store_true",
+            help="Marca como falha a coleta que ficou 'executando' (processo interrompido) e sai, sem coletar.",
+        )
+
     def handle(self, *args, **opts):
+        if opts["liberar_travada"]:
+            n = Coleta.objects.filter(status=Coleta.Status.EXECUTANDO).update(
+                status=Coleta.Status.FALHA, erro="Interrompida; liberada à mão com --liberar-travada.", concluida_em=timezone.now()
+            )
+            self.stdout.write(f"{n} coleta(s) travada(s) marcada(s) como falha.")
+            return
         try:
             coleta = sincronizar_itaipu()
         except (ErroFonte, DadoIncompleto, SincronizacaoEmAndamento) as exc:

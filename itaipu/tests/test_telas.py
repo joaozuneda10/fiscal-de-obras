@@ -94,6 +94,20 @@ class TelasTest(TestCase):
         Coleta.objects.update(avisos=["O link de 05/2023 aponta para o mesmo arquivo de 04/2023"])
         self.assertContains(self.client.get(reverse("itaipu:painel")), "O link de 05/2023 aponta")
 
+    def test_links_mantem_os_filtros(self):
+        r = self.client.get(reverse("itaipu:mapa"), {"ano": "2024"})
+        self.assertContains(r, "ano=2024")
+        r = self.client.get(reverse("itaipu:municipio", args=[4108304]), {"ano": "2024", "conjunto": "convenio"})
+        self.assertContains(r, "ano=2024")
+        self.assertContains(r, "conjunto=convenio")
+
+    def test_valor_sem_original_nao_e_ilegivel(self):
+        self.assertContains(self.client.get(reverse("itaipu:detalhe", args=["convenio", "3"])), "Ilegível", count=0)
+        Instrumento.objects.filter(numero="3").update(valor_atual=None, valor_legivel=True)
+        r = self.client.get(reverse("itaipu:detalhe", args=["convenio", "3"]))
+        self.assertNotContains(r, "Ilegível")
+        self.assertContains(r, "Não informado")
+
     def test_filtros_invalidos_ignorados(self):
         r = self.client.get(reverse("itaipu:lista"), {"municipio": "²", "ano": "abc", "destino": "x"})
         self.assertEqual(r.status_code, 200)
