@@ -3,7 +3,7 @@ from datetime import date
 from django.test import TestCase
 from django.urls import reverse
 
-from obras.models import Municipio, Obra
+from obras.models import CasoVerificado, Municipio, Obra
 from obras.sync.servico import sincronizar
 
 from .fixtures import ClienteFalso, geometria, projeto
@@ -111,6 +111,17 @@ class TelasTest(TestCase):
         self.assertEqual(umuarama["v"], {"parada": 289394, "atrasada": 289394, "concluida": 289394})
         self.assertEqual(dados["municipios"]["4106902"]["c"], {"sem_inicio": 1})
         self.assertIsNone(dados["municipio_ativo_cod"])
+
+    def test_obra_com_dois_casos_verificados_conta_o_valor_uma_vez(self):
+        # O filtro "verificado" junta com os casos: duas verificações não podem dobrar o valor.
+        for dia in (1, 2):
+            CasoVerificado.objects.create(obra_id="A", conferido_em=date(2026, 12, dia), conferido_por="Teste",
+                                          resultado=CasoVerificado.Resultado.INCONCLUSIVO, resumo="x")
+        r = self.client.get(reverse("obras:mapa"), {"verificado": "sim"})
+        dados = r.context["dados_mapa"]
+        self.assertEqual(dados["municipios"]["4128104"], {"c": {"parada": 1}, "v": {"parada": 289394}})
+        self.assertEqual(len(dados["pontos"]), 1)
+        self.assertEqual((r.context["ind"]["total"], r.context["ind"]["valor"]), (1, 289394))
 
     def test_mapa_marca_localizacao_aproximada(self):
         Obra.objects.filter(pk="A").update(origem_localizacao=Obra.OrigemLocalizacao.CENTRO_MUNICIPIO)
