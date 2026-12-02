@@ -31,7 +31,7 @@ from django.utils import timezone
 from obras.sync.cliente import ErroFonte
 from obras.sync.servico import DadoIncompleto
 
-from ..gravacao import abrir_coleta, cita_itaipu, cod_municipio, fechar_coleta, gravar, municipios_por_nome
+from ..gravacao import abrir_coleta, cita_itaipu, cod_municipio, fechar_coleta, municipios_por_nome, publicar
 from ..models import Apontamento, Coleta, Fonte, Tipo
 
 log = logging.getLogger(__name__)
@@ -338,7 +338,6 @@ def sincronizar_tcepr(cliente=None, hoje=None, limite=None):
                 sem_municipio.append(linha.get("Municipio", ""))
             itens.append(item)
 
-        totais.update(gravar(coleta, itens, {Tipo.PARALISADA}, hoje))
         totais.update(fichas_consultadas=fichas, chamadas_pit=cliente.chamadas, itaipu=sum(i["itaipu"] for i in itens))
         if problemas["ficha"]:
             avisos.append(f"Ficha sem nome nem objeto em {len(problemas['ficha'])} obra(s) (ex.: {', '.join(problemas['ficha'][:5])}); dados anteriores mantidos.")
@@ -346,8 +345,8 @@ def sincronizar_tcepr(cliente=None, hoje=None, limite=None):
             avisos.append(f"Aba Convênio ou Contrato inválida em {len(problemas['aba'])} obra(s) (ex.: {', '.join(problemas['aba'][:5])}); nova tentativa na próxima rodada.")
         if sem_municipio:
             avisos.append(f"Município não reconhecido em {len(sem_municipio)} obra(s): {', '.join(sorted(set(sem_municipio))[:10])}. Ficam fora do mapa, só na lista.")
+        return publicar(coleta, itens, {Tipo.PARALISADA}, hoje, totais, avisos)
     except Exception as exc:
         fechar_coleta(coleta, Coleta.Status.FALHA, totais, avisos, f"{type(exc).__name__}: {exc}")
         log.exception("Coleta do TCE-PR %s falhou", coleta.pk)
         raise
-    return fechar_coleta(coleta, Coleta.Status.OK, totais, avisos)

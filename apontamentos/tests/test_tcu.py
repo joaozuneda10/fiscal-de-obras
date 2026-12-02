@@ -59,6 +59,14 @@ class LeituraTest(TestCase):
         self.assertEqual(i["tipo"], "inidonea")
         self.assertEqual(i["detalhe"], "Proibida de licitar com a União até 23/01/2031")
 
+    def test_links_so_do_tcu(self):
+        self.assertEqual(tcu.link_tcu("https://conecta-tcu.apps.tcu.gov.br/tvp/1"), "https://conecta-tcu.apps.tcu.gov.br/tvp/1")
+        self.assertEqual(tcu.link_tcu("http://conecta-tcu.apps.tcu.gov.br/tvp/1"), "")
+        self.assertEqual(tcu.link_tcu("https://tcu.gov.br.exemplo.com/x"), "")
+        self.assertEqual(tcu.link_tcu("javascript:alert(1)"), "")
+        i = tcu.ler("contas-irregulares", [registro(linkDeliberacoesProcesso="https://outro.site/x")])[0]
+        self.assertEqual(i["url_extra"], "")
+
     def test_datas(self):
         self.assertEqual(tcu.data_tcu("2011-07-19T00:00:00"), date(2011, 7, 19))
         self.assertEqual(tcu.data_tcu("19/07/2011"), date(2011, 7, 19))
@@ -105,6 +113,22 @@ class ColetaTCUTest(TestCase):
     def test_nenhum_cnpj_de_contas_irregulares_falha(self):
         with self.assertRaises(tcu.DadoIncompleto):
             self.coletar(TCUFalso(contas=[registro(tipo="CPF", numero="111.222.333-96")]))
+        self.assertEqual(Apontamento.objects.count(), 0)
+
+    def test_link_de_fora_falha_sem_gravar(self):
+        with self.assertRaises(tcu.DadoIncompleto):
+            self.coletar(TCUFalso(contas=[registro(linkAcompanhamentoProcesso="https://outro.site/x")]))
+        self.assertEqual(Apontamento.objects.count(), 0)
+
+    def test_coleta_antiga_nao_publica_depois_de_uma_nova(self):
+        from apontamentos.gravacao import abrir_coleta, publicar
+        from obras.sync.servico import SincronizacaoEmAndamento
+
+        velha = abrir_coleta("tcu")
+        Coleta.objects.filter(pk=velha.pk).update(status=Coleta.Status.FALHA)  # a nova só abre se a velha não estiver "em execução"
+        Coleta.objects.create(fonte="tcu")
+        with self.assertRaises(SincronizacaoEmAndamento):
+            publicar(velha, tcu.ler("contas-irregulares", [registro()]), {"contas_irregulares"}, date(2026, 12, 2), {}, [])
         self.assertEqual(Apontamento.objects.count(), 0)
 
     def test_sem_municipio_conhecido_fica_so_na_lista(self):

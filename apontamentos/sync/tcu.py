@@ -15,13 +15,14 @@ import time
 import urllib.error
 import urllib.request
 from datetime import date
+from urllib.parse import urlsplit
 
 from django.utils import timezone
 
 from obras.sync.cliente import ErroFonte
 from obras.sync.servico import DadoIncompleto
 
-from ..gravacao import abrir_coleta, cod_municipio, fechar_coleta, gravar, municipios_por_nome
+from ..gravacao import abrir_coleta, cod_municipio, fechar_coleta, municipios_por_nome, publicar
 from ..models import Coleta, Fonte, Tipo
 
 log = logging.getLogger(__name__)
@@ -52,6 +53,19 @@ def data_tcu(valor):
         return date(a, b, c) if a > 31 else date(c, b, a)
     except ValueError:
         return None
+
+
+# Os links vão para a tela como "fonte oficial": só https e só domínios do TCU.
+HOSTS_TCU = {"conecta-tcu.apps.tcu.gov.br", "contas.tcu.gov.br", "pesquisa.apps.tcu.gov.br", "portal.tcu.gov.br"}
+
+
+def link_tcu(valor):
+    """O link, se for https num domínio do TCU; senão ""."""
+    try:
+        u = urlsplit(str(valor or "").strip())
+    except ValueError:
+        return ""
+    return u.geturl() if u.scheme == "https" and (u.hostname or "") in HOSTS_TCU else ""
 
 
 def so_digitos(valor):
@@ -91,8 +105,8 @@ def ler(lista, itens):
             "processo": processo[:40],
             "numero": f"Acórdão {acordao}" if acordao else "",
             "detalhe": detalhe,
-            "url_fonte": r.get("linkAcompanhamentoProcesso") or "",
-            "url_extra": r.get("linkDeliberacoesProcesso") or "",
+            "url_fonte": link_tcu(r.get("linkAcompanhamentoProcesso")),
+            "url_extra": link_tcu(r.get("linkDeliberacoesProcesso")),
             "dados_fonte": {k: r.get(k) for k in CAMPOS_GUARDADOS if k in r},
         })
     return saida
@@ -158,13 +172,12 @@ def sincronizar_tcu(cliente=None, hoje=None):
                 sem_municipio.append(i["municipio_nome"] or "(vazio)")
         sem_link = [i["chave"] for i in itens if not i["url_fonte"]]
         if sem_link:
-            raise DadoIncompleto(f"{len(sem_link)} registro(s) do TCU sem link de acompanhamento (ex.: {sem_link[0]}). Formato mudou?")
-        totais.update(gravar(coleta, itens, set(LISTAS.values()), hoje))
+            raise DadoIncompleto(f"{len(sem_link)} registro(s) do TCU sem link de acompanhamento https do TCU (ex.: {sem_link[0]}). Formato mudou?")
         totais["chamadas_tcu"] = cliente.chamadas
         if sem_municipio:
             avisos.append(f"Município não reconhecido em {len(sem_municipio)} registro(s): {', '.join(sorted(set(sem_municipio))[:10])}. Ficam fora do mapa, só na lista.")
+        return publicar(coleta, itens, set(LISTAS.values()), hoje, totais, avisos)
     except Exception as exc:
         fechar_coleta(coleta, Coleta.Status.FALHA, totais, avisos, f"{type(exc).__name__}: {exc}")
         log.exception("Coleta do TCU %s falhou", coleta.pk)
         raise
-    return fechar_coleta(coleta, Coleta.Status.OK, totais, avisos)

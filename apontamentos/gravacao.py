@@ -54,6 +54,17 @@ def fechar_coleta(coleta, status, totais, avisos, erro=""):
     return coleta
 
 
+def publicar(coleta, itens, tipos, hoje, totais, avisos):
+    """Grava os itens e fecha a coleta como OK numa transação só: ou a rodada aparece inteira, com a
+    data certa, ou nada muda. Uma coleta mais nova da mesma fonte (aberta depois que esta travou por
+    mais de 6 h) tem precedência: esta não publica nada."""
+    with transaction.atomic():
+        if Coleta.objects.filter(fonte=coleta.fonte, pk__gt=coleta.pk).exists():
+            raise SincronizacaoEmAndamento(f"Coleta {coleta.pk} de {coleta.fonte} ficou para trás: há uma mais nova. Nada foi gravado.")
+        totais = {**totais, **gravar(coleta, itens, tipos, hoje)}
+        return fechar_coleta(coleta, Coleta.Status.OK, totais, avisos)
+
+
 def gravar(coleta, itens, tipos, hoje):
     """Grava `itens` (dicts com os campos de Apontamento, incluindo `chave` e `tipo`) da fonte da coleta.
 
