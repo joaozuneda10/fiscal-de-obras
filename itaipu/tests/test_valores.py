@@ -52,7 +52,7 @@ class LerValorTest(SimpleTestCase):
 
 class SinalTest(SimpleTestCase):
     def test_valor_negativo_e_ambiguo(self):
-        for texto in ("R$ -1.000,00", "-R$ 1.000,00", "De R$ 1.000,00 Para R$ -500,00"):
+        for texto in ("R$ -1.000,00", "-R$ 1.000,00", "- RS 1.000,00", "RS -1.000,00", "De R$ 1.000,00 Para R$ -500,00"):
             with self.subTest(texto=texto):
                 self.assertEqual(ler_valor(texto).status, "ambiguo")
         self.assertEqual(ler_valor_patrocinio("- R$ 1.000,00")[0].status, "ambiguo")

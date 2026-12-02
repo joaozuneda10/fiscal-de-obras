@@ -24,7 +24,7 @@ _ESPACO_NO_NUMERO = re.compile(r"(?<=[\d.,])\s+(?=[\d.,])")
 # 1.234.567,89 ou 1234567,89; não pode estar colado a outro dígito ou separador seguido de dígito.
 _VALOR = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}(?![\d]|[.,]\d)")
 _DE_PARTIDO = re.compile(r"\bD\s+e\b")  # "D e/Para" (espaço espúrio do PDF)
-_NEGATIVO = re.compile(r"-\s*(?:R\s*\$\s*)?\d")  # sinal de menos: nunca vira valor positivo
+_NEGATIVO = re.compile(r"-\s*(?:R\s*[$S]\s*)?\d", re.I)  # sinal de menos: nunca vira valor positivo
 _DOLAR = re.compile(r"U\s*S?\s*\$|d[oó]lar", re.I)
 VAZIO = Valor("vazio", None, None, None)
 SEM_VALOR = Valor("sem_valor", None, None, None)
