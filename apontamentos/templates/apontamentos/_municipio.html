@@ -1,0 +1,10 @@
+{% load humanize %}
+<div class="space-y-1">
+  <div class="flex items-start justify-between gap-2">
+    <h2 class="text-lg font-semibold text-ink-900">{{ municipio.nome }}</h2>
+    <a href="{% url 'apontamentos:lista' %}?municipio={{ municipio.pk }}{% if f.fonte %}&fonte={{ f.fonte }}{% endif %}{% if f.itaipu %}&itaipu=1{% endif %}" class="shrink-0 text-sm font-medium text-ink-700 underline underline-offset-2">Ver em lista</a>
+  </div>
+  <p class="text-sm text-ink-600">{{ itens|length|intcomma }} apontamento{{ itens|length|pluralize }}{% if f.fonte or f.itaipu %} com os filtros escolhidos{% endif %}</p>
+</div>
+{% if itens %}<div class="divide-y divide-ink-200">{% for a in itens %}{% include "apontamentos/_item.html" %}{% endfor %}</div>
+{% else %}<p class="py-4 text-sm text-ink-600">Nenhum apontamento aqui com estes filtros.</p>{% endif %}

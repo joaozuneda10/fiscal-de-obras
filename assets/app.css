@@ -8,6 +8,7 @@
 @source "../templates";
 @source "../obras/static/obras/js";
 @source "../obras/templatetags";
+@source "../apontamentos/templates";
 
 /* Sem modo escuro no protótipo: a classe .dark nunca é aplicada. */
 
@@ -41,6 +42,10 @@
   --color-cat-concluida: var(--color-green-600);
   --color-cat-cancelada: var(--color-white);
   --color-cat-outra: var(--color-slate-400);
+  /* Mapa de apontamentos: cor por tribunal (o vermelho fica reservado às obras paradas). */
+  --color-fonte-tcepr: var(--color-amber-600);
+  --color-fonte-tcu: var(--color-indigo-600);
+  --color-fonte-ambos: var(--color-fuchsia-700);
 }
 
 /* Cores do mapa lidas pelo JS (mapa.js): borda dos pontos, contorno, mapa de calor. */

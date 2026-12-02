@@ -1,0 +1,28 @@
+{% load obras_formato %}
+{# Um apontamento: o que o tribunal registrou e o link da fonte. Nada além disso. #}
+<article class="space-y-1.5 py-3">
+  <p class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+    <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-white {% if a.fonte == 'tcepr' %}bg-fonte-tcepr{% else %}bg-fonte-tcu{% endif %}">{{ a.get_fonte_display }}</span>
+    <span class="text-ink-700">{{ a.get_tipo_display }}</span>
+    {% if a.itaipu %}<span class="rounded-full border border-ink-300 px-2 py-0.5 font-medium text-ink-700">Cita a Itaipu</span>{% endif %}
+  </p>
+  <h3 class="text-sm font-medium text-ink-900">{{ a.titulo|truncatechars:220 }}</h3>
+  <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs text-ink-600">
+    {% if a.fonte == "tcepr" %}
+      {% if a.valor %}<dt>Valor estimado</dt><dd class="tabular-nums">{{ a.valor|reais }}</dd>{% endif %}
+      {% if a.numero %}<dt>Convênio federal</dt><dd>{{ a.numero }}</dd>{% endif %}
+      {% if a.entidade %}<dt>Contratada</dt><dd>{{ a.entidade|truncatechars:90 }}{% if a.cnpj %} ({{ a.cnpj|slice:":2" }}.{{ a.cnpj|slice:"2:5" }}.{{ a.cnpj|slice:"5:8" }}/{{ a.cnpj|slice:"8:12" }}-{{ a.cnpj|slice:"12:" }}){% endif %}</dd>{% endif %}
+      {% if a.detalhe %}<dt>Motivo</dt><dd>{{ a.detalhe }}</dd>{% endif %}
+      {% if a.data_referencia %}<dt>Última medição</dt><dd>{{ a.data_referencia|date:"d/m/Y" }}</dd>{% endif %}
+    {% else %}
+      <dt>CNPJ</dt><dd class="tabular-nums">{{ a.cnpj|slice:":2" }}.{{ a.cnpj|slice:"2:5" }}.{{ a.cnpj|slice:"5:8" }}/{{ a.cnpj|slice:"8:12" }}-{{ a.cnpj|slice:"12:" }}</dd>
+      {% if a.processo %}<dt>Processo</dt><dd class="tabular-nums">TC {{ a.processo }}{% if a.numero %} · {{ a.numero }}{% endif %}</dd>{% endif %}
+      {% if a.detalhe %}<dt>Situação</dt><dd>{{ a.detalhe }}</dd>{% endif %}
+      {% if a.data_referencia %}<dt>Trânsito em julgado</dt><dd>{{ a.data_referencia|date:"d/m/Y" }}</dd>{% endif %}
+    {% endif %}
+  </dl>
+  <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    <a href="{{ a.url_fonte }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-medium text-ink-900 underline underline-offset-2">{% if a.fonte == "tcepr" %}Ver no TCE-PR{% else %}Ver o processo no TCU{% endif %}<c-icone nome="external-link" class="size-3.5" /><span class="sr-only"> (abre em nova aba)</span></a>
+    {% if a.url_extra %}<a href="{{ a.url_extra }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-ink-700 underline underline-offset-2">Acórdão<c-icone nome="external-link" class="size-3.5" /><span class="sr-only"> (abre em nova aba)</span></a>{% endif %}
+  </p>
+</article>
