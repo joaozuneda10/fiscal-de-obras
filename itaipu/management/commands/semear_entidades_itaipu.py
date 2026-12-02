@@ -13,6 +13,10 @@ INICIAIS = [
     ("Itaipu Parquetec", 4108304, "Nome atual da FPTI."),
     ("Itaiguapy", 4108304, "Fundação de Saúde Itaiguapy (Hospital Ministro Costa Cavalcanti), Foz do Iguaçu."),
     ("Instituto Polo Internacional Iguassu", 4108304, "Sede em Foz do Iguaçu."),
+    # Prefeituras com o nome errado ou cortado no PDF, conferidas pelo usuário em 02/12/2026.
+    ("Município de Capitão Leônidas", 4104600, "Capitão Leônidas Marques (PR), nome cortado no PDF (convênio 4500069471)."),
+    ("Município de Gauíra", 4108809, "Guaíra (PR), erro de digitação no PDF (convênio 4500048965)."),
+    ("Prefeitura Municipal de Ouro Verde", 4117453, "Ouro Verde do Oeste (PR), nome cortado no PDF (convênio 4500045145)."),
 ]
 AUTOR = "carga inicial (levantamento 02/12/2026)"
 
@@ -21,7 +25,7 @@ class Command(BaseCommand):
     help = "Cadastra os locais das entidades mais frequentes nos convênios da Itaipu (só as que ainda não existem)."
 
     def handle(self, *args, **opts):
-        if not Municipio.objects.filter(pk=4108304).exists():
+        if Municipio.objects.filter(pk__in={cod for _, cod, _ in INICIAIS}).count() < len({cod for _, cod, _ in INICIAIS}):
             raise CommandError("Carregue os municípios antes: python manage.py carregar_municipios")
         criadas = 0
         for nome, cod, obs in INICIAIS:
