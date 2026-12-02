@@ -1,4 +1,5 @@
 from django.core.paginator import Paginator
+from django.db.models import F
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
@@ -37,7 +38,9 @@ def mapa(request):
 
 def lista(request):
     _, qs, ctx = _contexto(request)
-    pagina = Paginator(qs.order_by("municipio_nome", "fonte", "-data_referencia", "pk"), POR_PAGINA).get_page(request.GET.get("page"))
+    # Agrupa pelo município reconhecido (nome do IBGE), não pela grafia de cada fonte; os sem município vão ao fim.
+    ordem = (F("municipio__nome").asc(nulls_last=True), "municipio_id", "fonte", "-data_referencia", "pk")
+    pagina = Paginator(qs.order_by(*ordem), POR_PAGINA).get_page(request.GET.get("page"))
     ctx["page_obj"] = pagina
     return render(request, "apontamentos/lista.html", ctx)
 

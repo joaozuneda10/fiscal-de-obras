@@ -12,10 +12,10 @@
 </div>
 {% if page_obj.paginator.count %}
 <div class="overflow-hidden rounded-box border border-box-border bg-surface shadow-[var(--shadow-box)]">
-  {% regroup page_obj by municipio_nome as grupos %}
+  {% regroup page_obj by municipio as grupos %}
   {% for g in grupos %}
   <section class="border-b border-ink-200 px-4 py-2 last:border-b-0">
-    <h2 class="pt-2 text-sm font-semibold tracking-wide text-ink-500 uppercase">{% if g.list.0.municipio_id %}<a href="{% querystring municipio=g.list.0.municipio_id page=None %}" class="hover:underline">{{ g.grouper|default:"Sem município" }}</a>{% else %}{{ g.grouper|default:"Sem município" }} <span class="font-normal normal-case">(município não reconhecido)</span>{% endif %}</h2>
+    <h2 class="pt-2 text-sm font-semibold tracking-wide text-ink-500 uppercase">{% if g.grouper %}<a href="{% querystring municipio=g.grouper.pk page=None %}" class="hover:underline">{{ g.grouper.nome }}</a>{% else %}Município não reconhecido{% endif %}</h2>
     <div class="divide-y divide-ink-100">{% for a in g.list %}{% include "apontamentos/_item.html" %}{% endfor %}</div>
   </section>
   {% endfor %}

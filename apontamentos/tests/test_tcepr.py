@@ -77,6 +77,9 @@ class LeituraHTMLTest(TestCase):
         self.assertIsNone(tcepr.ler_convenios(amostra("contrato_151634.html")))
         self.assertIsNone(tcepr.ler_contratos("<html>Manutenção</html>"))
         self.assertEqual(tcepr.ler_convenios("<html><p>Nenhum registro encontrado</p></html>"), [])
+        # Grade vazia da aba errada não vale como "sem convênio".
+        aba_errada = "<table><thead><tr><th>Contratados</th></tr></thead><tbody></tbody></table><p>Nenhum registro encontrado</p>"
+        self.assertIsNone(tcepr.ler_convenios(aba_errada))
 
     def test_textos(self):
         self.assertEqual(tcepr.numero_br("1.235.500,00"), Decimal("1235500.00"))

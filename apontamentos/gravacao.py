@@ -63,7 +63,7 @@ def gravar(coleta, itens, tipos, hoje):
     fonte = coleta.fonte
     for tipo in tipos:
         antes = Apontamento.objects.filter(fonte=fonte, tipo=tipo, ativo=True).count()
-        agora = sum(1 for i in itens if i["tipo"] == tipo)
+        agora = len({i["chave"] for i in itens if i["tipo"] == tipo})  # chave repetida conta uma vez
         if antes and agora < antes * (1 - QUEDA_MAXIMA):
             raise DadoIncompleto(f"{tipo}: caiu de {antes} para {agora} de uma vez; nada foi gravado. Conferir a fonte à mão.")
 

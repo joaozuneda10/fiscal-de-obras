@@ -33,6 +33,7 @@ ESPERA_429 = 60
 TENTATIVAS = 4
 # 02/12/2026: 1.484 registros de contas irregulares no PR. Menos que isto é resposta quebrada.
 MINIMO_CONTAS_IRREGULARES = 500
+CAMPOS_OBRIGATORIOS = {"nome", "tipoRegistro", "numeroRegistro", "municipio", "uf", "linkAcompanhamentoProcesso"}
 CAMPOS_GUARDADOS = (
     "nome", "tipoRegistro", "municipio", "uf", "numeroProcessoFormatado", "numeroAcordaoFormatado",
     "dataAcordao", "dataTransitoEmJulgado", "dataFinalSancao", "linkDeliberacoesProcesso",
@@ -62,6 +63,9 @@ def ler(lista, itens):
     if not isinstance(itens, list):
         raise DadoIncompleto(f"TCU {lista}: resposta não é uma lista ({type(itens).__name__}).")
     tipo = LISTAS[lista]
+    faltando = [r for r in itens if not isinstance(r, dict) or not CAMPOS_OBRIGATORIOS <= r.keys()]
+    if faltando:
+        raise DadoIncompleto(f"TCU {lista}: {len(faltando)} registro(s) sem os campos {sorted(CAMPOS_OBRIGATORIOS)}. Formato mudou?")
     saida = []
     for r in itens:
         cnpj = so_digitos(r.get("numeroRegistro"))
@@ -144,6 +148,8 @@ def sincronizar_tcu(cliente=None, hoje=None):
             itens += lidos
         if totais["contas-irregulares_no_pr"] < MINIMO_CONTAS_IRREGULARES:
             raise DadoIncompleto(f"O TCU devolveu {totais['contas-irregulares_no_pr']} registros de contas irregulares no PR; esperado mais de {MINIMO_CONTAS_IRREGULARES}.")
+        if not totais["contas-irregulares_cnpj"]:
+            raise DadoIncompleto("Nenhum registro de contas irregulares com CNPJ no PR (eram 270 em 02/12/2026). Formato mudou?")
         municipios = municipios_por_nome()
         sem_municipio = []
         for i in itens:

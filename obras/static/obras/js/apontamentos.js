@@ -91,7 +91,8 @@ function adicionarCamadas(malha) {
   mapa.addSource("municipios", { type: "geojson", data: malha });
   mapa.addLayer({ id: "municipios-linha", type: "line", source: "municipios", paint: { "line-color": "#94a3b8", "line-width": 0.4, "line-opacity": 0.7 } }, texto);
   mapa.addSource("apontamentos", { type: "geojson", data: pontos(dados.municipios) });
-  const maior = Math.max(1, ...Object.values(dados.municipios).map((m) => m.tcepr + m.tcu));
+  // Mínimo 2: as paradas do "interpolate" precisam ser crescentes mesmo se todo município tiver 1.
+  const maior = Math.max(2, ...Object.values(dados.municipios).map((m) => m.tcepr + m.tcu));
   mapa.addLayer({
     id: "apontamentos-circulo", type: "circle", source: "apontamentos",
     // Círculos pequenos por cima dos grandes, para o município vizinho continuar clicável.

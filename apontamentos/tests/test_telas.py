@@ -62,6 +62,9 @@ class TelasTest(TestCase):
         self.assertEqual(totais["total"], 1)
         _, totais = self.dados(fonte="invalida")
         self.assertEqual(totais["total"], 4)
+        dados, _ = self.dados(municipio="²")
+        self.assertIsNone(dados["aberto"])
+        self.assertEqual(self.client.get(reverse("apontamentos:lista"), {"municipio": "²"}).status_code, 200)
 
     def test_municipio_aberto_nao_esconde_os_outros_do_mapa(self):
         dados, totais = self.dados(municipio="4119152")
@@ -83,8 +86,13 @@ class TelasTest(TestCase):
     def test_lista_agrupa_por_municipio_e_mostra_sem_municipio(self):
         r = self.client.get(reverse("apontamentos:lista"))
         self.assertContains(r, "Cita a Itaipu")
-        self.assertContains(r, "município não reconhecido")
+        self.assertContains(r, "Município não reconhecido")
         self.assertContains(r, "Convênio federal")
+        self.assertContains(r, "Município na fonte")
+        # Grafias diferentes do mesmo município ficam no mesmo grupo, com o nome do IBGE.
+        Apontamento.objects.filter(chave="2").update(municipio_nome="PINHAIS ")
+        r = self.client.get(reverse("apontamentos:lista"))
+        self.assertEqual(r.content.decode().count(">Pinhais</a></h2>"), 1)
         r = self.client.get(reverse("apontamentos:lista"), {"municipio": "4104055"})
         self.assertContains(r, "Apontamentos em Cantagalo")
         self.assertNotContains(r, "https://exemplo.gov.br/2")

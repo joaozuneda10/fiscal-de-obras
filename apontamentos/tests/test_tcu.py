@@ -68,6 +68,10 @@ class LeituraTest(TestCase):
     def test_resposta_fora_do_formato(self):
         with self.assertRaises(tcu.DadoIncompleto):
             tcu.ler("inidoneos", {"erro": "manutenção"})
+        renomeado = registro()
+        renomeado["cnpj"] = renomeado.pop("numeroRegistro")
+        with self.assertRaises(tcu.DadoIncompleto):
+            tcu.ler("contas-irregulares", [renomeado])
 
 
 class ColetaTCUTest(TestCase):
@@ -97,6 +101,11 @@ class ColetaTCUTest(TestCase):
             tcu.sincronizar_tcu(cliente=TCUFalso(), hoje=date(2026, 12, 2))
         self.assertEqual(Apontamento.objects.count(), 0)
         self.assertEqual(Coleta.objects.get().status, Coleta.Status.FALHA)
+
+    def test_nenhum_cnpj_de_contas_irregulares_falha(self):
+        with self.assertRaises(tcu.DadoIncompleto):
+            self.coletar(TCUFalso(contas=[registro(tipo="CPF", numero="111.222.333-96")]))
+        self.assertEqual(Apontamento.objects.count(), 0)
 
     def test_sem_municipio_conhecido_fica_so_na_lista(self):
         coleta = self.coletar(TCUFalso(contas=[registro(municipio="CIDADE INEXISTENTE", codigo="7")]))

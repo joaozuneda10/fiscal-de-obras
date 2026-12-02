@@ -140,6 +140,9 @@ def ler_ficha(html):
     return campos
 
 
+CABECALHOS_ABAS = {"N° Convênio", "Contratados"}
+
+
 def ler_aba(html, cabecalho):
     """Linhas de uma aba, ou None quando a resposta não é a grade esperada (página de erro, de
     manutenção ou a grade de outra aba). Grade sem nenhum registro é válida e devolve [].
@@ -148,9 +151,13 @@ def ler_aba(html, cabecalho):
     contratos): só vale a tabela com esse cabeçalho, e é essa mesma tabela que se lê.
     """
     sopa = BeautifulSoup(html, "html.parser")
-    tem_grade = any(cabecalho in _cabecalhos(t) for t in sopa.find_all("table"))
-    if not tem_grade and "nenhum registro" not in sopa.get_text(" ").lower():
-        return None
+    cabecalhos = {c for t in sopa.find_all("table") for c in _cabecalhos(t)}
+    if cabecalho not in cabecalhos:
+        # Grade de outra aba (mesmo vazia, com "nenhum registro") não vale: apagaria o que estava gravado.
+        if cabecalhos & (CABECALHOS_ABAS - {cabecalho}):
+            return None
+        if "nenhum registro" not in sopa.get_text(" ").lower():
+            return None
     return tabela_grid(html, exigir={cabecalho})
 
 

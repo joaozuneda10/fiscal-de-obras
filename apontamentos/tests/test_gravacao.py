@@ -89,3 +89,12 @@ class AbrirColetaTest(TestCase):
         abrir_coleta(Fonte.TCEPR)  # outra fonte pode
         with self.assertRaises(SincronizacaoEmAndamento):
             abrir_coleta(Fonte.TCU)
+
+
+class QuedaComChaveRepetidaTest(TestCase):
+    def test_chave_repetida_nao_engana_a_trava(self):
+        gravar(nova(Fonte.TCU), [item(str(i)) for i in range(10)], {Tipo.CONTAS_IRREGULARES}, HOJE)
+        repetidos = [item("0") for _ in range(7)] + [item("1")]
+        with self.assertRaises(DadoIncompleto):
+            gravar(nova(Fonte.TCU), repetidos, {Tipo.CONTAS_IRREGULARES}, HOJE)
+        self.assertEqual(Apontamento.objects.filter(ativo=True).count(), 10)

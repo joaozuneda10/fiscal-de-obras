@@ -8,6 +8,7 @@
   </p>
   <h3 class="text-sm font-medium text-ink-900">{{ a.titulo|truncatechars:220 }}</h3>
   <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs text-ink-600">
+    {% if not a.municipio_id %}<dt>Município na fonte</dt><dd>{{ a.municipio_nome|default:"(vazio)" }}</dd>{% endif %}
     {% if a.fonte == "tcepr" %}
       {% if a.valor %}<dt>Valor estimado</dt><dd class="tabular-nums">{{ a.valor|reais }}</dd>{% endif %}
       {% if a.numero %}<dt>Convênio federal</dt><dd>{{ a.numero }}</dd>{% endif %}

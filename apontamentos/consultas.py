@@ -1,5 +1,7 @@
 """Recorte filtrado dos apontamentos e os dados do mapa. Tudo sai do mesmo recorte."""
 
+import re
+
 from django.db.models import Count, Q
 
 from .models import Apontamento, Coleta, Fonte
@@ -12,7 +14,8 @@ def filtros(params):
         f["fonte"] = params["fonte"]
     if params.get("itaipu") == "1":
         f["itaipu"] = True
-    if (params.get("municipio") or "").isdigit():
+    # Só dígitos ASCII: str.isdigit() aceita "²", que o int() recusa.
+    if re.fullmatch(r"[0-9]{1,7}", params.get("municipio") or ""):
         f["municipio"] = int(params["municipio"])
     return f
 
