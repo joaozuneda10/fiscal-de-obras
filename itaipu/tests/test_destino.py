@@ -50,7 +50,7 @@ class DestinoTest(SimpleTestCase):
         self.assertNotEqual(c("APAE", "Atendimento no município de Foz do Iguaçu e região").destino, "fora_pr")
 
     def test_sigla_de_outro_estado_depois_do_nome(self):
-        for texto in ("MUNICÍPIO DE CASCAVEL - CE", "MUNICÍPIO DE CASCAVEL/CE", "MUNICÍPIO DE PALMAS - TO", "MUNICÍPIO DE CASCAVEL-CE",
+        for texto in ("MUNICÍPIO DE CASCAVEL - CE", "MUNICÍPIO DE CASCAVEL/CE", "MUNICÍPIO DE CASCAVEL / CE", "MUNICÍPIO DE PALMAS - TO", "MUNICÍPIO DE CASCAVEL-CE",
                       "MUNICÍPIO DE RIO NEGRINHO - SC"):
             with self.subTest(texto=texto):
                 self.assertEqual(c(texto).destino, "fora_pr")

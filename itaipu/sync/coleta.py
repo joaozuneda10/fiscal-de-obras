@@ -275,7 +275,9 @@ def _separar(lista, mesmo, conflita):
     for p in lista:
         destino = next((g for nomes, g in grupos if p.beneficiario in nomes), None)
         if destino is None:  # (lista vazia é falsa: não usar "or")
-            destino = next((g for nomes, g in grupos if any(mesmo(p.beneficiario, n) for n in nomes)), None)
+            destino = next((g for nomes, g in grupos
+                            if any(mesmo(p.beneficiario, n) for n in nomes)
+                            and not any(conflita(p.beneficiario, n) for n in nomes)), None)
         (destino if destino is not None else orfas).append(p)
     return [g for _, g in grupos] + ([orfas] if orfas else [])
 

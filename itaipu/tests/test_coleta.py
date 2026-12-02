@@ -321,6 +321,17 @@ class ConsolidarTest(TestCase):
         self.assertEqual(Instrumento.objects.count(), 2)
         self.assertEqual(Instrumento.objects.get(numero="4800000022-2").valor_atual, D("200.00"))
 
+    def test_aditamento_nao_entra_em_grupo_de_municipio_conflitante(self):
+        for linha, (nome, valor) in enumerate((("ASSOCIAÇÃO DE PAIS E AMIGOS DOS EXCEPCIONAIS", "50.00"),
+                                                ("ASSOCIAÇÃO DE PAIS E AMIGOS DOS EXCEPCIONAIS DE CASCAVEL", "100.00"),
+                                                ("ASSOCIAÇÃO DE PAIS E AMIGOS DOS EXCEPCIONAIS DE CORBÉLIA", "200.00")), 1):
+            self.pub(2024, 3, "4800000023", "original", {"itaipu": self.v("valor", valor)}, linha=linha, beneficiario=nome)
+        self.pub(2024, 6, "4800000023", "aditamento", {"itaipu": self.v("de_para", "300.00", "200.00", "300.00")},
+                 beneficiario="ASSOCIAÇÃO DE PAIS E AMIGOS DOS EXCEPCIONAIS DE CORBÉLIA - PR")
+        consolidar()
+        self.assertEqual(Instrumento.objects.get(numero="4800000023").valor_atual, D("50.00"))
+        self.assertEqual(Instrumento.objects.get(numero="4800000023-2").valor_atual, D("300.00"))
+
     def test_redirecionamento_por_etapa(self):
         from itaipu.sync import fonte
         from obras.sync.cliente import ErroFonte

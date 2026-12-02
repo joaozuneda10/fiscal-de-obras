@@ -43,9 +43,9 @@ OUTROS_ESTADOS = (
     r"santa catarina|sao paulo|sergipe|tocantins|estado do para|docas do para"
 )
 SIGLAS = r"ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to"
-# A sigla só casa no texto de `_com_separador`, que mantém "-" e "/" ("Cascavel - CE", "Cascavel/CE"):
+# A sigla só casa no texto de `_com_separador`, que mantém "-" e "/" ("Cascavel - CE", "Cascavel / CE"):
 # usado na prefeitura. No resto do texto só o nome do estado conta ("UTFPR/PB" é Pato Branco).
-_OUTRO_ESTADO = re.compile(rf"\b(?:{OUTROS_ESTADOS})\b|(?:\s*-\s*|/)(?:{SIGLAS})\b")
+_OUTRO_ESTADO = re.compile(rf"\b(?:{OUTROS_ESTADOS})\b|\s*[-/]\s*(?:{SIGLAS})\b")
 # A COP 30 foi em Belém (PA): obra "para a COP 30" é fora do Paraná.
 _COP30 = re.compile(r"\bcop\s*30\b")
 _PREFEITURA = re.compile(r"^\W*(?:municipio|prefeitura municipal|prefeitura)\s+(?:de|do|da|dos|das)\s+([a-z ]+)")
