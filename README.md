@@ -28,7 +28,7 @@ Agende `python manage.py sync_obras` uma vez por dia, e `python manage.py sync_g
 ### Testes
 
 ```bash
-python manage.py test obras
+python manage.py test
 ```
 
 ### CSS (só para quem muda o visual)
@@ -158,6 +158,23 @@ informação (art. 50, §2º da CF), cada um com o link da fonte. Desenho em
   aborta sem gravar nada.
 - O ponto fica na sede do município (o PIT não informa o local da obra). "Cita a Itaipu" é
   busca no texto da obra e do convênio (nomes de municípios com "Itaipu" não contam).
+
+## Itaipu Binacional: convênios e patrocínios
+
+Telas em `/itaipu/` (painel, mapa e lista), no menu "Itaipu Binacional". Fonte: os PDFs mensais que a própria Itaipu publica em [www.itaipu.gov.br/institucional/transparencia](https://www.itaipu.gov.br/institucional/transparencia): convênios desde nov/2019 e patrocínios desde out/2019. Não há API nem planilha. Desenho em `docs/superpowers/specs/2026-12-02-portal-itaipu-design.md`.
+
+```bash
+python manage.py semear_entidades_itaipu   # uma vez: locais das entidades mais frequentes (editáveis no admin)
+python manage.py sync_itaipu               # rodar no Mac: a nuvem não alcança o site da Itaipu (~3 min na primeira vez)
+```
+
+- **Como a coleta protege o dado:** registra a coleta antes, baixa e lê tudo antes de gravar, grava numa transação, aborta se a lista de PDFs encolher mais de 30%. Cada PDF fica guardado em `dados/itaipu/` (fora do git) com o hash no nome. Se o site trocar o conteúdo de um PDF, a versão anterior fica inativa, não é apagada.
+- **Unidade:** o instrumento (número do convênio ou do termo de patrocínio). Cada linha de PDF é uma publicação guardada como veio; os instrumentos são refeitos a cada coleta.
+- **Valor que soma:** convênio original e termo de patrocínio. Aditamento troca o valor pelo "Para" mais recente e nunca soma como dinheiro novo; termo de encerramento com valor simples vira o valor final. Até out/2022 os relatórios só trazem o valor total (com a contrapartida), marcado na tela. Célula ambígua fica sem número, com alerta. Acordo de cooperação, protocolo de intenções e aditamento cujo original é anterior a nov/2019 aparecem, mas não somam.
+- **Destino:** os PDFs não trazem município nem CNPJ. Ordem: tabela de entidades do admin; prefeitura ("Município de X", aceita grafia aproximada); outro estado, "município de X" fora do PR ou obra para a COP 30 = fora do Paraná; órgão estadual = Estado do Paraná; um único município do PR no nome do beneficiário ou no objeto; senão, sem local identificado. A tela mostra a regra e o trecho.
+- **Ligação com os apontamentos:** o painel do município no mapa lista as obras paralisadas do TCE-PR ali que citam a Itaipu.
+
+Primeira coleta real (02/12/2026, no Mac): 162 PDFs, 723 convênios e 1.386 patrocínios.
 
 ## Visual neutro (django-cotton-ui)
 
