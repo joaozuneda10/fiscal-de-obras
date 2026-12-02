@@ -24,6 +24,7 @@ class LerValorTest(SimpleTestCase):
             Valor("de_para", D("72775349.98"), D("90224970.07"), D("72775349.98")),
         )
         self.assertEqual(ler_valor("De: R$ 1.000,00\nPara: R$ 2.000,00").para, D("2000.00"))
+        self.assertEqual(ler_valor("D e Para R$ 493.150,00 R$ 160.547,88").de, D("493150.00"))
 
     def test_para_sem_de(self):
         self.assertEqual(ler_valor("Para R$ 1.130.615,25"), Valor("de_para", D("1130615.25"), None, D("1130615.25")))

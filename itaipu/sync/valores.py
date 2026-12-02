@@ -23,6 +23,7 @@ class Valor(NamedTuple):
 _ESPACO_NO_NUMERO = re.compile(r"(?<=[\d.,])\s+(?=[\d.,])")
 # 1.234.567,89 ou 1234567,89; não pode estar colado a outro dígito ou separador seguido de dígito.
 _VALOR = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}(?![\d]|[.,]\d)")
+_DE_PARTIDO = re.compile(r"\bD\s+e\b")  # "D e/Para" (espaço espúrio do PDF)
 _DOLAR = re.compile(r"U\s*S?\s*\$|d[oó]lar", re.I)
 VAZIO = Valor("vazio", None, None, None)
 SEM_VALOR = Valor("sem_valor", None, None, None)
@@ -42,7 +43,7 @@ def ler_valor(texto):
         return SEM_VALOR
     if _DOLAR.search(bruto):
         return AMBIGUO
-    limpo = _ESPACO_NO_NUMERO.sub("", bruto)
+    limpo = _ESPACO_NO_NUMERO.sub("", _DE_PARTIDO.sub("De", bruto))
     achados = list(_VALOR.finditer(limpo))
     resto = _VALOR.sub(" ", limpo)
     if not achados or re.search(r"\d", resto):
