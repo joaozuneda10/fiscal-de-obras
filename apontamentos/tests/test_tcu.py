@@ -64,6 +64,9 @@ class LeituraTest(TestCase):
         self.assertEqual(tcu.link_tcu("http://conecta-tcu.apps.tcu.gov.br/tvp/1"), "")
         self.assertEqual(tcu.link_tcu("https://tcu.gov.br.exemplo.com/x"), "")
         self.assertEqual(tcu.link_tcu("javascript:alert(1)"), "")
+        self.assertEqual(tcu.link_tcu("https://atacante.example\\@contas.tcu.gov.br/x"), "")
+        self.assertEqual(tcu.link_tcu("https://atacante.example@contas.tcu.gov.br/x"), "")
+        self.assertEqual(tcu.link_tcu("https://contas.tcu.gov.br:8443/x"), "")
         i = tcu.ler("contas-irregulares", [registro(linkDeliberacoesProcesso="https://outro.site/x")])[0]
         self.assertEqual(i["url_extra"], "")
 

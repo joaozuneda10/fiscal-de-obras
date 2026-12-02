@@ -61,11 +61,17 @@ HOSTS_TCU = {"conecta-tcu.apps.tcu.gov.br", "contas.tcu.gov.br", "pesquisa.apps.
 
 def link_tcu(valor):
     """O link, se for https num domínio do TCU; senão ""."""
+    texto = str(valor or "").strip()
+    # Barra invertida, espaço e controle: o navegador lê o host diferente do urlsplit ("https://x.com\\@contas.tcu.gov.br").
+    if re.search(r"[\\\s\x00-\x1f]", texto):
+        return ""
     try:
-        u = urlsplit(str(valor or "").strip())
+        u = urlsplit(texto)
     except ValueError:
         return ""
-    return u.geturl() if u.scheme == "https" and (u.hostname or "") in HOSTS_TCU else ""
+    if u.scheme != "https" or u.username is not None or u.password is not None or u.port is not None:
+        return ""
+    return u.geturl() if (u.hostname or "") in HOSTS_TCU else ""
 
 
 def so_digitos(valor):
