@@ -312,6 +312,24 @@ class ConsolidarTest(TestCase):
         self.assertEqual({i.numero: i.valor_atual for i in Instrumento.objects.all()},
                          {"4800000020": D("100.00"), "4800000020-2": D("200.00")})
 
+    def test_nome_generico_primeiro_nao_junta_municipios_diferentes(self):
+        for linha, (nome, valor) in enumerate((("ASSOCIAÇÃO DE PAIS E AMIGOS DOS EXCEPCIONAIS", "50.00"),
+                                                ("ASSOCIAÇÃO DE PAIS E AMIGOS DOS EXCEPCIONAIS DE CASCAVEL", "100.00"),
+                                                ("ASSOCIAÇÃO DE PAIS E AMIGOS DOS EXCEPCIONAIS DE CORBÉLIA", "200.00")), 1):
+            self.pub(2024, 3, "4800000022", "original", {"itaipu": self.v("valor", valor)}, linha=linha, beneficiario=nome)
+        consolidar()
+        self.assertEqual(Instrumento.objects.count(), 2)
+        self.assertEqual(Instrumento.objects.get(numero="4800000022-2").valor_atual, D("200.00"))
+
+    def test_redirecionamento_por_etapa(self):
+        from itaipu.sync import fonte
+        from obras.sync.cliente import ErroFonte
+        import urllib.request
+
+        pedido = urllib.request.Request("https://www.itaipu.gov.br/a.pdf")
+        with self.assertRaises(ErroFonte):
+            fonte._SoNoSite().redirect_request(pedido, None, 302, "Found", {}, "http://169.254.169.254/")
+
     def test_aditamento_de_outro_beneficiario_com_um_original_fica_com_alerta(self):
         self.pub(2024, 3, "4800000021", "original", {"itaipu": self.v("valor", "100.00")},
                  beneficiario="ASSOCIAÇÃO DOS PRODUTORES DE AGRICULTURA E PECUÁRIA DE SÃO MIGUEL")
@@ -357,7 +375,7 @@ class BaixarTest(TestCase):
             def read(self):
                 return b"%PDF"
 
-        with mock.patch.object(fonte.urllib.request, "urlopen", return_value=Resposta()), mock.patch.object(fonte.time, "sleep"):
+        with mock.patch.object(fonte._abridor, "open", return_value=Resposta()), mock.patch.object(fonte.time, "sleep"):
             with self.assertRaises(ErroFonte):
                 fonte.baixar("https://www.itaipu.gov.br/a.pdf")
 

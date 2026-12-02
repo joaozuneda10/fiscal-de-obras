@@ -12,6 +12,8 @@ Como protege o dado (mesmo padrão das outras coletas):
 
 import difflib
 import hashlib
+import tempfile
+from pathlib import Path
 import logging
 import re
 from collections import Counter, defaultdict
@@ -146,9 +148,10 @@ def _guardar(conteudo, sha):
     # Grava num temporário e troca de uma vez: uma escrita interrompida nunca fica no nome final. Um
     # arquivo que já está lá mas não bate com o hash (resto de versão antiga) é regravado.
     if not caminho.exists() or hashlib.sha256(caminho.read_bytes()).hexdigest() != sha:
-        temporario = caminho.with_suffix(".tmp")
-        temporario.write_bytes(conteudo)
-        temporario.replace(caminho)
+        # Nome temporário único: duas coletas ao mesmo tempo não escrevem no mesmo arquivo.
+        with tempfile.NamedTemporaryFile(dir=pasta, suffix=".tmp", delete=False) as tmp:
+            tmp.write(conteudo)
+        Path(tmp.name).replace(caminho)
     return caminho.name
 
 
@@ -157,6 +160,8 @@ def _publicar(coleta, novos, totais, avisos, urls_na_pagina=()):
     with transaction.atomic():
         if Coleta.objects.filter(pk__gt=coleta.pk).exists():
             raise SincronizacaoEmAndamento(f"Coleta {coleta.pk} ficou para trás: há uma mais nova. Nada foi gravado.")
+        if not Coleta.objects.filter(pk=coleta.pk, status=Coleta.Status.EXECUTANDO).exists():
+            raise SincronizacaoEmAndamento(f"Coleta {coleta.pk} foi liberada à mão (--liberar-travada). Nada foi gravado.")
         substituidos = 0
         linhas_novas = 0
         for pdf, _, sha, linhas in novos:
@@ -230,9 +235,14 @@ class _Comparador:
             self._cache[nome] = (limpo, municipios_citados(nome or "", self.municipios), entidade_citada(nome or "", self.entidades))
         return self._cache[nome]
 
+    def conflita(self, a, b):
+        """Os dois nomes citam municípios do PR, e nenhum em comum."""
+        ma, mb = self._chave(a)[1], self._chave(b)[1]
+        return bool(ma and mb and not ma & mb)
+
     def mesmo(self, a, b):
         (na, ma, ea), (nb, mb, eb) = self._chave(a), self._chave(b)
-        if ma and mb and not ma & mb:
+        if self.conflita(a, b):
             return False
         if na == nb or (ea and ea == eb):
             return True
@@ -241,31 +251,40 @@ class _Comparador:
         return difflib.SequenceMatcher(None, na, nb).ratio() >= MESMO_BENEFICIARIO
 
 
-def _separar(lista, mesmo):
+def _separar(lista, mesmo, conflita):
     """Separa as publicações de um número em instrumentos. O normal é um só; quando o PDF repete o
     número para originais de beneficiários diferentes, cada beneficiário vira um, na ordem em que
     aparece. Aditamento vai para o do mesmo beneficiário; se não bater com nenhum, fica num à parte
     (sem original, fora da soma), para não mudar o valor de um instrumento que pode não ser o seu."""
-    grupos = []  # [(beneficiário, [publicações])]
+    grupos = []  # [[nomes dos originais do grupo], [publicações]]
     for p in lista:
-        if p.categoria == Publicacao.Categoria.ORIGINAL and not any(mesmo(p.beneficiario, b) for b, _ in grupos):
-            grupos.append((p.beneficiario, []))
+        if p.categoria != Publicacao.Categoria.ORIGINAL:
+            continue
+        # Entra no grupo cujo nome bate com algum original e não conflita (município) com nenhum.
+        alvo = next((nomes for nomes, _ in grupos
+                     if any(mesmo(p.beneficiario, n) for n in nomes) and not any(conflita(p.beneficiario, n) for n in nomes)), None)
+        if alvo is None:
+            grupos.append(([p.beneficiario], []))
+        elif p.beneficiario not in alvo:
+            alvo.append(p.beneficiario)
     if len(grupos) <= 1:
         # Com um original só, tudo fica junto (o aditamento costuma abreviar o nome: "FPTI-BR"); o que
         # não bater com o beneficiário do original ganha alerta para conferir.
         return [lista]
     orfas = []
     for p in lista:
-        destino = next((g for b, g in grupos if mesmo(p.beneficiario, b)), None)
+        destino = next((g for nomes, g in grupos if p.beneficiario in nomes), None)
+        if destino is None:  # (lista vazia é falsa: não usar "or")
+            destino = next((g for nomes, g in grupos if any(mesmo(p.beneficiario, n) for n in nomes)), None)
         (destino if destino is not None else orfas).append(p)
     return [g for _, g in grupos] + ([orfas] if orfas else [])
 
 
-def _por_instrumento(grupos, mesmo):
+def _por_instrumento(grupos, mesmo, conflita):
     """(conjunto, número, publicações, número repetido?) de cada instrumento. O primeiro fica com o
     número do PDF; os seguintes, com "-2", "-3"…"""
     for (conjunto, numero), grupo in grupos.items():
-        partes = _separar(grupo, mesmo)
+        partes = _separar(grupo, mesmo, conflita)
         for i, lista in enumerate(partes):
             yield conjunto, (numero if i == 0 else f"{numero}-{i + 1}"), lista, len(partes) > 1
 
@@ -291,7 +310,7 @@ def consolidar():
     Instrumento.objects.all().delete()
     novos, contagem = [], Counter()
     comparador = _Comparador(municipios, entidades)
-    for conjunto, numero, lista, repetido in _por_instrumento(grupos, comparador.mesmo):
+    for conjunto, numero, lista, repetido in _por_instrumento(grupos, comparador.mesmo, comparador.conflita):
         originais = [p for p in lista if p.categoria == Publicacao.Categoria.ORIGINAL]
         primeira = originais[0] if originais else lista[0]
         alertas = []

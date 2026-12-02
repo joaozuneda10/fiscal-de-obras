@@ -45,7 +45,7 @@ OUTROS_ESTADOS = (
 SIGLAS = r"ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to"
 # A sigla só casa no texto de `_com_separador`, que mantém "-" e "/" ("Cascavel - CE", "Cascavel/CE"):
 # usado na prefeitura. No resto do texto só o nome do estado conta ("UTFPR/PB" é Pato Branco).
-_OUTRO_ESTADO = re.compile(rf"\b(?:{OUTROS_ESTADOS})\b|(?:\s-\s*|/)(?:{SIGLAS})\b")
+_OUTRO_ESTADO = re.compile(rf"\b(?:{OUTROS_ESTADOS})\b|(?:\s*-\s*|/)(?:{SIGLAS})\b")
 # A COP 30 foi em Belém (PA): obra "para a COP 30" é fora do Paraná.
 _COP30 = re.compile(r"\bcop\s*30\b")
 _PREFEITURA = re.compile(r"^\W*(?:municipio|prefeitura municipal|prefeitura)\s+(?:de|do|da|dos|das)\s+([a-z ]+)")
@@ -204,7 +204,10 @@ def classificar(beneficiario, objeto, municipios, entidades):
     if m:
         cod, como = indice.prefeitura(nb, beneficiario, m.start(1))
         trecho = _trecho(beneficiario, m.start(1), m.end(1))
-        if cod and not _OUTRO_ESTADO.search(_com_separador(beneficiario)):
+        # Estado explícito vem antes de tudo: "Rio Negrinho - SC", "Gauíra - CE" nunca viram PR.
+        if _OUTRO_ESTADO.search(_com_separador(beneficiario)):
+            return Local("fora_pr", None, "conveniado", trecho, "prefeitura de município que não é do PR")
+        if cod:
             regra = {"aproximado": "prefeitura (nome aproximado)", "cortado": "prefeitura (nome cortado no PDF)"}.get(como, "prefeitura")
             return Local("municipio_pr", cod, "conveniado", trecho, regra)
         if como == "parecido" or (not cod and _MARCA_PR.search(nb[m.start(1) :])):

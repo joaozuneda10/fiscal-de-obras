@@ -50,7 +50,8 @@ class DestinoTest(SimpleTestCase):
         self.assertNotEqual(c("APAE", "Atendimento no município de Foz do Iguaçu e região").destino, "fora_pr")
 
     def test_sigla_de_outro_estado_depois_do_nome(self):
-        for texto in ("MUNICÍPIO DE CASCAVEL - CE", "MUNICÍPIO DE CASCAVEL/CE", "MUNICÍPIO DE PALMAS - TO"):
+        for texto in ("MUNICÍPIO DE CASCAVEL - CE", "MUNICÍPIO DE CASCAVEL/CE", "MUNICÍPIO DE PALMAS - TO", "MUNICÍPIO DE CASCAVEL-CE",
+                      "MUNICÍPIO DE RIO NEGRINHO - SC"):
             with self.subTest(texto=texto):
                 self.assertEqual(c(texto).destino, "fora_pr")
         self.assertEqual(c("MUNICÍPIO DE CASCAVEL - PR").cod_ibge, 4104808)
@@ -92,6 +93,7 @@ class DestinoTest(SimpleTestCase):
         self.assertEqual(c("FUNDAÇÃO PARQUE TECNOLÓGICO ITAIPU + UNIVERSIDADE FEDERAL", entidades=FPTI).destino, "sem_local")
         # Prefeitura que ficou para conferir pode ser resolvida pela tabela.
         self.assertEqual(c("MUNICÍPIO DE GAUÍRA", entidades={"municipio de gauira": ("municipio_pr", 4108809)}).cod_ibge, 4108809)
+        self.assertEqual(c("MUNICÍPIO DE GAUÍRA - CE", entidades={"municipio de gauira": ("municipio_pr", 4108809)}).destino, "fora_pr")
         # A entidade no meio do nome também vale (nome único, sem lista).
         self.assertEqual(c("CENTRO DA FUNDACAO PARQUE TECNOLOGICO ITAIPU", entidades=FPTI).regra, "tabela de entidades")
 

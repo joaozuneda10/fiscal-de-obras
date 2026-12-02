@@ -91,6 +91,18 @@ def url_segura(url):
     return quote(url, safe=":/%?#=&~+,;@!$'()*")
 
 
+class _SoNoSite(urllib.request.HTTPRedirectHandler):
+    """Recusa o redirecionamento para fora do site da Itaipu antes de seguir."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not urljoin(req.full_url, newurl).startswith(BASE):
+            raise ErroFonte(f"{req.full_url} redirecionou para fora do site da Itaipu ({newurl}); não baixado.")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_abridor = urllib.request.build_opener(_SoNoSite)
+
+
 def baixar(url):
     """Bytes da URL, com até 4 tentativas. Falha → ErroFonte."""
     try:
@@ -103,7 +115,7 @@ def baixar(url):
             time.sleep(INTERVALO * 2**tentativa)
         try:
             pedido = urllib.request.Request(alvo, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(pedido, timeout=60) as r:
+            with _abridor.open(pedido, timeout=60) as r:
                 if not r.geturl().startswith(BASE):
                     raise ErroFonte(f"{url} redirecionou para fora do site da Itaipu ({r.geturl()}); não baixado.")
                 corpo = r.read()
