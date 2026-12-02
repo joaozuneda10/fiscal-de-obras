@@ -47,7 +47,7 @@ def ler_valor(texto):
     resto = _VALOR.sub(" ", limpo)
     if not achados or re.search(r"\d", resto):
         return AMBIGUO
-    palavras = normalizar_nome(resto.replace("$", " ")).replace("r ", " ").split()
+    palavras = normalizar_nome(resto.replace("$", " ")).split()
     # Fora os valores, a célula só pode ter "R$" (ou "RS"), "De", "Para" e "sem alteração".
     if set(palavras) - PALAVRAS_ACEITAS:
         return AMBIGUO
