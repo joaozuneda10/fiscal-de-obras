@@ -70,7 +70,9 @@ class Arquivo(models.Model):
 
 
 class Publicacao(models.Model):
-    """Uma linha de tabela de um PDF, como veio."""
+    """Uma linha de tabela de um PDF. O texto bruto (tipo, número, objeto, beneficiário, campos e o
+    "bruto" de cada valor) fica como veio e nunca é editado; `categoria` e os valores lidos são
+    derivados dele e relidos a cada consolidação."""
 
     class Categoria(models.TextChoices):
         ORIGINAL = "original", "Original"
@@ -107,7 +109,9 @@ class Publicacao(models.Model):
 
 class Instrumento(models.Model):
     conjunto = models.CharField(max_length=12, choices=Conjunto, db_index=True)
-    numero = models.CharField(max_length=80)
+    numero = models.CharField(max_length=80, help_text="o do PDF; com “-2”, “-3”… quando o PDF repete o número")
+    numero_fonte = models.CharField("número no PDF", max_length=80, blank=True, db_index=True)
+    publicacoes = models.JSONField("ids das publicações ativas", default=list, blank=True)
     tipo = models.CharField(max_length=200, blank=True)
     soma = models.BooleanField("entra nos totais", default=False, db_index=True)
     objeto = models.TextField(blank=True)

@@ -14,7 +14,7 @@
     {% endwith %}
   </nav>
   <form method="get" class="flex flex-wrap items-end gap-3" role="search" aria-label="Filtrar por ano e texto">
-    {% for k, v in request.GET.items %}{% if k not in "ano q page" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+    {% for k, v in request.GET.items %}{% if k == "conjunto" or k == "destino" or k == "municipio" or k == "ordem" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
     <label class="text-sm font-medium text-ink-700">Ano
       <select name="ano" onchange="this.form.submit()" class="mt-1 block rounded-control border border-ink-300 bg-white py-1.5 pr-8 pl-3 text-sm text-ink-900 focus-ring">
         <option value="">Todos</option>

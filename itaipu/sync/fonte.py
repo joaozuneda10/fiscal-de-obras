@@ -66,7 +66,11 @@ def listar_pdfs(html):
         if not ano:
             avisos.append(f"Sem ano no link “{rotulo}” ({href}); ignorado.")
             continue
-        pdf = PdfFonte(conjunto, urljoin(BASE, href), int(ano), MESES[m.group(1)], rotulo)
+        url = urljoin(BASE, href)
+        if not url.startswith(BASE):
+            avisos.append(f"Link fora do site da Itaipu “{rotulo}” ({href}); ignorado.")
+            continue
+        pdf = PdfFonte(conjunto, url, int(ano), MESES[m.group(1)], rotulo)
         anterior = vistos.get(pdf.url)
         if anterior is None:
             vistos[pdf.url] = pdf

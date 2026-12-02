@@ -77,6 +77,23 @@ class TelasTest(TestCase):
         self.assertContains(r, "R$ 900.000,00")
         self.assertEqual(self.client.get(reverse("itaipu:detalhe", args=["outro", "1"])).status_code, 404)
 
+    def test_detalhe_de_numero_repetido_mostra_so_a_sua_publicacao(self):
+        from itaipu.sync.coleta import consolidar
+
+        arq = Arquivo.objects.get(conjunto="convenio")
+        for linha, nome in ((50, "MUNICÍPIO DE CORBÉLIA"), (51, "MUNICÍPIO DE IVATUBA")):
+            Publicacao.objects.create(arquivo=arq, pagina=7, linha=linha, tipo="Convênio", categoria="original", numero="4800003975",
+                                      beneficiario=nome, valores={"itaipu": {"status": "valor", "valor": "1", "bruto": "R$ 1,00"}})
+        consolidar()
+        r = self.client.get(reverse("itaipu:detalhe", args=["convenio", "4800003975-2"]))
+        self.assertEqual([p.beneficiario for p in r.context["publicacoes"]], ["MUNICÍPIO DE IVATUBA"])
+        r = self.client.get(reverse("itaipu:detalhe", args=["convenio", "4800003975"]))
+        self.assertEqual([p.beneficiario for p in r.context["publicacoes"]], ["MUNICÍPIO DE CORBÉLIA"])
+
+    def test_avisos_da_ultima_coleta_aparecem(self):
+        Coleta.objects.update(avisos=["O link de 05/2023 aponta para o mesmo arquivo de 04/2023"])
+        self.assertContains(self.client.get(reverse("itaipu:painel")), "O link de 05/2023 aponta")
+
     def test_filtros_invalidos_ignorados(self):
         r = self.client.get(reverse("itaipu:lista"), {"municipio": "²", "ano": "abc", "destino": "x"})
         self.assertEqual(r.status_code, 200)

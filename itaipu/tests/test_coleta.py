@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 
 from itaipu.models import Arquivo, Coleta, Conjunto, Instrumento, Publicacao
 from itaipu.sync.coleta import (
-    ALERTA_ADITAMENTO_SEM_DE_PARA, ALERTA_REPUBLICADO, ALERTA_RESCINDIDO, ALERTA_SEM_ORIGINAL, ALERTA_VALOR_TOTAL, consolidar, sincronizar_itaipu,
+    ALERTA_ADITAMENTO_SEM_DE_PARA, ALERTA_NUMERO_REPETIDO, ALERTA_REPUBLICADO, ALERTA_RESCINDIDO, ALERTA_SEM_ORIGINAL, ALERTA_VALOR_TOTAL, consolidar, sincronizar_itaipu,
 )
 from itaipu.sync.fonte import listar_pdfs
 from obras.models import Municipio
@@ -49,6 +49,12 @@ class ListarPdfsTest(TestCase):
         self.assertTrue(any(p.ano == 2023 and p.mes == 4 for p in conv))
         self.assertTrue(any("05/2023" in a for a in avisos))
         self.assertTrue(all(p.url.startswith("https://www.itaipu.gov.br/") for p in pdfs))
+
+    def test_link_fora_do_site_e_ignorado(self):
+        html = '<a href="https://outro.site/Convenios.pdf">Convênios celebrados em Março de 2024</a>'
+        pdfs, avisos = listar_pdfs(html)
+        self.assertEqual(pdfs, [])
+        self.assertTrue(any("fora do site" in a for a in avisos))
 
 
 class SincronizarTest(TestCase):
@@ -92,10 +98,23 @@ class SincronizarTest(TestCase):
         self.assertEqual(Publicacao.objects.filter(arquivo__url=url, ativa=True).count(), 20)
         self.assertEqual(Publicacao.objects.filter(arquivo__url=url, ativa=False).count(), 12)
         self.assertTrue(any("mudaram de conteúdo" in a for a in coleta.avisos))
+        # Os números que a versão nova não traz mais ficam listados no aviso.
+        self.assertTrue(any("não traz mais" in a and "4500058276" in a for a in coleta.avisos))
         # E se o site voltar ao conteúdo antigo, reativa sem duplicar.
         sincronizar_itaipu(baixar=Baixador(), html=pagina())
         self.assertEqual(Arquivo.objects.filter(url=url).count(), 2)
         self.assertEqual(Publicacao.objects.filter(arquivo__url=url, ativa=True).count(), 12)
+
+    def test_pdf_do_mes_republicado_com_outra_url_substitui_o_anterior(self):
+        sincronizar_itaipu(baixar=Baixador(), html=pagina())
+        velha = BASE + "2026/10/Relatorio-de-Convenio-Setembro-2026.pdf"
+        nova = BASE + "2026/12/Relatorio-de-Convenio-Setembro-2026-v2.pdf"
+        links = {(nova if u == velha else u): v for u, v in LINKS.items()}
+        coleta = sincronizar_itaipu(baixar=Baixador({nova: "convenio-2025-07"}), html=pagina(links))
+        self.assertFalse(Arquivo.objects.get(url=velha).ativo)
+        self.assertFalse(Publicacao.objects.filter(arquivo__url=velha, ativa=True).exists())
+        self.assertTrue(Arquivo.objects.get(url=nova).ativo)
+        self.assertTrue(any("09/2026" in a and "substitui" in a for a in coleta.avisos))
 
     def test_lista_que_encolhe_aborta_sem_mudar_nada(self):
         sincronizar_itaipu(baixar=Baixador(), html=pagina())
@@ -125,9 +144,9 @@ class ConsolidarTest(TestCase):
 
     TIPOS = {"original": "Convênio", "aditamento": "Aditamento 1", "encerramento": "Termo de encerramento"}
 
-    def pub(self, ano, mes, numero, categoria, valores, linha=1, beneficiario="INSTITUTO X", tipo=None):
+    def pub(self, ano, mes, numero, categoria, valores, linha=1, beneficiario="INSTITUTO X", tipo=None, conjunto="convenio"):
         return Publicacao.objects.create(
-            arquivo=self.arquivo(ano, mes), pagina=1, linha=linha, tipo=tipo or self.TIPOS[categoria], categoria=categoria,
+            arquivo=self.arquivo(ano, mes, conjunto), pagina=1, linha=linha, tipo=tipo or self.TIPOS[categoria], categoria=categoria,
             numero=numero, beneficiario=beneficiario, valores=valores,
         )
 
@@ -220,6 +239,51 @@ class ConsolidarTest(TestCase):
         consolidar()
         i = Instrumento.objects.get()
         self.assertEqual((i.soma, i.valor_legivel), (False, True))
+
+    def test_mesmo_numero_com_beneficiarios_diferentes_vira_dois(self):
+        # Convênio 4800003975: o PDF usa o mesmo número para Corbélia e Ivatuba.
+        self.pub(2024, 3, "4800003975", "original", {"itaipu": self.v("valor", "100.00")}, linha=1, beneficiario="MUNICÍPIO DE CORBÉLIA")
+        self.pub(2024, 3, "4800003975", "original", {"itaipu": self.v("valor", "250.00")}, linha=2, beneficiario="MUNICÍPIO DE IVATUBA")
+        self.pub(2024, 8, "4800003975", "aditamento", {"itaipu": self.v("de_para", "300.00", "250.00", "300.00")}, beneficiario="MUNICÍPIO DE IVATUBA")
+        # Patrocínio 4800005957: ANAUNI e DIEESE.
+        self.pub(2025, 2, "4800005957", "original", {"valor": self.v("valor", "50.00")}, linha=1, beneficiario="ANAUNI", tipo="Patrocínio", conjunto="patrocinio")
+        self.pub(2025, 2, "4800005957", "original", {"valor": self.v("valor", "70.00")}, linha=2, beneficiario="DIEESE", tipo="Patrocínio", conjunto="patrocinio")
+        consolidar()
+        conv = {i.numero: i for i in Instrumento.objects.filter(conjunto="convenio")}
+        self.assertEqual(set(conv), {"4800003975", "4800003975-2"})
+        self.assertEqual((conv["4800003975"].beneficiario, conv["4800003975"].valor_atual), ("MUNICÍPIO DE CORBÉLIA", D("100.00")))
+        self.assertEqual((conv["4800003975-2"].beneficiario, conv["4800003975-2"].valor_atual), ("MUNICÍPIO DE IVATUBA", D("300.00")))
+        self.assertTrue(all(i.soma and ALERTA_NUMERO_REPETIDO in i.alertas for i in conv.values()))
+        self.assertNotIn(ALERTA_REPUBLICADO, conv["4800003975"].alertas)
+        patr = {i.numero: i.valor_atual for i in Instrumento.objects.filter(conjunto="patrocinio")}
+        self.assertEqual(patr, {"4800005957": D("50.00"), "4800005957-2": D("70.00")})
+
+    def test_aditamento_de_beneficiario_que_nao_bate_fica_a_parte(self):
+        self.pub(2024, 3, "4800000010", "original", {"itaipu": self.v("valor", "100.00")}, linha=1, beneficiario="ASSOCIAÇÃO A")
+        self.pub(2024, 3, "4800000010", "original", {"itaipu": self.v("valor", "200.00")}, linha=2, beneficiario="FUNDAÇÃO B")
+        self.pub(2024, 9, "4800000010", "aditamento", {"itaipu": self.v("de_para", "900.00", "100.00", "900.00")}, beneficiario="INSTITUTO C")
+        consolidar()
+        valores = {i.numero: (i.valor_atual, i.soma) for i in Instrumento.objects.all()}
+        self.assertEqual(valores, {"4800000010": (D("100.00"), True), "4800000010-2": (D("200.00"), True),
+                                   "4800000010-3": (D("900.00"), False)})
+
+    def test_grafia_diferente_do_mesmo_beneficiario_nao_separa(self):
+        self.pub(2019, 12, "4500000007", "original", {"total": self.v("valor", "100.00")}, beneficiario="ASSOCIAÇÃO DOS AMIGOS DE FOZ")
+        self.pub(2020, 2, "4500000007", "original", {"total": self.v("valor", "100.00")}, beneficiario="ASSOCIACAO DOS AMIGOS DE FOZ DO IGUACU.")
+        self.pub(2020, 5, "4500000007", "original", {"total": self.v("valor", "100.00")}, beneficiario="ASSOCIAÇÃO DOS AMIGO DE FOZ")
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertIn(ALERTA_REPUBLICADO, i.alertas)
+        self.assertNotIn(ALERTA_NUMERO_REPETIDO, i.alertas)
+
+    def test_rerratificacao_conta_como_aditamento(self):
+        # 4500056786: termo de rerratificação muda o valor.
+        self.pub(2023, 1, "4500056786", "original", {"itaipu": self.v("valor", "1000.00")})
+        self.pub(2023, 6, "4500056786", "outro", {"itaipu": self.v("de_para", "1200.00", "1000.00", "1200.00")}, tipo="Termo de Rerratificação")
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual(i.valor_atual, D("1200.00"))
+        self.assertEqual(Publicacao.objects.get(tipo="Termo de Rerratificação").categoria, "aditamento")
 
     def test_valor_ilegivel(self):
         self.pub(2024, 1, "4500000006", "original", {"itaipu": self.v("ambiguo")})

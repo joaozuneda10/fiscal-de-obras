@@ -10,6 +10,7 @@ Como protege o dado (mesmo padrão das outras coletas):
 6. Cada PDF lido fica guardado em ITAIPU_PDF_DIR com o hash no nome: é a prova do que foi lido.
 """
 
+import difflib
 import hashlib
 import logging
 import re
@@ -45,6 +46,12 @@ ALERTA_VAZADO = "valor lido descartando letras da coluna vizinha que vazaram na 
 ALERTA_RESCINDIDO = "o termo de encerramento informa valor zero (rescisão antes de executar)"
 ALERTA_BASE_TROCADA = "o valor original é o total do convênio; o atual é a parte da Itaipu informada no aditamento de {}"
 ALERTA_SEM_REPASSE = "o PDF não informa valor (“não se aplica”): fora da soma"
+ALERTA_NUMERO_REPETIDO = (
+    "o PDF usa este número para instrumentos de beneficiários diferentes; cada um ficou separado, "
+    "com sufixo “-2”, “-3”… depois do número"
+)
+# Grafias do mesmo beneficiário em meses diferentes ("…DE FOZ" e "…DE FOZ DO IGUAÇU.") não separam.
+MESMO_BENEFICIARIO = 0.85
 
 
 def categoria(conjunto, tipo):
@@ -53,7 +60,7 @@ def categoria(conjunto, tipo):
         return Publicacao.Categoria.ORIGINAL
     if re.search(r"encerramento|rescis|distrato", t):
         return Publicacao.Categoria.ENCERRAMENTO
-    if "adit" in t:
+    if "adit" in t or "rerratific" in t:
         return Publicacao.Categoria.ADITAMENTO
     if t.startswith(("convenio", "termo de compromisso")):
         return Publicacao.Categoria.ORIGINAL
@@ -114,11 +121,14 @@ def sincronizar_itaipu(baixar=baixar_url, html=None):
                 avisos.append(f"{pdf.rotulo or pdf.url}: não foi possível ler a tabela ({exc}). Arquivo não gravado.")
                 continue
             novos.append((pdf, conteudo, sha, linhas))
-        sumiram = set(ativos) - {p.url for p in pdfs}
+        # O mês que voltou com outra URL é tratado em _publicar (substitui o anterior, com aviso próprio).
+        meses_novos = {(p.conjunto, p.ano, p.mes) for p, *_ in novos}
+        urls = {p.url for p in pdfs}
+        sumiram = [u for u, a in ativos.items() if u not in urls and (a.conjunto, a.ano, a.mes) not in meses_novos]
         if sumiram:
             avisos.append(f"{len(sumiram)} PDF(s) saíram da página; o que já foi lido deles continua valendo.")
         totais["pdfs_novos_ou_mudados"] = len(novos)
-        return _publicar(coleta, novos, totais, avisos)
+        return _publicar(coleta, novos, totais, avisos, {p.url for p in pdfs})
     except Exception as exc:
         _fechar(coleta, Coleta.Status.FALHA, totais, avisos, f"{type(exc).__name__}: {exc}")
         log.exception("Coleta da Itaipu %s falhou", coleta.pk)
@@ -134,7 +144,7 @@ def _guardar(conteudo, sha):
     return caminho.name
 
 
-def _publicar(coleta, novos, totais, avisos):
+def _publicar(coleta, novos, totais, avisos, urls_na_pagina=()):
     caminhos = {sha: _guardar(conteudo, sha) for _, conteudo, sha, _ in novos}
     with transaction.atomic():
         if Coleta.objects.filter(pk__gt=coleta.pk).exists():
@@ -142,11 +152,29 @@ def _publicar(coleta, novos, totais, avisos):
         substituidos = 0
         linhas_novas = 0
         for pdf, _, sha, linhas in novos:
-            antigos = Arquivo.objects.filter(url=pdf.url, ativo=True)
-            for antigo in antigos:
+            antigos = list(Arquivo.objects.filter(url=pdf.url, ativo=True))
+            # O mesmo mês republicado com outra URL (a antiga saiu da página) substitui o anterior.
+            outra_url = list(
+                Arquivo.objects.filter(conjunto=pdf.conjunto, ano=pdf.ano, mes=pdf.mes, ativo=True)
+                .exclude(url=pdf.url).exclude(url__in=urls_na_pagina)
+            )
+            for antigo in outra_url:
+                avisos.append(
+                    f"{pdf.conjunto} {pdf.mes:02d}/{pdf.ano}: o PDF {pdf.url} substitui {antigo.url}, que saiu da página; "
+                    "a versão anterior ficou guardada como inativa."
+                )
+            numeros_novos = {l["numero"] for l in linhas}
+            for antigo in antigos + outra_url:
                 substituidos += 1
+                sumiram = sorted(set(antigo.publicacoes.filter(ativa=True).values_list("numero", flat=True)) - numeros_novos)
+                if sumiram:
+                    mostra = ", ".join(sumiram[:20]) + (f" e mais {len(sumiram) - 20}" if len(sumiram) > 20 else "")
+                    avisos.append(
+                        f"{pdf.conjunto} {pdf.mes:02d}/{pdf.ano}: a nova versão do PDF não traz mais {len(sumiram)} número(s) "
+                        f"da anterior: {mostra}."
+                    )
                 antigo.publicacoes.update(ativa=False)
-            antigos.update(ativo=False)
+                Arquivo.objects.filter(pk=antigo.pk).update(ativo=False)
             volta = Arquivo.objects.filter(url=pdf.url, sha256=sha).first()
             if volta:  # o site voltou a servir um conteúdo que já tínhamos: reativa, sem duplicar
                 Arquivo.objects.filter(pk=volta.pk).update(ativo=True)
@@ -184,12 +212,46 @@ def _base(conjunto, arquivo):
     return "itaipu" if (arquivo.ano, arquivo.mes) >= INICIO_VALOR_ITAIPU else "total"
 
 
+def _mesmo_beneficiario(a, b):
+    a, b = normalizar_nome(a), normalizar_nome(b)
+    if a == b or a.startswith(b + " ") or b.startswith(a + " "):
+        return True
+    return difflib.SequenceMatcher(None, a, b).ratio() >= MESMO_BENEFICIARIO
+
+
+def _separar(lista):
+    """Separa as publicações de um número em instrumentos. O normal é um só; quando o PDF repete o
+    número para originais de beneficiários diferentes, cada beneficiário vira um, na ordem em que
+    aparece. Aditamento vai para o do mesmo beneficiário; se não bater com nenhum, fica num à parte
+    (sem original, fora da soma), para não mudar o valor de um instrumento que pode não ser o seu."""
+    grupos = []  # [(beneficiário, [publicações])]
+    for p in lista:
+        if p.categoria == Publicacao.Categoria.ORIGINAL and not any(_mesmo_beneficiario(p.beneficiario, b) for b, _ in grupos):
+            grupos.append((p.beneficiario, []))
+    if len(grupos) <= 1:
+        return [lista]
+    orfas = []
+    for p in lista:
+        destino = next((g for b, g in grupos if _mesmo_beneficiario(p.beneficiario, b)), None)
+        (destino if destino is not None else orfas).append(p)
+    return [g for _, g in grupos] + ([orfas] if orfas else [])
+
+
+def _por_instrumento(grupos):
+    """(conjunto, número, publicações, número repetido?) de cada instrumento. O primeiro fica com o
+    número do PDF; os seguintes, com "-2", "-3"…"""
+    for (conjunto, numero), grupo in grupos.items():
+        partes = _separar(grupo)
+        for i, lista in enumerate(partes):
+            yield conjunto, (numero if i == 0 else f"{numero}-{i + 1}"), lista, len(partes) > 1
+
+
 def consolidar():
     """Refaz todos os instrumentos a partir das publicações ativas. Chamar dentro de uma transação."""
     municipios = {m.nome_normalizado: m.cod_ibge for m in Municipio.objects.all()}
     entidades = {e.nome_normalizado: (e.destino, e.municipio_id) for e in EntidadeLocal.objects.all()}
     grupos = defaultdict(list)
-    pubs = Publicacao.objects.filter(ativa=True).select_related("arquivo").order_by("arquivo__ano", "arquivo__mes", "linha", "pk")
+    pubs = Publicacao.objects.filter(ativa=True).select_related("arquivo").order_by("arquivo__ano", "arquivo__mes", "arquivo_id", "linha", "pk")
     releitura = []
     for p in pubs:
         # Categoria e valores são derivados do texto bruto: relidos a cada coleta, para uma regra
@@ -204,7 +266,7 @@ def consolidar():
 
     Instrumento.objects.all().delete()
     novos, contagem = [], Counter()
-    for (conjunto, numero), lista in grupos.items():
+    for conjunto, numero, lista, repetido in _por_instrumento(grupos):
         originais = [p for p in lista if p.categoria == Publicacao.Categoria.ORIGINAL]
         primeira = originais[0] if originais else lista[0]
         alertas = []
@@ -224,6 +286,8 @@ def consolidar():
             alertas.append(ALERTA_SEM_ORIGINAL)
         if len(originais) > 1:
             alertas.append(ALERTA_REPUBLICADO)
+        if repetido:
+            alertas.append(ALERTA_NUMERO_REPETIDO)
         for p in lista:
             if (p is primeira and originais) or p.categoria not in (Publicacao.Categoria.ADITAMENTO, Publicacao.Categoria.ENCERRAMENTO):
                 continue
@@ -249,7 +313,7 @@ def consolidar():
         local = classificar(primeira.beneficiario, primeira.objeto, municipios, entidades)
         soma = bool(originais) and not (sem_repasse and valor_atual is None)
         novos.append(Instrumento(
-            conjunto=conjunto, numero=numero, tipo=primeira.tipo, soma=soma, objeto=primeira.objeto,
+            conjunto=conjunto, numero=numero, numero_fonte=lista[0].numero, publicacoes=[p.pk for p in lista], tipo=primeira.tipo, soma=soma, objeto=primeira.objeto,
             beneficiario=primeira.beneficiario, beneficiario_normalizado=normalizar_nome(primeira.beneficiario)[:300],
             ano=primeira.arquivo.ano if originais else None, mes=primeira.arquivo.mes if originais else None,
             valor_original=valor_original, valor_atual=valor_atual, base_valor=base if soma else "",

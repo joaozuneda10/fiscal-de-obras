@@ -1,5 +1,5 @@
 from django.core.paginator import Paginator
-from django.db.models import F
+from django.db.models import F, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -44,10 +44,12 @@ def mapa(request):
     ctx["dados"] = {
         "municipios": consultas.por_municipio(qs_mapa),
         "url_painel": reverse("itaipu:municipio", args=[0]).replace("/0/", "/__COD__/"),
+        "url_lista": reverse("itaipu:lista"),
         "filtros": {k: str(v) for k, v in f.items() if k != "municipio"},
         "aberto": str(f["municipio"]) if "municipio" in f else None,
     }
     return render(request, "itaipu/mapa.html", ctx)
+
 
 def lista(request):
     _, qs, ctx = _contexto(request)
@@ -62,7 +64,13 @@ def detalhe(request, conjunto, numero):
         raise Http404
     i = get_object_or_404(Instrumento.objects.select_related("municipio"), conjunto=conjunto, numero=numero)
 
-    publicacoes = Publicacao.objects.filter(arquivo__conjunto=conjunto, numero=numero).select_related("arquivo").order_by("arquivo__ano", "arquivo__mes", "linha")
+    # As ativas são as do instrumento; as versões anteriores do PDF entram pelo número, salvo
+    # quando o PDF repete o número para beneficiários diferentes (não dá para saber de qual eram).
+    filtro = Q(pk__in=i.publicacoes) if i.publicacoes else Q(arquivo__conjunto=conjunto, numero=i.numero, ativa=True)
+    numero_fonte = i.numero_fonte or i.numero
+    if i.numero == numero_fonte and not Instrumento.objects.filter(conjunto=conjunto, numero_fonte=numero_fonte).exclude(pk=i.pk).exists():
+        filtro |= Q(arquivo__conjunto=conjunto, numero=numero_fonte, ativa=False)
+    publicacoes = Publicacao.objects.filter(filtro).select_related("arquivo").order_by("arquivo__ano", "arquivo__mes", "arquivo_id", "linha")
     return render(request, "itaipu/detalhe.html", {"i": i, "publicacoes": publicacoes, "coleta": consultas.ultima_coleta()})
 
 def municipio(request, cod_ibge):

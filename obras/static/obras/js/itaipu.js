@@ -82,7 +82,7 @@ async function abrirPainel(cod, nome) {
     painel.scrollTop = 0;
   } catch {
     if (meu !== pedido) return;
-    painel.innerHTML = `<p class="text-sm text-ink-600">Não foi possível carregar ${nome || "o município"}. Veja na <a class="underline" href="lista/?municipio=${cod}">lista</a>.</p>`;
+    painel.innerHTML = `<p class="text-sm text-ink-600">Não foi possível carregar ${nome || "o município"}. Veja na <a class="underline" href="${dados.url_lista}?municipio=${cod}">lista</a>.</p>`;
   }
   if (selecionado !== null) mapa.setFeatureState({ source: "itaipu", id: selecionado }, { selecionado: false });
   selecionado = Number(cod);
