@@ -150,6 +150,19 @@ class _Indice:
 
 
 _cache = {}
+# Lista de entidades: "+" ou "/" entre nomes. "FPTI/BR" é sigla, não lista.
+_LISTA = re.compile(r"\+|/(?!\s*br\b)", re.I)
+
+
+def _entidade(beneficiario, nb, entidades):
+    if _LISTA.search(beneficiario):
+        return None
+    nb_c = _compacto(nb)
+    casos = [k for k in entidades if re.search(rf"(?<![a-z0-9]){re.escape(k)}(?![a-z0-9])", nb_c)]
+    if not casos:
+        return None
+    destino, cod = entidades[max(casos, key=len)]
+    return Local(destino, cod, "conveniado", " ".join(beneficiario.split())[:200], "tabela de entidades")
 
 
 def classificar(beneficiario, objeto, municipios, entidades):
@@ -172,7 +185,10 @@ def classificar(beneficiario, objeto, municipios, entidades):
             regra = {"aproximado": "prefeitura (nome aproximado)", "cortado": "prefeitura (nome cortado no PDF)"}.get(como, "prefeitura")
             return Local("municipio_pr", cod, "conveniado", trecho, regra)
         if como == "parecido" or (not cod and _MARCA_PR.search(nb[m.start(1) :])):
-            return Local("sem_local", None, "conveniado", trecho, "prefeitura com nome não reconhecido: conferir")
+            # Quem conferiu pode cadastrar o nome na tabela de entidades ("MUNICÍPIO DE GAUÍRA" → Guaíra).
+            return _entidade(beneficiario, nb, entidades) or Local(
+                "sem_local", None, "conveniado", trecho, "prefeitura com nome não reconhecido: conferir"
+            )
         return Local("fora_pr", None, "conveniado", trecho, "prefeitura de município que não é do PR")
 
     # 2. Outro estado, obra da COP 30 ou "município de X" fora do PR.
@@ -193,12 +209,9 @@ def classificar(beneficiario, objeto, municipios, entidades):
 
     # 2b. Tabela de entidades (admin): a entidade aparece no nome do beneficiário, que não pode ser
     # uma lista de entidades ("FPTI + SANEPAR", "BELÉM / FADESP / FPTI").
-    nb_c = _compacto(nb)
-    if not re.search(r"\+|/", beneficiario):
-        casos = [k for k in entidades if re.search(rf"(?<![a-z0-9]){re.escape(k)}(?![a-z0-9])", nb_c)]
-        if casos:
-            destino, cod = entidades[max(casos, key=len)]
-            return Local(destino, cod, "conveniado", " ".join(beneficiario.split())[:200], "tabela de entidades")
+    local = _entidade(beneficiario, nb, entidades)
+    if local:
+        return local
 
     no_objeto = indice.achar(no)
 

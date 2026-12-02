@@ -79,6 +79,13 @@ class DestinoTest(SimpleTestCase):
         l = c("MUNICÍPIO DE RIO NEGRINHO")
         self.assertEqual((l.destino, l.cod_ibge), ("sem_local", None))
         self.assertEqual(c("FPTI + SANEPAR", entidades={"fpti": ("municipio_pr", 4108304)}).destino, "estado_pr")
+        # "FPTI/BR" é sigla, não lista: continua na tabela.
+        for texto in ("FUNDAÇÃO PARQUE TECNOLÓGICO ITAIPU - FPTI/BR", "FUNDAÇÃO PARQUE TECNOLÓGICO ITAIPU – BRASIL – FPTI/BR"):
+            with self.subTest(texto=texto):
+                self.assertEqual(c(texto, entidades=FPTI).cod_ibge, 4108304)
+        self.assertEqual(c("FUNDAÇÃO PARQUE TECNOLÓGICO ITAIPU + UNIVERSIDADE FEDERAL", entidades=FPTI).destino, "sem_local")
+        # Prefeitura que ficou para conferir pode ser resolvida pela tabela.
+        self.assertEqual(c("MUNICÍPIO DE GAUÍRA", entidades={"municipio de gauira": ("municipio_pr", 4108809)}).cod_ibge, 4108809)
         # A entidade no meio do nome também vale (nome único, sem lista).
         self.assertEqual(c("CENTRO DA FUNDACAO PARQUE TECNOLOGICO ITAIPU", entidades=FPTI).regra, "tabela de entidades")
 
