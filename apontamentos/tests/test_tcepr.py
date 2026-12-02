@@ -73,6 +73,19 @@ class LeituraHTMLTest(TestCase):
         i = tcepr.montar_item(federais[0], {"ficha": {"Descrição do Objeto": "Recurso do convênio com a Itaipu Binacional"}})
         self.assertTrue(i["itaipu"])
 
+    def test_itaipu_so_na_aba_convenio_mostra_onde(self):
+        # Caso real (obra 133052): a ficha não cita a Itaipu; só o objeto do convênio.
+        _, federais = tcepr.ler_lista(amostra("lista_amostra.html"))
+        brutos = {"ficha": {"Nome da Obra": "Pavimentação TST"}, "convenios": [
+            {"N° Convênio": "1083/2023 - Federal", "Objeto": "PRGRAMA MAIS QUE ENERGIA ITAIPU BINACIONAL -", "Termo": "4103040"},
+        ], "lista": federais[0]}
+        i = tcepr.montar_item(federais[0], brutos)
+        self.assertTrue(i["itaipu"])
+        a = Apontamento(fonte="tcepr", titulo=i["titulo"], itaipu=True, dados_fonte=brutos)
+        self.assertEqual(a.onde_cita_itaipu(), [
+            ("Aba Convênio, Objeto (convênio 1083/2023 - Federal)", "PRGRAMA MAIS QUE ENERGIA ", "ITAIPU", " BINACIONAL -"),
+        ])
+
     def test_aba_so_vale_com_a_grade_esperada(self):
         self.assertIsNone(tcepr.ler_convenios(amostra("contrato_151634.html")))
         self.assertIsNone(tcepr.ler_contratos("<html>Manutenção</html>"))

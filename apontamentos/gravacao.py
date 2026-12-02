@@ -18,17 +18,26 @@ QUEDA_MAXIMA = 0.3
 # Grafias das fontes diferentes das do IBGE.
 ALIAS_MUNICIPIO = {"munhoz de mello": "munhoz de melo"}
 
-# Municípios com "Itaipu" no nome não indicam recurso da Itaipu Binacional.
-_NOMES_COM_ITAIPU = re.compile(r"santa terezinha de itaipu|itaipulandia", re.I)
-_ITAIPU = re.compile(r"\bitaipu\b", re.I)
+# "Itaipu" como palavra inteira (Itaipulândia fica de fora). Santa Terezinha de Itaipu é município,
+# não indica recurso da Itaipu Binacional.
+_ITAIPU = re.compile(r"\bitaip[uúùû]\b", re.I)
+TRECHO = 60
+
+
+def trecho_itaipu(texto):
+    """(antes, palavra, depois) em volta da primeira menção à Itaipu, ou None. É o que a tela
+    mostra como evidência da marcação, e é a mesma regra que marca."""
+    texto = " ".join(str(texto or "").split())
+    for m in _ITAIPU.finditer(texto):
+        if normalizar_nome(texto[: m.start()]).endswith("santa terezinha de"):
+            continue
+        ini, fim = max(0, m.start() - TRECHO), m.end() + TRECHO
+        return (("…" if ini else "") + texto[ini : m.start()], m.group(), texto[m.end() : fim] + ("…" if fim < len(texto) else ""))
+    return None
 
 
 def cita_itaipu(*textos):
-    for t in textos:
-        t = _NOMES_COM_ITAIPU.sub(" ", normalizar_nome(t or ""))
-        if _ITAIPU.search(t):
-            return True
-    return False
+    return any(trecho_itaipu(t) for t in textos)
 
 
 def municipios_por_nome():

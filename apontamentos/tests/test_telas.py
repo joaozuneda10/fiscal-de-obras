@@ -34,7 +34,8 @@ class TelasTest(TestCase):
         cls.pin = Municipio.objects.create(cod_ibge=4119152, nome="Pinhais", nome_normalizado="pinhais", lat=-25.44, lon=-49.19)
         t = Coleta.objects.create(fonte=Fonte.TCEPR, status=Coleta.Status.OK)
         u = Coleta.objects.create(fonte=Fonte.TCU, status=Coleta.Status.OK)
-        criar(t, "1", Fonte.TCEPR, Tipo.PARALISADA, cls.cant, itaipu=True, numero="958150/2024", data_referencia=date(2026, 7, 3))
+        criar(t, "1", Fonte.TCEPR, Tipo.PARALISADA, cls.cant, itaipu=True, numero="958150/2024", data_referencia=date(2026, 7, 3),
+              dados_fonte={"convenios": [{"N° Convênio": "958150/2024", "Objeto": "Programa Mais que Energia Itaipu Binacional"}]})
         criar(t, "2", Fonte.TCEPR, Tipo.PARALISADA, cls.pin)
         criar(t, "3", Fonte.TCEPR, Tipo.PARALISADA, cls.pin, ativo=False)
         criar(u, "4", Fonte.TCU, Tipo.CONTAS_IRREGULARES, cls.pin, processo="033.645/2015-9", url_extra="https://exemplo.gov.br/acordao")
@@ -86,6 +87,8 @@ class TelasTest(TestCase):
     def test_lista_agrupa_por_municipio_e_mostra_sem_municipio(self):
         r = self.client.get(reverse("apontamentos:lista"))
         self.assertContains(r, "Cita a Itaipu")
+        self.assertContains(r, "Aba Convênio, Objeto (convênio 958150/2024):")
+        self.assertContains(r, "<mark")
         self.assertContains(r, "Município não reconhecido")
         self.assertContains(r, "Convênio federal")
         self.assertContains(r, "Município na fonte")

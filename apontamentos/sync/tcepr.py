@@ -265,7 +265,6 @@ def montar_item(linha, brutos):
     detalhe = c["motivo_paralisacao"]
     if c["percentual_executado"] is not None:
         detalhe = f"{detalhe} · executado declarado: {c['percentual_executado']}%".strip(" ·")
-    textos_convenio = " ".join(v for conv in convenios for v in conv.values() if isinstance(v, str))
     return {
         "chave": linha["_id"],
         "tipo": Tipo.PARALISADA,
@@ -277,10 +276,24 @@ def montar_item(linha, brutos):
         "data_referencia": c["dt_ultima_medicao"],
         "numero": c["numero_convenio"],
         "detalhe": detalhe[:2000],
-        "itaipu": cita_itaipu(c["descricao"], ficha.get("Nome da Obra"), textos_convenio, linha.get("Fonte de Recurso")),
+        "itaipu": cita_itaipu(*(t for _, t in textos_itaipu(c["descricao"], brutos, linha))),
         "url_fonte": URL_DETALHE.format(id=linha["_id"]),
         "dados_fonte": brutos,
     }
+
+
+def textos_itaipu(titulo, brutos, linha=None):
+    """Textos onde se procura a Itaipu, com o lugar onde ficam no PIT (a tela mostra o trecho)."""
+    ficha = brutos.get("ficha") or {}
+    linha = linha or brutos.get("lista") or {}
+    textos = [("Título", titulo), ("Ficha, Nome da Obra", ficha.get("Nome da Obra"))]
+    for conv in brutos.get("convenios") or []:
+        numero = conv.get("N° Convênio")
+        for campo, valor in conv.items():
+            if isinstance(valor, str):
+                textos.append((f"Aba Convênio, {campo}" + (f" (convênio {numero})" if numero else ""), valor))
+    textos.append(("Lista, Fonte de Recurso", linha.get("Fonte de Recurso")))
+    return textos
 
 
 def _ler_fichas(cliente, id_pit, anteriores):

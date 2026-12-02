@@ -2,7 +2,7 @@ from datetime import date
 
 from django.test import TestCase
 
-from apontamentos.gravacao import cita_itaipu, cod_municipio, gravar
+from apontamentos.gravacao import cita_itaipu, cod_municipio, gravar, trecho_itaipu
 from apontamentos.models import Apontamento, Coleta, Fonte, Tipo
 from obras.models import Municipio
 from obras.sync.servico import DadoIncompleto
@@ -27,6 +27,14 @@ class CitaItaipuTest(TestCase):
         self.assertFalse(cita_itaipu("Pavimentação em Santa Terezinha de Itaipu"))
         self.assertFalse(cita_itaipu("MUNICÍPIO DE ITAIPULÂNDIA"))
         self.assertFalse(cita_itaipu(None, ""))
+        # Depois do nome do município, uma menção de verdade ainda conta.
+        self.assertTrue(cita_itaipu("Santa Terezinha de Itaipu - convênio Itaipu Binacional"))
+
+    def test_trecho_mostra_a_palavra_com_contexto(self):
+        self.assertEqual(trecho_itaipu("PRGRAMA MAIS QUE ENERGIA ITAIPU BINACIONAL -"), ("PRGRAMA MAIS QUE ENERGIA ", "ITAIPU", " BINACIONAL -"))
+        antes, palavra, depois = trecho_itaipu("x" * 100 + " Itaipu " + "y" * 100)
+        self.assertEqual((antes[0], palavra, depois[-1]), ("…", "Itaipu", "…"))
+        self.assertIsNone(trecho_itaipu("Itaipulândia"))
 
 
 class MunicipioTest(TestCase):

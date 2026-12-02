@@ -15,6 +15,7 @@
       {% if a.entidade %}<dt>Contratada</dt><dd>{{ a.entidade|truncatechars:90 }}{% if a.cnpj %} ({{ a.cnpj|slice:":2" }}.{{ a.cnpj|slice:"2:5" }}.{{ a.cnpj|slice:"5:8" }}/{{ a.cnpj|slice:"8:12" }}-{{ a.cnpj|slice:"12:" }}){% endif %}</dd>{% endif %}
       {% if a.detalhe %}<dt>Motivo</dt><dd>{{ a.detalhe }}</dd>{% endif %}
       {% if a.data_referencia %}<dt>Última medição</dt><dd>{{ a.data_referencia|date:"d/m/Y" }}</dd>{% endif %}
+      {% with onde=a.onde_cita_itaipu %}{% if onde %}<dt>Onde cita a Itaipu</dt><dd><ul class="space-y-0.5">{% for lugar, antes, palavra, depois in onde %}<li><span class="font-medium text-ink-700">{{ lugar }}:</span> “{{ antes }}<mark class="rounded-sm bg-amber-100 px-0.5 text-ink-900">{{ palavra }}</mark>{{ depois }}”</li>{% endfor %}</ul></dd>{% endif %}{% endwith %}
     {% else %}
       <dt>CNPJ</dt><dd class="tabular-nums">{{ a.cnpj|slice:":2" }}.{{ a.cnpj|slice:"2:5" }}.{{ a.cnpj|slice:"5:8" }}/{{ a.cnpj|slice:"8:12" }}-{{ a.cnpj|slice:"12:" }}</dd>
       {% if a.processo %}<dt>Processo</dt><dd class="tabular-nums">TC {{ a.processo }}{% if a.numero %} · {{ a.numero }}{% endif %}</dd>{% endif %}

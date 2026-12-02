@@ -75,3 +75,17 @@ class Apontamento(models.Model):
 
     def __str__(self):
         return f"{self.get_fonte_display()} · {self.municipio_nome}: {self.titulo[:70]}"
+
+    def onde_cita_itaipu(self):
+        """[(onde, antes, palavra, depois)]: os textos guardados da fonte que deram a marcação."""
+        if not self.itaipu or self.fonte != Fonte.TCEPR:
+            return []
+        from .gravacao import trecho_itaipu
+        from .sync.tcepr import textos_itaipu
+
+        saida = []
+        for onde, texto in textos_itaipu(self.titulo, self.dados_fonte or {}):
+            trecho = trecho_itaipu(texto)
+            if trecho:
+                saida.append((onde, *trecho))
+        return saida
