@@ -10,6 +10,11 @@ const arquivos = {
   "node_modules/@alpinejs/collapse/dist/cdn.min.js": "alpine/collapse-3.17.5.min.js",
   "node_modules/@alpinejs/focus/dist/cdn.min.js": "alpine/focus-3.17.5.min.js",
   "node_modules/htmx.org/dist/htmx.min.js": "htmx/htmx-2.0.11.min.js",
+  // MapLibre 6 é só ESM: o mapa.js importa o .mjs e ele acha o worker na mesma pasta.
+  "node_modules/maplibre-gl/dist/maplibre-gl.mjs": "maplibre/maplibre-gl.mjs",
+  "node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs": "maplibre/maplibre-gl-worker.mjs",
+  "node_modules/maplibre-gl/dist/maplibre-gl.css": "maplibre/maplibre-gl.css",
+  "node_modules/maplibre-gl/LICENSE.txt": "maplibre/LICENSE.txt",
 };
 for (const [origem, destino] of Object.entries(arquivos)) {
   mkdirSync(`${VENDOR}/${destino.split("/")[0]}`, { recursive: true });

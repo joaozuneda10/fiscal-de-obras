@@ -78,6 +78,7 @@ class FiltroObras(forms.Form):
 
     def aplicar(self, qs):
         f = self.valores()
+        recorte = qs
         if f.get("q"):
             qs = qs.filter(Q(nome__icontains=f["q"]) | Q(id_projeto__icontains=f["q"]) | Q(executor__icontains=f["q"]))
         if f.get("regiao") == "rmc":
@@ -113,8 +114,10 @@ class FiltroObras(forms.Form):
             qs = qs.filter(pk__in=indicios.ids_com(f["indicio"]))
         if f.get("verificado") == "sim":
             qs = qs.filter(casos_verificados__isnull=False)
-        # Os filtros por município passam por uma relação muitos-para-muitos: evita obra repetida.
-        return qs.distinct()
+        # Região e "verificado" passam por relações com várias linhas por obra (municípios, casos).
+        # A junção repetiria a obra e somas como valor previsto sairiam em dobro; distinct() não
+        # resolve, porque o Sum agrega antes dele. Por isso o recorte volta como subconsulta de ids.
+        return recorte.filter(pk__in=qs.values("pk"))
 
     def situacao_escolhida(self):
         """Situação filtrada. Com um indício ou "casos verificados" escolhido, o padrão passa a ser

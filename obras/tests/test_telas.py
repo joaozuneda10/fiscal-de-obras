@@ -3,7 +3,7 @@ from datetime import date
 from django.test import TestCase
 from django.urls import reverse
 
-from obras.models import Municipio, Obra
+from obras.models import CasoVerificado, Municipio, Obra
 from obras.sync.servico import sincronizar
 
 from .fixtures import ClienteFalso, geometria, projeto
@@ -101,6 +101,46 @@ class TelasTest(TestCase):
         r = self.client.get(reverse("obras:mapa"), {"municipio": "4106902", "categoria": "todas"})
         self.assertEqual(r.context["dados_mapa"]["municipio_ativo"], "Curitiba")
         self.assertEqual([i["c"] for i in r.context["dados_mapa"]["legenda"]], ["sem_inicio"])
+
+    def test_mapa_traz_a_quebra_por_municipio_e_situacao(self):
+        r = self.client.get(reverse("obras:mapa"), {"categoria": "todas"})
+        dados = r.context["dados_mapa"]
+        # Umuarama: A (parada), B (atrasada), C (concluída), todas com o mesmo valor previsto.
+        umuarama = dados["municipios"]["4128104"]
+        self.assertEqual(umuarama["c"], {"parada": 1, "atrasada": 1, "concluida": 1})
+        self.assertEqual(umuarama["v"], {"parada": 289394, "atrasada": 289394, "concluida": 289394})
+        self.assertEqual(dados["municipios"]["4106902"]["c"], {"sem_inicio": 1})
+        self.assertIsNone(dados["municipio_ativo_cod"])
+
+    def test_obra_com_dois_casos_verificados_conta_o_valor_uma_vez(self):
+        # O filtro "verificado" junta com os casos: duas verificações não podem dobrar o valor.
+        for dia in (1, 2):
+            CasoVerificado.objects.create(obra_id="A", conferido_em=date(2026, 12, dia), conferido_por="Teste",
+                                          resultado=CasoVerificado.Resultado.INCONCLUSIVO, resumo="x")
+        r = self.client.get(reverse("obras:mapa"), {"verificado": "sim"})
+        dados = r.context["dados_mapa"]
+        self.assertEqual(dados["municipios"]["4128104"], {"c": {"parada": 1}, "v": {"parada": 289394}})
+        self.assertEqual(len(dados["pontos"]), 1)
+        self.assertEqual((r.context["ind"]["total"], r.context["ind"]["valor"]), (1, 289394))
+
+    def test_mapa_marca_localizacao_aproximada(self):
+        Obra.objects.filter(pk="A").update(origem_localizacao=Obra.OrigemLocalizacao.CENTRO_MUNICIPIO)
+        r = self.client.get(reverse("obras:mapa"))
+        pontos = {p["id"]: p for p in r.context["dados_mapa"]["pontos"]}
+        self.assertEqual(pontos["A"].get("a"), 1)
+        self.assertNotIn("a", pontos["B"])  # só vai no JSON quando é aproximada
+
+    def test_ranking_com_partes_por_situacao(self):
+        r = self.client.get(reverse("obras:mapa"), {"categoria": "todas"})
+        primeiro = r.context["ranking"][0]
+        self.assertEqual((primeiro["nome"], primeiro["n"]), ("Umuarama", 3))
+        # Na ordem de gravidade, para a barra empilhada da lateral.
+        self.assertEqual([p["c"] for p in primeiro["partes"]], ["parada", "atrasada", "concluida"])
+        self.assertContains(r, 'data-municipio="4128104"')
+
+    def test_municipio_ativo_manda_o_codigo(self):
+        r = self.client.get(reverse("obras:mapa"), {"municipio": "4106902"})
+        self.assertEqual(r.context["dados_mapa"]["municipio_ativo_cod"], 4106902)
 
     def test_resumo_do_balao(self):
         r = self.client.get(reverse("obras:resumo", args=["A"]))
