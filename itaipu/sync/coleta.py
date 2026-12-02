@@ -42,6 +42,8 @@ ALERTA_SEM_ORIGINAL = "original fora do período publicado (antes de nov/2019 ou
 ALERTA_REPUBLICADO = "publicado mais de uma vez como instrumento original"
 ALERTA_ADITAMENTO_SEM_DE_PARA = "aditamento com valor sem “De/Para”: conferir no PDF"
 ALERTA_VAZADO = "valor lido descartando letras da coluna vizinha que vazaram na célula: conferir no PDF"
+ALERTA_RESCINDIDO = "o termo de encerramento informa valor zero (rescisão antes de executar)"
+ALERTA_BASE_TROCADA = "o valor original é o total do convênio; o atual é a parte da Itaipu informada no aditamento de {}"
 ALERTA_SEM_REPASSE = "o PDF não informa valor (“não se aplica”): fora da soma"
 
 
@@ -188,8 +190,17 @@ def consolidar():
     entidades = {e.nome_normalizado: (e.destino, e.municipio_id) for e in EntidadeLocal.objects.all()}
     grupos = defaultdict(list)
     pubs = Publicacao.objects.filter(ativa=True).select_related("arquivo").order_by("arquivo__ano", "arquivo__mes", "linha", "pk")
+    releitura = []
     for p in pubs:
+        # Categoria e valores são derivados do texto bruto: relidos a cada coleta, para uma regra
+        # nova valer também para os PDFs que não mudaram. O texto bruto nunca é alterado.
+        valores = _valores({col: v.get("bruto", "") for col, v in p.valores.items()})
+        cat = categoria(p.arquivo.conjunto, p.tipo)
+        if valores != p.valores or cat != p.categoria:
+            p.valores, p.categoria = valores, cat
+            releitura.append(p)
         grupos[(p.arquivo.conjunto, p.numero)].append(p)
+    Publicacao.objects.bulk_update(releitura, ["valores", "categoria"], batch_size=500)
 
     Instrumento.objects.all().delete()
     novos, contagem = [], Counter()
@@ -209,8 +220,6 @@ def consolidar():
             alertas.append(ALERTA_SEM_REPASSE)
         if v0.get("vazado"):
             alertas.append(ALERTA_VAZADO)
-        if base == "total" and conjunto == Conjunto.CONVENIO:
-            alertas.append(ALERTA_VALOR_TOTAL)
         if not originais:
             alertas.append(ALERTA_SEM_ORIGINAL)
         if len(originais) > 1:
@@ -218,15 +227,25 @@ def consolidar():
         for p in lista:
             if (p is primeira and originais) or p.categoria not in (Publicacao.Categoria.ADITAMENTO, Publicacao.Categoria.ENCERRAMENTO):
                 continue
+            vi = p.valores.get("itaipu", {})
+            encerra = p.categoria == Publicacao.Categoria.ENCERRAMENTO
+            if base == "total" and (vi.get("status") == "de_para" or (encerra and vi.get("status") == "valor")):
+                # Convênio do formato antigo que ganhou, num aditamento novo, a parte da Itaipu: passa a valer ela.
+                base = coluna = "itaipu"
+                alertas.append(ALERTA_BASE_TROCADA.format(f"{p.arquivo.mes:02d}/{p.arquivo.ano}"))
             v = p.valores.get(coluna, {})
             if v.get("status") == "de_para":
                 valor_atual = _decimal(v["para"])
-            elif v.get("status") == "valor" and p.categoria == Publicacao.Categoria.ENCERRAMENTO:
+            elif v.get("status") == "valor" and encerra:
                 valor_atual = _decimal(v["valor"])  # o termo de encerramento traz o valor final
+                if valor_atual == 0:
+                    alertas.append(ALERTA_RESCINDIDO)
             elif v.get("status") == "valor":
                 alertas.append(ALERTA_ADITAMENTO_SEM_DE_PARA)
             elif v.get("status") == "ambiguo":
                 alertas.append(ALERTA_ILEGIVEL)
+        if base == "total" and conjunto == Conjunto.CONVENIO:
+            alertas.append(ALERTA_VALOR_TOTAL)
         local = classificar(primeira.beneficiario, primeira.objeto, municipios, entidades)
         soma = bool(originais) and not (sem_repasse and valor_atual is None)
         novos.append(Instrumento(

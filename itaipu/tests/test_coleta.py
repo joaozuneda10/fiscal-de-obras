@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 
 from itaipu.models import Arquivo, Coleta, Conjunto, Instrumento, Publicacao
 from itaipu.sync.coleta import (
-    ALERTA_ADITAMENTO_SEM_DE_PARA, ALERTA_REPUBLICADO, ALERTA_SEM_ORIGINAL, ALERTA_VALOR_TOTAL, consolidar, sincronizar_itaipu,
+    ALERTA_ADITAMENTO_SEM_DE_PARA, ALERTA_REPUBLICADO, ALERTA_RESCINDIDO, ALERTA_SEM_ORIGINAL, ALERTA_VALOR_TOTAL, consolidar, sincronizar_itaipu,
 )
 from itaipu.sync.fonte import listar_pdfs
 from obras.models import Municipio
@@ -123,15 +123,23 @@ class ConsolidarTest(TestCase):
             )
         return self.arquivos[chave]
 
+    TIPOS = {"original": "Convênio", "aditamento": "Aditamento 1", "encerramento": "Termo de encerramento"}
+
     def pub(self, ano, mes, numero, categoria, valores, linha=1, beneficiario="INSTITUTO X", tipo=None):
         return Publicacao.objects.create(
-            arquivo=self.arquivo(ano, mes), pagina=1, linha=linha, tipo=tipo or categoria, categoria=categoria,
+            arquivo=self.arquivo(ano, mes), pagina=1, linha=linha, tipo=tipo or self.TIPOS[categoria], categoria=categoria,
             numero=numero, beneficiario=beneficiario, valores=valores,
         )
 
     @staticmethod
     def v(status, valor=None, de=None, para=None):
-        return {"status": status, "valor": valor, "de": de, "para": para, "bruto": ""}
+        """Valor já lido, com o texto bruto que o produziria (a consolidação relê o bruto)."""
+        def br(x):
+            inteiro, cent = f"{D(x):.2f}".split(".")
+            return f"R$ {int(inteiro):,}".replace(",", ".") + f",{cent}"
+        bruto = {"valor": lambda: br(valor), "de_para": lambda: (f"De {br(de)} " if de else "") + f"Para {br(para)}",
+                 "sem_valor": lambda: "Não se aplica", "vazio": lambda: "", "ambiguo": lambda: "R$ 1.0,0,0 ???"}[status]()
+        return {"status": status, "valor": valor, "de": de, "para": para, "bruto": bruto}
 
     def test_aditamento_troca_o_valor_e_nao_soma_como_novo(self):
         self.pub(2023, 3, "4500000001", "original", {"itaipu": self.v("valor", "1000.00")})
@@ -143,12 +151,41 @@ class ConsolidarTest(TestCase):
 
     def test_formato_antigo_usa_valor_total_com_alerta(self):
         self.pub(2021, 4, "4500000002", "original", {"total": self.v("valor", "500.00")})
-        self.pub(2023, 2, "4500000002", "aditamento", {"total": self.v("de_para", "700.00", "500.00", "700.00"),
-                                                       "itaipu": self.v("de_para", "600.00", "400.00", "600.00")})
+        self.pub(2022, 7, "4500000002", "aditamento", {"total": self.v("de_para", "700.00", "500.00", "700.00")})
         consolidar()
         i = Instrumento.objects.get()
         self.assertEqual((i.base_valor, i.valor_atual), ("total", D("700.00")))
         self.assertIn(ALERTA_VALOR_TOTAL, i.alertas)
+
+    def test_aditamento_novo_traz_a_parte_da_itaipu(self):
+        # Sanepar 4500059434: original de 2020 só com o total; aditamento de 2022 traz a parte da Itaipu.
+        self.pub(2020, 12, "4500059434", "original", {"total": self.v("valor", "74404008.15")})
+        self.pub(2022, 12, "4500059434", "aditamento", {"total": self.v("de_para", "184452853.74", "74404008.15", "184452853.74"),
+                                                        "itaipu": self.v("de_para", "71327546.88", "32562280.49", "71327546.88")})
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual((i.base_valor, i.valor_atual, i.valor_original), ("itaipu", D("71327546.88"), D("74404008.15")))
+        self.assertNotIn(ALERTA_VALOR_TOTAL, i.alertas)
+        self.assertTrue(any("12/2022" in a for a in i.alertas))
+
+    def test_encerramento_com_zero_e_rescisao(self):
+        self.pub(2024, 9, "4500076716", "original", {"itaipu": self.v("valor", "217428385.59")})
+        self.pub(2025, 7, "4500076716", "encerramento", {"itaipu": self.v("valor", "0.00")})
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual(i.valor_atual, D("0.00"))
+        self.assertIn(ALERTA_RESCINDIDO, i.alertas)
+
+    def test_regra_nova_vale_para_pdf_antigo(self):
+        # Valor gravado como ambíguo por uma regra antiga é relido do texto bruto na consolidação.
+        p = self.pub(2026, 1, "4800006941", "original", {"valor": {**self.v("ambiguo"), "bruto": "JUF R$ 60.000,00"}})
+        p.arquivo.conjunto = "patrocinio"
+        p.arquivo.save()
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual(i.valor_atual, D("60000.00"))
+        p.refresh_from_db()
+        self.assertEqual(p.valores["valor"]["status"], "valor")
 
     def test_republicado_conta_uma_vez(self):
         self.pub(2019, 12, "4500000003", "original", {"total": self.v("valor", "100.00")})

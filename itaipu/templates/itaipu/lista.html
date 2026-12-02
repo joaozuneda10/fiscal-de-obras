@@ -11,7 +11,7 @@
 {% block content %}
 {% include "itaipu/_filtros.html" %}
 <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-600">
-  <p><strong class="text-ink-900 tabular-nums">{{ page_obj.paginator.count|intcomma }}</strong> instrumento{{ page_obj.paginator.count|pluralize }}{% if totais.convenios or totais.patrocinios %}: {{ totais.convenios|reais_curto }} em convênios e {{ totais.patrocinios|reais_curto }} em patrocínios{% endif %}{% if totais.so_aditamento %} · {{ totais.so_aditamento|intcomma }} não somam (aditamento sem original no período, acordo de cooperação etc.){% endif %}.</p>
+  <p><strong class="text-ink-900 tabular-nums">{{ page_obj.paginator.count|intcomma }}</strong> instrumento{{ page_obj.paginator.count|pluralize }}{% if f.conjunto == "convenio" %}: {{ totais.convenios|reais_curto }}{% elif f.conjunto == "patrocinio" %}: {{ totais.patrocinios|reais_curto }}{% elif totais.convenios or totais.patrocinios %}: {{ totais.convenios|reais_curto }} em convênios e {{ totais.patrocinios|reais_curto }} em patrocínios{% endif %}{% if totais.so_aditamento %} · {{ totais.so_aditamento|intcomma }} não somam (aditamento sem original no período, acordo de cooperação etc.){% endif %}.</p>
   <p>Ordem: {% if ordem == "valor" %}<a href="{% querystring ordem=None page=None %}" class="underline">mais recentes</a> · <strong>maior valor</strong>{% else %}<strong>mais recentes</strong> · <a href="{% querystring ordem='valor' page=None %}" class="underline">maior valor</a>{% endif %}</p>
 </div>
 {% if page_obj.paginator.count %}

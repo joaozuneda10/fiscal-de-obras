@@ -13,5 +13,6 @@
   <a href="{% url 'apontamentos:mapa' %}?municipio={{ municipio.pk|unlocalize }}&amp;itaipu=1" class="mt-1 inline-block text-sm font-medium text-ink-900 underline underline-offset-2">Ver no mapa de apontamentos</a>
 </section>
 {% endif %}
-{% if itens %}<div class="divide-y divide-ink-200">{% for i in itens %}{% include "itaipu/_instrumento.html" %}{% endfor %}</div>
+{% if itens %}<div class="divide-y divide-ink-200">{% for i in itens|slice:":30" %}{% include "itaipu/_instrumento.html" %}{% endfor %}</div>
+{% if itens|length > 30 %}<p class="pt-2 text-sm"><a href="{% url 'itaipu:lista' %}?municipio={{ municipio.pk|unlocalize }}&amp;ordem=valor" class="font-medium text-ink-900 underline underline-offset-2">Ver os {{ itens|length }} na lista</a></p>{% endif %}
 {% else %}<p class="py-4 text-sm text-ink-600">Nenhum convênio ou patrocínio aqui com estes filtros.</p>{% endif %}
