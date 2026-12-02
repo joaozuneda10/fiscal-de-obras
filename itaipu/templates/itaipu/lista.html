@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load humanize obras_formato %}
+{% block title %}Lista da Itaipu{% endblock %}
+{% block eyebrow %}<p class="text-xs font-semibold tracking-wider text-ink-500 uppercase">Itaipu Binacional</p>{% endblock %}
+{% block page_title %}{% if municipio %}Convênios e patrocínios em {{ municipio.nome }}{% else %}Convênios e patrocínios{% endif %}{% endblock %}
+{% block subtitle %}{% if municipio %}<p class="text-ink-600"><a href="{% querystring municipio=None page=None %}" class="underline underline-offset-2">Ver todos os municípios</a></p>{% endif %}{% endblock %}
+{% block actions %}
+<c-ui.button href="{% url 'itaipu:painel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="inline-flex! items-center gap-2"><c-icone nome="landmark" class="size-4" />Painel</c-ui.button>
+<c-ui.button href="{% url 'itaipu:mapa' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="inline-flex! items-center gap-2"><c-icone nome="map-pin" class="size-4" />Ver no mapa</c-ui.button>
+{% endblock %}
+{% block content %}
+{% include "itaipu/_filtros.html" %}
+<div class="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-600">
+  <p><strong class="text-ink-900 tabular-nums">{{ page_obj.paginator.count|intcomma }}</strong> instrumento{{ page_obj.paginator.count|pluralize }}{% if totais.convenios or totais.patrocinios %}: {{ totais.convenios|reais_curto }} em convênios e {{ totais.patrocinios|reais_curto }} em patrocínios{% endif %}{% if totais.so_aditamento %} · {{ totais.so_aditamento|intcomma }} não somam (aditamento sem original no período, acordo de cooperação etc.){% endif %}.</p>
+  <p>Ordem: {% if ordem == "valor" %}<a href="{% querystring ordem=None page=None %}" class="underline">mais recentes</a> · <strong>maior valor</strong>{% else %}<strong>mais recentes</strong> · <a href="{% querystring ordem='valor' page=None %}" class="underline">maior valor</a>{% endif %}</p>
+</div>
+{% if page_obj.paginator.count %}
+<div class="overflow-hidden rounded-box border border-box-border bg-surface px-4 shadow-[var(--shadow-box)]">
+  <div class="divide-y divide-ink-100">{% for i in page_obj %}{% include "itaipu/_instrumento.html" %}{% endfor %}</div>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="flex items-center justify-between border-t border-ink-200 py-3 text-sm" aria-label="Paginação">
+    {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}" class="font-medium text-ink-700 underline">Anterior</a>{% else %}<span></span>{% endif %}
+    <span class="text-ink-600 tabular-nums">{{ page_obj.start_index|intcomma }}–{{ page_obj.end_index|intcomma }} de {{ page_obj.paginator.count|intcomma }}</span>
+    {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}" class="font-medium text-ink-700 underline">Próxima</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% else %}{% include "itaipu/_vazio.html" %}{% endif %}
+{% include "itaipu/_coleta.html" %}
+{% endblock %}

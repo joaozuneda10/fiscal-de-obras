@@ -1,0 +1,16 @@
+{% load obras_formato l10n %}
+<table class="w-full text-sm">
+  <thead><tr class="border-b border-ink-100 text-left text-xs text-ink-500"><th class="px-4 py-2 font-medium">Beneficiário e objeto</th><th class="px-2 py-2 font-medium">Destino</th><th class="px-4 py-2 text-right font-medium">Valor</th></tr></thead>
+  <tbody class="divide-y divide-ink-100">
+    {% for i in itens %}
+    <tr class="align-top">
+      <td class="px-4 py-2.5">
+        <a href="{% url 'itaipu:detalhe' i.conjunto i.numero %}" class="font-medium text-ink-900 hover:underline">{{ i.beneficiario|default:"(não informado)"|truncatechars:70 }}</a>
+        <p class="text-xs text-ink-500">{{ i.objeto|truncatechars:110 }} · {{ i.mes|stringformat:"02d" }}/{{ i.ano|unlocalize }}</p>
+      </td>
+      <td class="px-2 py-2.5 text-xs text-ink-700">{% if i.municipio %}{{ i.municipio.nome }}{% else %}{{ i.get_destino_display }}{% endif %}</td>
+      <td class="px-4 py-2.5 text-right font-medium whitespace-nowrap tabular-nums text-ink-900">{{ i.valor_atual|reais_curto }}{% if i.alertas %}<span class="block text-xs font-normal text-orange-700" title="{{ i.alertas|join:'; ' }}">ver ressalva</span>{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="3" class="px-4 py-4 text-ink-600">Nada com estes filtros.</td></tr>{% endfor %}
+  </tbody>
+</table>

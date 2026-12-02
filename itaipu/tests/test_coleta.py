@@ -178,8 +178,25 @@ class ConsolidarTest(TestCase):
         consolidar()
         self.assertFalse(Instrumento.objects.get().soma)
 
+    def test_original_sem_valor_nao_soma_nem_e_ilegivel(self):
+        self.pub(2026, 3, "JD-JE/0024/26", "original", {"itaipu": self.v("sem_valor"), "total": self.v("sem_valor")}, tipo="Convênio")
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual((i.soma, i.valor_legivel), (False, True))
+
     def test_valor_ilegivel(self):
         self.pub(2024, 1, "4500000006", "original", {"itaipu": self.v("ambiguo")})
         consolidar()
         i = Instrumento.objects.get()
         self.assertEqual((i.soma, i.valor_atual, i.valor_legivel), (True, None, False))
+
+
+class BaixarTest(TestCase):
+    def test_url_com_acento_e_espaco(self):
+        from itaipu.sync.fonte import url_segura
+
+        self.assertEqual(
+            url_segura("https://www.itaipu.gov.br/sites/default/files/u93/Convênios - Julho 2022.pdf"),
+            "https://www.itaipu.gov.br/sites/default/files/u93/Conv%C3%AAnios%20-%20Julho%202022.pdf",
+        )
+        self.assertEqual(url_segura("https://www.itaipu.gov.br/a%20b.pdf"), "https://www.itaipu.gov.br/a%20b.pdf")

@@ -1,0 +1,33 @@
+{% load l10n %}
+{# Filtros como links e um formulário GET (ano e busca). Mantém o município aberto. #}
+<div class="space-y-2">
+  <nav class="flex flex-wrap items-center gap-2" aria-label="Filtrar por tipo e destino">
+    {% with base="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium focus-ring" on="border-ink-900 bg-ink-900 text-white" off="border-ink-300 bg-white text-ink-700 hover:bg-ink-100" %}
+    <a href="{% querystring conjunto=None page=None %}" class="{{ base }} {% if not f.conjunto %}{{ on }}{% else %}{{ off }}{% endif %}"{% if not f.conjunto %} aria-current="true"{% endif %}>Convênios e patrocínios</a>
+    <a href="{% querystring conjunto='convenio' page=None %}" class="{{ base }} {% if f.conjunto == 'convenio' %}{{ on }}{% else %}{{ off }}{% endif %}"{% if f.conjunto == 'convenio' %} aria-current="true"{% endif %}>Só convênios</a>
+    <a href="{% querystring conjunto='patrocinio' page=None %}" class="{{ base }} {% if f.conjunto == 'patrocinio' %}{{ on }}{% else %}{{ off }}{% endif %}"{% if f.conjunto == 'patrocinio' %} aria-current="true"{% endif %}>Só patrocínios</a>
+    <span class="mx-1 h-6 w-px bg-ink-200" aria-hidden="true"></span>
+    {% for valor, rotulo in destinos %}
+      {% if f.destino == valor %}<a href="{% querystring destino=None page=None %}" class="{{ base }} {{ on }}" aria-current="true"><c-icone nome="x" class="size-3.5" />{{ rotulo }}</a>
+      {% else %}<a href="{% querystring destino=valor page=None %}" class="{{ base }} {{ off }}">{{ rotulo }}</a>{% endif %}
+    {% endfor %}
+    {% endwith %}
+  </nav>
+  <form method="get" class="flex flex-wrap items-end gap-3" role="search" aria-label="Filtrar por ano e texto">
+    {% for k, v in request.GET.items %}{% if k not in "ano q page" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+    <label class="text-sm font-medium text-ink-700">Ano
+      <select name="ano" onchange="this.form.submit()" class="mt-1 block rounded-control border border-ink-300 bg-white py-1.5 pr-8 pl-3 text-sm text-ink-900 focus-ring">
+        <option value="">Todos</option>
+        {% for a in anos %}<option value="{{ a|unlocalize }}"{% if f.ano == a %} selected{% endif %}>{{ a|unlocalize }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="min-w-56 flex-1 text-sm font-medium text-ink-700 sm:max-w-sm">Pesquisar
+      <span class="relative mt-1 block">
+        <c-icone nome="search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
+        <input type="search" name="q" value="{{ f.q|default:'' }}" placeholder="Beneficiário, objeto ou número" class="block w-full rounded-control border border-ink-300 bg-white py-1.5 pr-3 pl-9 text-sm text-ink-900 placeholder:text-ink-400 focus-ring">
+      </span>
+    </label>
+    <button type="submit" class="rounded-button border border-ink-300 bg-white px-3 py-1.5 text-sm font-medium text-ink-800 hover:bg-ink-100">Filtrar</button>
+    {% if request.GET %}<a href="?" class="text-sm font-medium text-ink-600 underline-offset-2 hover:underline">Limpar filtros</a>{% endif %}
+  </form>
+</div>

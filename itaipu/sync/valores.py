@@ -64,3 +64,21 @@ def ler_valor(texto):
     if tem_para and not tem_de and len(numeros) == 1:
         return Valor("de_para", numeros[0], None, numeros[0])
     return AMBIGUO
+
+
+# "JUF R$ 60.000,00": letras da coluna vizinha (patrocinada) vazadas antes do valor, no PDF de patrocínios.
+_VAZADO = re.compile(r"^[A-ZÀ-Ü/\-. ]{1,6}\s*(R\s*\$\s*[\d.,\s]+)$")
+
+
+def ler_valor_patrocinio(texto):
+    """(Valor, descartou_letras). Como ler_valor; se a célula for ambígua só por até 6 letras antes
+    de um "R$ valor" limpo, lê o valor e avisa."""
+    v = ler_valor(texto)
+    if v.status != "ambiguo":
+        return v, False
+    m = _VAZADO.match(" ".join(str(texto or "").split()))
+    if m:
+        limpo = ler_valor(m.group(1))
+        if limpo.status == "valor":
+            return limpo, True
+    return v, False

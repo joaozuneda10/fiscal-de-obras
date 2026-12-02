@@ -43,6 +43,8 @@ OUTROS_ESTADOS = (
 )
 SIGLAS = r"ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to"
 _OUTRO_ESTADO = re.compile(rf"\b(?:{OUTROS_ESTADOS})\b|(?:\s-\s*|/)(?:{SIGLAS})\b")
+# A COP 30 foi em Belém (PA): obra "para a COP 30" é fora do Paraná.
+_COP30 = re.compile(r"\bcop\s*30\b")
 _PREFEITURA = re.compile(r"^\W*(?:municipio|prefeitura municipal|prefeitura)\s+(?:de|do|da|dos|das)\s+([a-z ]+)")
 _MUNICIPIO_DE = re.compile(r"\bmunicipio\s+(?:de|do|da|dos|das)\s+([a-z ]+)")
 _ESTADO_PR = re.compile(
@@ -156,6 +158,9 @@ def classificar(beneficiario, objeto, municipios, entidades):
 
     # 2. Outro estado, ou "município de X" fora do PR.
     for onde, original, norm in (("conveniado", beneficiario, nb), ("objeto", objeto, no)):
+        m = _COP30.search(norm)
+        if m:
+            return Local("fora_pr", None, onde, _trecho(original, m.start(), m.end()), "obra para a COP 30 (Belém, PA)")
         m = _OUTRO_ESTADO.search(norm)
         # "Ponte entre os estados do Paraná e do Mato Grosso do Sul" não é fora do Paraná.
         if m and not (_MARCA_PR.search(norm) or indice.achar(norm)):

@@ -9,6 +9,7 @@
 @source "../obras/static/obras/js";
 @source "../obras/templatetags";
 @source "../apontamentos/templates";
+@source "../itaipu/templates";
 
 /* Sem modo escuro no protótipo: a classe .dark nunca é aplicada. */
 

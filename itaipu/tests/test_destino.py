@@ -48,6 +48,10 @@ class DestinoTest(SimpleTestCase):
         self.assertEqual(ponte.destino, "estado_pr")
         self.assertNotEqual(c("APMF", "zona rural do município de Sõo A'ligueido /guaçu/PR").destino, "fora_pr")
 
+    def test_obra_da_cop30(self):
+        l = c("SECRETARIA DE ESTADO DE OBRAS PUBLI", "Construção do complexo hoteleiro (Vila Líderes) para a COP 30")
+        self.assertEqual((l.destino, l.regra), ("fora_pr", "obra para a COP 30 (Belém, PA)"))
+
     def test_estado_do_parana(self):
         self.assertEqual(c("ESTADO DO PARANÁ / DER").destino, "estado_pr")
         self.assertEqual(c("SECRETARIA DE ESTADO DE INFRAESTRUTURA E LOGÍSTICA -SEIL + DNIT + DER").destino, "estado_pr")

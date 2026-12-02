@@ -1,0 +1,4 @@
+<p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-500">
+  <span class="inline-flex items-center gap-1"><c-icone nome="refresh-cw" class="size-3.5" />PDFs mensais da página de transparência da Itaipu: {% if coleta %}coletados em {{ coleta.concluida_em|date:"d/m/Y" }}{% else %}ainda não coletados{% endif %}</span>
+  <span>Os PDFs não trazem CNPJ nem município: o local sai do texto e cada item mostra de onde.</span>
+</p>

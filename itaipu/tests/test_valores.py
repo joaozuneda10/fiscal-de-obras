@@ -2,7 +2,7 @@ from decimal import Decimal as D
 
 from django.test import SimpleTestCase
 
-from itaipu.sync.valores import Valor, ler_valor
+from itaipu.sync.valores import Valor, ler_valor, ler_valor_patrocinio
 
 
 class LerValorTest(SimpleTestCase):
@@ -48,3 +48,12 @@ class LerValorTest(SimpleTestCase):
         self.assertEqual(ler_valor("Não se aplica"), Valor("sem_valor", None, None, None))
         self.assertEqual(ler_valor(""), Valor("vazio", None, None, None))
         self.assertEqual(ler_valor(None), Valor("vazio", None, None, None))
+
+
+class PatrocinioTest(SimpleTestCase):
+    def test_letras_vazadas_antes_do_valor(self):
+        self.assertEqual(ler_valor_patrocinio("JUF R$ 60.000,00"), (Valor("valor", D("60000.00"), None, None), True))
+        self.assertEqual(ler_valor_patrocinio("R$ 60.000,00")[1], False)
+        for texto in ("EDO - RA$F E3T5O.000,00", "ADO DRO$ P8A0R.0A0N0Á, 0-0 FACIA", "ASSOCIAÇÃO R$ 1.000,00"):
+            with self.subTest(texto=texto):
+                self.assertEqual(ler_valor_patrocinio(texto)[0].status, "ambiguo")

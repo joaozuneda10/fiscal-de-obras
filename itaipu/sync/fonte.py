@@ -4,14 +4,14 @@ A lista sai dos links da página de transparência (a API de mídia do WordPress
 antigos, em /sites/default/files). A nuvem não alcança www.itaipu.gov.br: a coleta roda no Mac.
 """
 
+import http.client
+import re
 import time
 import unicodedata
 import urllib.error
 import urllib.request
 from typing import NamedTuple
-from urllib.parse import unquote, urljoin
-
-import re
+from urllib.parse import quote, unquote, urljoin
 
 from bs4 import BeautifulSoup
 
@@ -82,18 +82,27 @@ def listar_pdfs(html):
     return sorted(vistos.values(), key=lambda p: (p.conjunto, p.ano, p.mes, p.url)), avisos
 
 
+def url_segura(url):
+    """Codifica acento e espaço ("Convênios - Julho 2022.pdf") sem recodificar o que já vem em %XX."""
+    return quote(url, safe=":/%?#=&~+,;@!$'()*")
+
+
 def baixar(url):
     """Bytes da URL, com até 4 tentativas. Falha → ErroFonte."""
+    try:
+        alvo = url_segura(url)
+    except (UnicodeError, ValueError) as exc:
+        raise ErroFonte(f"Endereço inválido: {url!r} ({exc})") from exc
     erro = None
     for tentativa in range(TENTATIVAS):
         if tentativa:
             time.sleep(INTERVALO * 2**tentativa)
         try:
-            pedido = urllib.request.Request(url.replace(" ", "%20"), headers={"User-Agent": USER_AGENT})
+            pedido = urllib.request.Request(alvo, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(pedido, timeout=60) as r:
                 corpo = r.read()
             time.sleep(INTERVALO)
             return corpo
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError, UnicodeError, ValueError) as exc:
             erro = exc
     raise ErroFonte(f"Não foi possível baixar {url}: {erro}")

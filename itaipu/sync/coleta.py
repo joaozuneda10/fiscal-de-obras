@@ -28,7 +28,7 @@ from ..models import Arquivo, Coleta, Conjunto, EntidadeLocal, Instrumento, Publ
 from .destino import classificar
 from .fonte import URL_TRANSPARENCIA, baixar as baixar_url, listar_pdfs
 from .pdf import FormatoDesconhecido, linhas_convenios, linhas_patrocinios
-from .valores import ler_valor
+from .valores import ler_valor, ler_valor_patrocinio
 
 log = logging.getLogger(__name__)
 
@@ -41,6 +41,8 @@ ALERTA_ILEGIVEL = "valor ilegível no PDF"
 ALERTA_SEM_ORIGINAL = "original fora do período publicado (antes de nov/2019 ou não localizado)"
 ALERTA_REPUBLICADO = "publicado mais de uma vez como instrumento original"
 ALERTA_ADITAMENTO_SEM_DE_PARA = "aditamento com valor sem “De/Para”: conferir no PDF"
+ALERTA_VAZADO = "valor lido descartando letras da coluna vizinha que vazaram na célula: conferir no PDF"
+ALERTA_SEM_REPASSE = "o PDF não informa valor (“não se aplica”): fora da soma"
 
 
 def categoria(conjunto, tipo):
@@ -63,9 +65,9 @@ def _ler_pdf(conjunto, conteudo):
 def _valores(colunas):
     saida = {}
     for coluna, bruto in colunas.items():
-        v = ler_valor(bruto)
+        v, vazado = ler_valor_patrocinio(bruto) if coluna == "valor" else (ler_valor(bruto), False)
         saida[coluna] = {
-            "status": v.status, "bruto": bruto,
+            "status": v.status, "bruto": bruto, **({"vazado": True} if vazado else {}),
             **{k: (str(getattr(v, k)) if getattr(v, k) is not None else None) for k in ("valor", "de", "para")},
         }
     return saida
@@ -200,8 +202,13 @@ def consolidar():
         v0 = primeira.valores.get(coluna, {})
         valor_original = _decimal(v0.get("valor")) if primeira in originais else None
         valor_atual = valor_original
-        if originais and valor_original is None and v0.get("status") not in ("sem_valor", "vazio"):
+        sem_repasse = bool(originais) and v0.get("status") in ("sem_valor", "vazio")
+        if originais and valor_original is None and not sem_repasse:
             alertas.append(ALERTA_ILEGIVEL)
+        if sem_repasse:
+            alertas.append(ALERTA_SEM_REPASSE)
+        if v0.get("vazado"):
+            alertas.append(ALERTA_VAZADO)
         if base == "total" and conjunto == Conjunto.CONVENIO:
             alertas.append(ALERTA_VALOR_TOTAL)
         if not originais:
@@ -221,7 +228,7 @@ def consolidar():
             elif v.get("status") == "ambiguo":
                 alertas.append(ALERTA_ILEGIVEL)
         local = classificar(primeira.beneficiario, primeira.objeto, municipios, entidades)
-        soma = bool(originais)
+        soma = bool(originais) and not (sem_repasse and valor_atual is None)
         novos.append(Instrumento(
             conjunto=conjunto, numero=numero, tipo=primeira.tipo, soma=soma, objeto=primeira.objeto,
             beneficiario=primeira.beneficiario, beneficiario_normalizado=normalizar_nome(primeira.beneficiario)[:300],

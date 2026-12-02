@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load obras_formato l10n %}
+{% block title %}{{ i.get_conjunto_display }} {{ i.numero }}{% endblock %}
+{% block eyebrow %}<p class="text-xs font-semibold tracking-wider text-ink-500 uppercase">Itaipu Binacional · {{ i.get_conjunto_display }} {{ i.numero }}</p>{% endblock %}
+{% block page_title %}{{ i.beneficiario|default:"Beneficiário não informado"|truncatechars:120 }}{% endblock %}
+{% block subtitle %}<p class="max-w-3xl text-ink-600">{{ i.objeto }}</p>{% endblock %}
+{% block actions %}<c-ui.button href="{% url 'itaipu:lista' %}" class="inline-flex! items-center gap-2"><c-icone nome="list" class="size-4" />Lista</c-ui.button>{% endblock %}
+{% block content %}
+<section class="grid gap-3 sm:grid-cols-3" aria-label="Resumo">
+  <c-kpi rotulo="{% if i.base_valor == 'total' %}Valor total{% elif i.conjunto == 'patrocinio' %}Valor{% else %}Valor da Itaipu{% endif %}" valor="{% if i.valor_atual is not None %}{{ i.valor_atual|reais }}{% else %}Ilegível{% endif %}" meta="{% if i.valor_original is not None and i.valor_original != i.valor_atual %}Original: {{ i.valor_original|reais }}{% elif not i.soma %}Não soma nos totais{% else %}Sem aditamento de valor no período{% endif %}" />
+  <c-kpi rotulo="Destino" valor="{% if i.municipio %}{{ i.municipio.nome }}{% else %}{{ i.get_destino_display }}{% endif %}" meta="{{ i.evidencia.regra|default:'' }}" />
+  <c-kpi rotulo="Primeiro relatório" valor="{% if i.ano %}{{ i.mes|stringformat:'02d' }}/{{ i.ano|unlocalize }}{% else %}Fora do período{% endif %}" meta="{{ i.n_publicacoes }} publicaç{{ i.n_publicacoes|pluralize:'ão,ões' }} nos PDFs" />
+</section>
+{% if i.alertas %}<div class="rounded-box border border-orange-200 bg-orange-50 p-4 text-sm text-orange-900"><p class="font-semibold">Atenção ao ler este valor</p><ul class="mt-1 list-disc pl-5">{% for a in i.alertas %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endif %}
+{% if i.evidencia.trecho %}<c-cartao titulo="De onde saiu o local"><p class="text-sm text-ink-700"><span class="font-medium">{{ i.evidencia.regra|capfirst }}</span>{% if i.evidencia.onde %} ({{ i.evidencia.onde }}){% endif %}: “{{ i.evidencia.trecho }}”</p></c-cartao>{% endif %}
+<c-cartao titulo="Publicações nos relatórios da Itaipu" corpo="">
+  <ol class="divide-y divide-ink-100">
+    {% for p in publicacoes %}
+    <li class="space-y-1 px-4 py-3{% if not p.ativa %} opacity-60{% endif %}">
+      <p class="flex flex-wrap items-center gap-2 text-sm"><strong class="text-ink-900">{{ p.tipo }}</strong><span class="text-ink-500">relatório de {{ p.arquivo.mes|stringformat:"02d" }}/{{ p.arquivo.ano|unlocalize }}, página {{ p.pagina }}</span>{% if not p.ativa %}<span class="rounded-full border border-ink-300 px-2 text-xs">versão anterior do PDF</span>{% endif %}
+        <a href="{{ p.url_pdf }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-medium text-ink-900 underline underline-offset-2">Abrir o PDF<c-icone nome="external-link" class="size-3.5" /><span class="sr-only"> (abre em nova aba)</span></a></p>
+      {% if p.objeto and p.objeto != i.objeto %}<p class="text-sm text-ink-700">{{ p.objeto }}</p>{% endif %}
+      <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs text-ink-600">
+        {% if p.prazo %}<dt>Prazo</dt><dd>{{ p.prazo }}</dd>{% endif %}
+        {% for coluna, v in p.valores.items %}<dt>{% if coluna == "itaipu" %}Valor Itaipu{% elif coluna == "total" %}Valor total{% elif coluna == "contrapartida" %}Contrapartida{% else %}Valor{% endif %}</dt><dd><span class="text-ink-800">“{{ v.bruto|default:"(vazio)" }}”</span>{% if v.status == "ambiguo" %} <span class="text-orange-700">não lido: texto ambíguo</span>{% endif %}</dd>{% endfor %}
+        {% if p.autorizacao %}<dt>Autorização</dt><dd>{{ p.autorizacao }}</dd>{% endif %}
+      </dl>
+    </li>
+    {% endfor %}
+  </ol>
+</c-cartao>
+{% include "itaipu/_coleta.html" %}
+{% endblock %}
