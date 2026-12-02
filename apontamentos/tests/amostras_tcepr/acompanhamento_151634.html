@@ -1,0 +1,418 @@
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $(".mvc-grid th").css("text-align", "left");
+    });
+</script>
+<script type="text/javascript">
+    //Verifica se existem mensagens a serem exibidas e preenche as constantes necessárias
+    var CONST_TIPO_REQUEST = "";
+    var CONST_MENSAGEM_REQUEST = "";
+    resolverNoty();
+</script>
+
+
+
+                <div class="panel-default panel-grid">
+                    <div class="panel-heading panel-consulta panel-default panel-grid">
+                        <div class="atalhos"><a class='fa fa-file-excel-o bigger-150 green' title='Exportar para Excel' data-placement='TopLeft' href='/Obra/ObraDetalhes/Acompanhamento?idIntervencao=151634&tipoExibicao=ExportarXLS'></a><a class='fa fa-print bigger-150 blue' data-toggle='popup' title='Imprimir' data-placement='TopLeft' href='/Obra/ObraDetalhes/Acompanhamento?idIntervencao=151634&tipoExibicao=Imprimir'></a></div>
+                    </div>
+                    <div class="table-responsive">
+                        
+
+
+<div class="mvc-grid" data-name="Grid" data-using-cardtable="0" data-ajax-url="/Obra/ObraDetalhes/Acompanhamento?idIntervencao=151634&amp;tipoExibicao=Ajax" data-loading-text="" data-loading-gif="" id="mvc-grid-Grid"
+     data-totalrows="4" data-reloadendedclient="" data-reloadfailedclient="" data-editable-url=""
+     data-reloadstartedclient="" data-rowclickedclient="" data-initclient=""
+     data-rowexpandedclient="" data-disable-cardtable="0" data-rowcollapsedclient="" data-rowexpandingclient="" data-rowcollapsingclient="">
+    <table class="table mvc-grid-table table-striped table-hover stacktable large-only tableLightBlue" border="1">
+        <thead>
+            <tr id="41d080a720e7b7a54c78" data-id="41d080a720e7b7a54c78">
+                            <th class="mvc-grid-header sortable text-center"
+                                data-name="nrAcompanhamento"
+                                data-filterable="False"
+                                data-filter-name="Number"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">N&#186;</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable text-center"
+                                data-name="dtAcompanhamentoCalc"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">Data</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header"
+                                data-name="nmPessoa"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="False"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">Respons&#225;vel</span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="dsTipoAcompanhamento"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                title="Tipo do Acompanhamento"
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">Tipo</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="nrPercentualFisico"
+                                data-filterable="False"
+                                data-filter-name="Number"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format="{0:N}"
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">%</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="dsTipoMedicao"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">Tipo Medi&#231;&#227;o</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable text-center"
+                                data-name="nrContratoCalc"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">N&#186; Contrato</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable text-center"
+                                data-name="nrAditivoContratoCalc"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">N&#186; Aditivo</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="dsObservacao"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">Observa&#231;&#227;o</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="LeiAto"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">LeiAto (C&#243;digo de Controle - Tipo - Escopo)</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header sortable"
+                                data-name="dsEnvioProcessamento"
+                                data-filterable="False"
+                                data-filter-name="Text"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="True"
+                                data-sort-order=""
+                                data-sort-first=""
+                                title="Data do cadastro do acompanhamento no SIM-AM / M&#234;s e ano a que se refere a informa&#231;&#227;o do acompanhamento."
+                                rowspan="1">
+                                <span class="mvc-grid-header-title">Envio/Processamento</span>
+                                    <span class="mvc-grid-sort "></span>
+                                                            </th>
+                            <th class="mvc-grid-header text-center"
+                                data-name="flLinkValido"
+                                data-filterable="False"
+                                data-filter-name="Boolean"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format=""
+                                data-sortable="False"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="width:70px">
+                                <span class="mvc-grid-header-title">Atoteca</span>
+                                                            </th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr class="mvc-grid-row" id="45b7bca82d21586547f7" data-id="45b7bca82d21586547f7" data-editable-keys="" data-keys="">
+                                    <td class="text-center" >
+                                            1
+                                    </td>
+                                    <td class="text-center" >
+                                            03/07/2026
+                                    </td>
+                                    <td >
+                                            Thiago Piovesan
+                                    </td>
+                                    <td >
+                                            Medi&#231;&#227;o
+                                    </td>
+                                    <td >
+                                            11,31
+                                    </td>
+                                    <td >
+                                            Execu&#231;&#227;o Indireta - Contrato
+                                    </td>
+                                    <td class="text-center" >
+                                            212026/2026
+                                    </td>
+                                    <td class="text-center" >
+                                             
+                                    </td>
+                                    <td >
+                                             
+                                    </td>
+                                    <td >
+                                            1113-Medi&#231;&#227;o-Boletins de Medi&#231;&#227;o de Obras P&#250;blicas
+                                    </td>
+                                    <td >
+                                            29/09/2026 (7/2026)
+                                    </td>
+                                    <td class="text-center" style="width:70px" >
+                                            <a class="fa fa-file-o bigger-150 blue" target="_blank" href="https://atoteca.tce.pr.gov.br/Pagina/VisualizarLegislacao.aspx?idEntidade=12238&idTipoDocumento=109&idTipoBase=3&nrAnoLeiAto=2026&nrLeiAto=1113&cdControleDocumento=1113"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="451492979751c3f0dd0f" data-id="451492979751c3f0dd0f" data-editable-keys="" data-keys="">
+                                    <td class="text-center" >
+                                            2
+                                    </td>
+                                    <td class="text-center" >
+                                            28/08/2026
+                                    </td>
+                                    <td >
+                                            Thiago Piovesan
+                                    </td>
+                                    <td >
+                                            Paralisa&#231;&#227;o
+                                    </td>
+                                    <td >
+                                             
+                                    </td>
+                                    <td >
+                                             
+                                    </td>
+                                    <td class="text-center" >
+                                             
+                                    </td>
+                                    <td class="text-center" >
+                                             
+                                    </td>
+                                    <td >
+                                             
+                                    </td>
+                                    <td >
+                                            1130-Termo de Paralisa&#231;&#227;o-Termo de Paralisa&#231;&#227;o de Obras P&#250;blicas
+                                    </td>
+                                    <td >
+                                            30/09/2026 (8/2026)
+                                    </td>
+                                    <td class="text-center" style="width:70px" >
+                                            <a class="fa fa-file-o bigger-150 blue" target="_blank" href="https://atoteca.tce.pr.gov.br/Pagina/VisualizarLegislacao.aspx?idEntidade=12238&idTipoDocumento=107&idTipoBase=3&nrAnoLeiAto=2026&nrLeiAto=1130&cdControleDocumento=1130"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="46d2bf8312af20fa2c6d" data-id="46d2bf8312af20fa2c6d" data-editable-keys="" data-keys="">
+                                    <td class="text-center" >
+                                            3
+                                    </td>
+                                    <td class="text-center" >
+                                            30/09/2026
+                                    </td>
+                                    <td >
+                                            Thiago Piovesan
+                                    </td>
+                                    <td >
+                                            Paralisa&#231;&#227;o
+                                    </td>
+                                    <td >
+                                             
+                                    </td>
+                                    <td >
+                                             
+                                    </td>
+                                    <td class="text-center" >
+                                             
+                                    </td>
+                                    <td class="text-center" >
+                                             
+                                    </td>
+                                    <td >
+                                             
+                                    </td>
+                                    <td >
+                                            1146-Termo de Paralisa&#231;&#227;o-Termo de Paralisa&#231;&#227;o de Obras P&#250;blicas
+                                    </td>
+                                    <td >
+                                            26/10/2026 (9/2026)
+                                    </td>
+                                    <td class="text-center" style="width:70px" >
+                                            <a class="fa fa-file-o bigger-150 blue" target="_blank" href="https://atoteca.tce.pr.gov.br/Pagina/VisualizarLegislacao.aspx?idEntidade=12238&idTipoDocumento=107&idTipoBase=3&nrAnoLeiAto=2026&nrLeiAto=1146&cdControleDocumento=1146"></a>
+                                    </td>
+                    </tr>
+                    <tr class="mvc-grid-row" id="418ab94af36229076d7d" data-id="418ab94af36229076d7d" data-editable-keys="" data-keys="">
+                                    <td class="text-center" >
+                                            4
+                                    </td>
+                                    <td class="text-center" >
+                                            29/10/2026
+                                    </td>
+                                    <td >
+                                            Thiago Piovesan
+                                    </td>
+                                    <td >
+                                            Paralisa&#231;&#227;o
+                                    </td>
+                                    <td >
+                                             
+                                    </td>
+                                    <td >
+                                             
+                                    </td>
+                                    <td class="text-center" >
+                                             
+                                    </td>
+                                    <td class="text-center" >
+                                             
+                                    </td>
+                                    <td >
+                                             
+                                    </td>
+                                    <td >
+                                            1156-Termo de Paralisa&#231;&#227;o-Termo de Paralisa&#231;&#227;o de Obras P&#250;blicas
+                                    </td>
+                                    <td >
+                                            30/11/2026 (10/2026)
+                                    </td>
+                                    <td class="text-center" style="width:70px" >
+                                            <a class="fa fa-file-o bigger-150 blue" target="_blank" href="https://atoteca.tce.pr.gov.br/Pagina/VisualizarLegislacao.aspx?idEntidade=12238&idTipoDocumento=107&idTipoBase=3&nrAnoLeiAto=2026&nrLeiAto=1156&cdControleDocumento=1156"></a>
+                                    </td>
+                    </tr>
+        </tbody>
+    </table>
+
+
+
+</div>
+                    </div>
+                </div>
+
+
+<script>
+    $(document).ready(function () {
+        $('[data-toggle="tooltip"]').tooltip();
+    });
+</script>

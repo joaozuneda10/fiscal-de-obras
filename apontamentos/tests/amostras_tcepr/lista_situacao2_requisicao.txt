@@ -1,0 +1,10 @@
+POST https://pit.tce.pr.gov.br/Obra/ObraConsulta/Pesquisa?Length=12
+Content-Type: application/x-www-form-urlencoded
+X-Requested-With: XMLHttpRequest
+Referer: https://pit.tce.pr.gov.br/Obra/ObraConsulta/Index
+Origin: https://pit.tce.pr.gov.br
+User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ... Chrome/130
+Corpo (lista_situacao2.html):          idsSituacao=2
+Corpo (lista_situacao2_federal.html):  idsSituacao=2&idsFonteRecurso=4
+Sem login. A resposta traz as 1096 linhas numa página só (sem paginação, apesar de nrRegPorPagina=20 no data-ajax-url).
+Formulário público: GET /Obra/ObraConsulta/Index (a URL /Obra/ObraConsulta redireciona para o SSO).

@@ -2,3 +2,5 @@ Django>=6.0,<6.1
 # Componentes de template e kit de UI (Tailwind 4 + Alpine). O CSS compilado fica em obras/static.
 django-cotton==2.9.0
 django-cotton-ui==0.3.4
+# Leitura do HTML do PIT (TCE-PR), que não tem API para obras paralisadas.
+beautifulsoup4==4.15.0

@@ -1,0 +1,6 @@
+<p class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
+  {% with t=coletas.tcepr u=coletas.tcu %}
+  <span class="inline-flex items-center gap-1"><c-icone nome="refresh-cw" class="size-3.5" />TCE-PR (PIT): {% if t %}coletado em {{ t.concluida_em|date:"d/m/Y" }}{% else %}ainda não coletado{% endif %} · informado pelo município</span>
+  <span class="inline-flex items-center gap-1"><c-icone nome="refresh-cw" class="size-3.5" />TCU (listas de responsáveis): {% if u %}coletado em {{ u.concluida_em|date:"d/m/Y" }}{% else %}ainda não coletado{% endif %}</span>
+  {% endwith %}
+</p>

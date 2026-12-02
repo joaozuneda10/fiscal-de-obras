@@ -26,7 +26,7 @@ const icones = [
   "map-pin", "file-text", "info", "menu", "x", "refresh-cw", "circle-x", "clock", "circle-alert",
   "wrench", "circle-check", "ban", "triangle-alert", "history", "arrow-right", "chevron-left",
   "chevron-right", "chevron-up", "chevron-down", "chevrons-up-down", "sliders-horizontal",
-  "presentation", "search", "landmark",
+  "presentation", "search", "landmark", "scale", "list", "external-link",
 ];
 mkdirSync(ICONES, { recursive: true });
 for (const nome of icones) {

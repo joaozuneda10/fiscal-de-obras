@@ -1,0 +1,7 @@
+{% load humanize %}
+<p class="text-sm text-ink-600">
+  <strong class="text-ink-900 tabular-nums">{{ totais.total|intcomma }}</strong> apontamento{{ totais.total|pluralize }}
+  {% if not f.fonte %}(<span class="tabular-nums">{{ totais.tcepr|intcomma }}</span> do TCE-PR, <span class="tabular-nums">{{ totais.tcu|intcomma }}</span> do TCU){% endif %}
+  em <strong class="text-ink-900 tabular-nums">{{ totais.municipios|intcomma }}</strong> município{{ totais.municipios|pluralize }}{% if totais.itaipu and not f.itaipu %}; <span class="tabular-nums">{{ totais.itaipu|intcomma }}</span> cita{{ totais.itaipu|pluralize:"m" }} a Itaipu{% endif %}.
+  {% if totais.sem_municipio %}<span class="block text-xs text-ink-500">{{ totais.sem_municipio|intcomma }} sem município reconhecido: estão só na lista.</span>{% endif %}
+</p>

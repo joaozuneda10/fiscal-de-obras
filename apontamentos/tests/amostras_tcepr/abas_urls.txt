@@ -1,0 +1,13 @@
+Detalhe:        GET /Obra/ObraDetalhes/Detalhes/{id}
+Abas (AJAX, GET, X-Requested-With: XMLHttpRequest; data-url dos <a data-toggle="tab"> no detalhe):
+  Acompanhamento  /Obra/ObraDetalhes/Acompanhamento?idIntervencao={id}   (medições com %, termos de paralisação)
+  Licitacao       /Obra/ObraDetalhes/Licitacao?idIntervencao={id}
+  Contrato        /Obra/ObraDetalhes/Contrato?idIntervencao={id}
+  Convenio        /Obra/ObraDetalhes/Convenio?idIntervencao={id}          (nº "958150/2024 - Federal", repasse, contrapartida)
+  Pagamentos      /Obra/ObraDetalhes/Pagamentos?idIntervencao={id}        (empenhos)
+  FonteRecursos   /Obra/ObraDetalhes/FonteRecursos?idIntervencao={id}&idPessoa={idPessoa}   -> EXIGE LOGIN (devolve página do SSO)
+  Acao            /Obra/ObraDetalhes/Acao?idIntervencao={id}
+  BemPatrimonial  /Obra/ObraDetalhes/BemPatrimonial?idIntervencao={id}
+  PlanilhaOrcamentaria /Obra/ObraDetalhes/PlanilhaOrcamentaria?idIntervencao={id}
+  Responsavel     /Obra/ObraDetalhes/Responsavel?idIntervencao={id}
+  Pagamentos consolidados (grid no detalhe): /Obra/ObraDetalhes/PagamentosConsolidados/{id}?idIntervencao={id}&tipoExibicao=Ajax

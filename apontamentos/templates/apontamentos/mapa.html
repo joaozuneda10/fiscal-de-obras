@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Mapa de apontamentos{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'obras/vendor/maplibre/maplibre-gl.css' %}">
+<script type="module" src="{% static 'obras/js/apontamentos.js' %}"></script>
+{% endblock %}
+{% block eyebrow %}<p class="text-xs font-semibold tracking-wider text-ink-500 uppercase">Tribunais de contas · Paraná</p>{% endblock %}
+{% block page_title %}Apontamentos que podem virar pedido de informação{% endblock %}
+{% block subtitle %}<p class="text-ink-600">Obras paralisadas com recurso federal declaradas ao TCE-PR e empresas do Paraná nas listas do TCU. Clique num município para ver os apontamentos e o link de cada fonte.</p>{% endblock %}
+{% block actions %}<c-ui.button href="{% url 'apontamentos:lista' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="inline-flex! items-center gap-2"><c-icone nome="list" class="size-4" />Ver em lista</c-ui.button>{% endblock %}
+{% block content %}
+<div class="space-y-3">
+  {% include "apontamentos/_filtros.html" %}
+  {% include "apontamentos/_resumo.html" %}
+</div>
+<div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
+  <div class="space-y-3">
+    <div class="overflow-hidden rounded-box border border-box-border bg-white shadow-[var(--shadow-box)]">
+      <div id="mapa-apontamentos" class="fiscal-mapa" data-malha="{% static 'obras/municipios-pr.geojson' %}" role="region" aria-label="Mapa dos apontamentos por município. A mesma informação está na lista de apontamentos."></div>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-600" aria-label="Legenda">
+      <span class="inline-flex items-center gap-1.5"><span class="size-3 rounded-full bg-fonte-tcepr" aria-hidden="true"></span>Só TCE-PR</span>
+      <span class="inline-flex items-center gap-1.5"><span class="size-3 rounded-full bg-fonte-tcu" aria-hidden="true"></span>Só TCU</span>
+      <span class="inline-flex items-center gap-1.5"><span class="size-3 rounded-full bg-fonte-ambos" aria-hidden="true"></span>Os dois tribunais</span>
+      <span>O tamanho do círculo cresce com o número de apontamentos. Cada ponto fica na sede do município: o TCE-PR não informa o local da obra.</span>
+    </div>
+    {% include "apontamentos/_coletas.html" %}
+  </div>
+  <aside class="space-y-6 xl:sticky xl:top-20">
+    <c-ui.card padding="none">
+      <div id="painel-municipio" class="max-h-[calc(100dvh-8rem)] overflow-y-auto p-4" aria-live="polite">
+        <p class="text-sm text-ink-600">Clique num círculo do mapa para ver os apontamentos daquele município.</p>
+      </div>
+    </c-ui.card>
+    <c-cartao titulo="Como ler">{% include "apontamentos/_como_ler.html" %}</c-cartao>
+  </aside>
+</div>
+{{ dados|json_script:"apontamentos-dados" }}
+{% endblock %}

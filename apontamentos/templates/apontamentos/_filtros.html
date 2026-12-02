@@ -1,0 +1,11 @@
+{# Filtros como links (GET): fonte e Itaipu. Mantém o município aberto. #}
+<nav class="flex flex-wrap items-center gap-2" aria-label="Filtrar apontamentos">
+  {% with base="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium focus-ring" on="border-ink-900 bg-ink-900 text-white" off="border-ink-300 bg-white text-ink-700 hover:bg-ink-100" %}
+  <a href="{% querystring fonte=None page=None %}" class="{{ base }} {% if not f.fonte %}{{ on }}{% else %}{{ off }}{% endif %}"{% if not f.fonte %} aria-current="true"{% endif %}>Todos os tribunais</a>
+  <a href="{% querystring fonte='tcepr' page=None %}" class="{{ base }} {% if f.fonte == 'tcepr' %}{{ on }}{% else %}{{ off }}{% endif %}"{% if f.fonte == 'tcepr' %} aria-current="true"{% endif %}><span class="size-2.5 rounded-full bg-fonte-tcepr" aria-hidden="true"></span>TCE-PR: obras paralisadas</a>
+  <a href="{% querystring fonte='tcu' page=None %}" class="{{ base }} {% if f.fonte == 'tcu' %}{{ on }}{% else %}{{ off }}{% endif %}"{% if f.fonte == 'tcu' %} aria-current="true"{% endif %}><span class="size-2.5 rounded-full bg-fonte-tcu" aria-hidden="true"></span>TCU: empresas e entidades</a>
+  <span class="mx-1 h-6 w-px bg-ink-200" aria-hidden="true"></span>
+  {% if f.itaipu %}<a href="{% querystring itaipu=None page=None %}" class="{{ base }} {{ on }}" aria-current="true"><c-icone nome="x" class="size-3.5" />Só os que citam a Itaipu</a>
+  {% else %}<a href="{% querystring itaipu='1' page=None %}" class="{{ base }} {{ off }}">Só os que citam a Itaipu</a>{% endif %}
+  {% endwith %}
+</nav>

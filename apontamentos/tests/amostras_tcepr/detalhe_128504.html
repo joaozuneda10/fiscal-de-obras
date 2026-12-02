@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xml:lang="pt-br">
+<head>
+    <!-- title, meta tags, list of stylesheets, etc ... -->
+    <title>Detalhes - TCE-PR</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="description" content="TCEPR" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <link href="/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+
+    <link href="/Theme/css/CssBundleInit?v=uVArEMfQ95zZJiPsUu_I0qf__B28_kclrttbukWYQR81" rel="stylesheet"/>
+
+    <link href="/Theme/css/CssBundlePlugins?v=rSmx8HHE1IH47ug80Nt6xGXI8uDs2_-J6naE0RBVKAA1" rel="stylesheet"/>
+
+    <link href="/Theme/css/CssBundleAceInit?v=vmmnRP6vALT6U86df2alHTd8dAbxcSBcz8ab5Stj0ek1" rel="stylesheet"/>
+
+    <!--[if lte IE 9]>
+        <link href="/Theme/css/CssBundleAceIe9?v=lDZSfAFlBKboq1hN4kKwXgumcpbkmTXE1-awqodR2so1" rel="stylesheet"/>
+
+    <![endif]-->
+    <link href="/Styles/CssBundleTemaTC?v=3uiMRrQm7Wgcju1PD8BY5BznAMQiOlPNgCcZvucw7rs1" rel="stylesheet"/>
+
+
+    <link href="/Styles/CssBundleCustom?v=JN4-hMbGWqtdL02rtqG1xppefdT9tY_xmLvSYfOgLtk1" rel="stylesheet"/>
+
+    <!-- Principal js only -->
+
+    <script type="text/javascript">
+        var origem = 'ObraDetalhes';
+        var baseUrl = 'https://pit.tce.pr.gov.br/';
+
+        //Verifica se existem mensagens a serem exibidas e preenche as constantes necessárias
+        var CONST_TIPO_REQUEST = "";
+        var CONST_MENSAGEM_REQUEST = "";
+    </script>
+
+    <script src="/Theme/js/JSBundleAceExtra?v=84GZnXyneE5c3qDmGzsFNfGFhb64SBg4VGshImWOOeo1"></script>
+
+    <script src="/Theme/js/JSBundleJquery?v=wq3g5SYG9VhyhQeOyE0kapP9xBSvndizi1v9v9XNhGs1"></script>
+
+    <script src="/Theme/js/JSBundleBootstrap?v=DDzGQFwAHvsS6ybjyGBIlCvTT2HN8ld6P5-jqvj9ZBw1"></script>
+
+    <script src="/Theme/js/JSBundlePlugins?v=DEpt0u0x_v6MycEs1f0c0w8xD7_pU2EMTVCBNQntqmk1"></script>
+
+    <script src="/Theme/js/JSBundleAce?v=6o-QhIUKUuIP02X_YLJHF6hs1-g44mMTaWBKMZiGnhI1"></script>
+
+
+    <!--[if lte IE 9]>
+        <script src="/Theme/js/JSBundleJqueryIE?v=I7FYc7uUyUQRigvFtHATTtPKObg9rR_X9HnduBwjLUc1"></script>
+
+        <script src="/Theme/js/JSBundleCanvasIE?v=H_6M1iVAMa8lTnBL7r8FqxyS1k4Y1vl1mQWqCBZdcQw1"></script>
+
+        <script src="/Theme/js/JSBundleIe8Html5?v=6hKvrQliv7GqJRJYnpGuJoxO5yUT0YT8cjxvTa6Qyx01"></script>
+
+    <![endif]-->
+    <script type='text/javascript'>
+        var appInsights = window.appInsights || function (config) {
+            function r(config) { t[config] = function () { var i = arguments; t.queue.push(function () { t[config].apply(t, i) }) } }
+            var t = { config: config }, u = document, e = window, o = 'script', s = u.createElement(o), i, f; for (s.src = config.url || '//az416426.vo.msecnd.net/scripts/a/ai.0.js', u.getElementsByTagName(o)[0].parentNode.appendChild(s), t.cookie = u.cookie, t.queue = [], i = ['Event', 'Exception', 'Metric', 'PageView', 'Trace', 'Ajax']; i.length;)r('track' + i.pop()); return r('setAuthenticatedUserContext'), r('clearAuthenticatedUserContext'), config.disableExceptionTracking || (i = 'onerror', r('_' + i), f = e[i], e[i] = function (config, r, u, e, o) { var s = f && f(config, r, u, e, o); return s !== !0 && t['_' + i](config, r, u, e, o), s }), t
+        }({
+            instrumentationKey: '9a49ab25-290b-4248-a153-f25c6b4e30ab'
+        });
+
+        window.appInsights = appInsights;
+        appInsights.trackPageView();
+    </script>
+</head>
+
+<body class="no-skin tema-tc">
+    <div class="navbar navbar-default" id="navbar">
+        <div id="navbar-container" class="navbar-container">
+            <div class="navbar-header pull-left">
+                <button type="button" class="navbar-toggle menu-toggler pull-left" id="menu-toggler" data-target="#sidebar">
+                    <span class="sr-only">Toggle sidebar</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+
+                <a href="https://servicos.tce.pr.gov.br/TCEPR/Tribunal/Relacon" class="navbar-brand" target="_self">
+                    <small>
+                        <i class="fa ico-tce-pr"></i>
+                        TCEPR
+                    </small>
+                </a>
+
+                <span class="sp-titulo">Portal de Informações para Todos</span>
+            </div>
+
+            
+            <div class="navbar-buttons navbar-header pull-right ">
+                <ul class="nav ace-nav"> 
+            <!-- Botões de notificação -->
+               </ul>
+            </div>
+            
+            <div class="navbar-buttons navbar-header pull-right" role="navigation">
+                <ul class="nav ace-nav">
+                    <li class="light-blue">
+
+                            <a data-toggle="dropdown" href="#" class="dropdown-toggle">
+                                <img class="nav-user-photo" src="/Theme/avatars/avatar2.png" alt="avatar" />
+                                <label class="user-info">Seja Bem-vindo<small>TCE-PR</small></label>
+                            </a>
+                            <ul class="user-menu dropdown-menu dropdown-menu-right dropdown-yellow dropdown-caret dropdown-close">
+                            <li><a onclick="login();" data-url="/Home/IniciaLogin" id="btnLogin" ><i class="ace-icon fa fa-user"></i> Entrar</a></li>
+                        
+                            </ul>
+
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container" id="main-container">
+        <div class="sidebar responsive" id="sidebar">
+            <!-- sidebar goes here -->
+            
+
+    <ul class="nav nav-list">
+            <li style="height:40px;" class="">
+                &nbsp;
+            </li>
+                    <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Mapa_MapaConsulta_Index_GET_Mapa_" href="/Mapa/MapaConsulta" class="dropdown-toggle">
+                    <i class="menu-icon glyphicon glyphicon-map-marker"></i>
+                    <span class="menu-text">
+                        Mapa
+                    </span>
+                        <b class="arrow fa fa-angle-down"></b>
+                </a>
+                <b class="arrow"></b>
+
+
+<ul class="submenu">
+            <li class=" ">
+                <a href="/Mapa/MapaObras" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-road"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Obras
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Mapa/MapaMunicipios" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-building-o"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Munic&#237;pios
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Mapa/MapaReceitas" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-bar-chart"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Receitas
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+</ul>            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Graficos_GraficoConsulta_Consulta_GET_Gr&#225;ficos_" href="/Graficos/GraficoConsulta/Consulta" class="dropdown-toggle">
+                    <i class="menu-icon fa fa-line-chart"></i>
+                    <span class="menu-text">
+                        Gr&#225;ficos
+                    </span>
+                        <b class="arrow fa fa-angle-down"></b>
+                </a>
+                <b class="arrow"></b>
+
+
+<ul class="submenu">
+            <li class=" ">
+                <a href="/Graficos/GraficoReceita/Receitas" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-bar-chart"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Receita
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Graficos/GraficoDespesa/Despesas" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-bar-chart"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Despesa
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+</ul>            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Processos_ProcessosConsulta_Consulta_GET_Processos_" href="/Processos/ProcessosConsulta/Consulta" class="">
+                    <i class="menu-icon fa fa-university"></i>
+                    <span class="menu-text">
+                        Processos
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Entidade_EntidadeConsulta_Index_GET_Painel de Entidades_" href="/Entidade" class="">
+                    <i class="menu-icon fa fa-building-o"></i>
+                    <span class="menu-text">
+                        Painel de Entidades
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Receitas_ReceitaConsulta_Consulta_GET_Receitas_" href="/Receitas" class="">
+                    <i class="menu-icon fa fa-calculator"></i>
+                    <span class="menu-text">
+                        Receitas
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Despesa_DespesaConsulta_Index_GET_Despesas_" href="/Despesa/DespesaConsulta/Index" class="dropdown-toggle">
+                    <i class="menu-icon fa fa-cart-plus"></i>
+                    <span class="menu-text">
+                        Despesas
+                    </span>
+                        <b class="arrow fa fa-angle-down"></b>
+                </a>
+                <b class="arrow"></b>
+
+
+<ul class="submenu">
+            <li class=" ">
+                <a href="/Despesa/DespesaConsulta/Credor" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa-street-view"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Credor
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Despesa/DespesaConsultaClassificacaoPadrao/ClassificacaoPadrao" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa fa-list"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Classific. Padr&#227;o
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Despesa/DespesaConsultaClassificacaoEntidade/ClassificacaoEntidade" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa fa-list"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Classific. Entidade
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+</ul>            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Combustiveis_CombustiveisConsulta_Index_GET_Combust&#237;veis_" href="/Combustiveis/CombustiveisConsulta" class="">
+                    <i class="menu-icon fa fa-car"></i>
+                    <span class="menu-text">
+                        Combust&#237;veis
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Diarias_DiariaConsulta_DiariaBI_GET_Di&#225;rias_" href="/Diarias/DiariaConsulta/DiariaBI" class="">
+                    <i class="menu-icon fa fa-plane"></i>
+                    <span class="menu-text">
+                        Di&#225;rias
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class="active open ">
+                <a id="_Home_Index_GET_In&#237;cio_Obra_ObraConsulta_Index_GET_Obras_" href="/Obra/ObraConsulta/Index" class="dropdown-toggle">
+                    <i class="menu-icon fa fa-road"></i>
+                    <span class="menu-text">
+                        Obras
+                    </span>
+                        <b class="arrow fa fa-angle-down"></b>
+                </a>
+                <b class="arrow"></b>
+
+
+<ul class="submenu">
+            <li class=" ">
+                <a href="/Obra/ObraConsulta/Contratado" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa fa-user"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Painel de Obras
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Obra" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                        <i class="fa  fa fa-list-alt"></i>
+                        &nbsp;
+                    <span class="menu-text">
+                        Consulta Avan&#231;ada
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class="active ">
+                <a href="/Obra/ObraDetalhes/Detalhes/128504" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                    <span class="menu-text">
+                        Detalhe de Obras
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+</ul>            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio__ContratoConsulta_Consulta_GET_Contratos_" href="/ContratoConsulta/Consulta" class="">
+                    <i class="menu-icon fa fa-file-excel-o"></i>
+                    <span class="menu-text">
+                        Contratos
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Licitacao_LicitacaoConsulta_Consulta_GET_Licita&#231;&#245;es_" href="/Licitacao" class="">
+                    <i class="menu-icon fa fa-gavel"></i>
+                    <span class="menu-text">
+                        Licita&#231;&#245;es
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Convenios_ConveniosConsulta_ConvenioBI_GET_Conv&#234;nios_" href="/Convenios/ConveniosConsulta/ConvenioBI" class="">
+                    <i class="menu-icon fa fa-users"></i>
+                    <span class="menu-text">
+                        Conv&#234;nios
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Educacao_Educacao_EducacaoBI_GET_Educa&#231;&#227;o_" href="/Educacao/Educacao/EducacaoBI" class="">
+                    <i class="menu-icon fa fa-book"></i>
+                    <span class="menu-text">
+                        Educa&#231;&#227;o
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_EmendasParlamentares_EmendasParlamentaresConsulta_EmendasParlamentaresBI_GET_Emendas_" href="/EmendasParlamentares/EmendasParlamentaresConsulta/EmendasParlamentaresBI" class="">
+                    <i class="menu-icon fa fa-bar-chart"></i>
+                    <span class="menu-text">
+                        Emendas
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_RelatoriosFiscalizacao_RelatoriosFiscalizacaoConsulta_RelatoriosFiscalizacaoBI_GET_Relat&#243;rios de Fiscal._" href="/RelatoriosFiscalizacao/RelatoriosFiscalizacaoConsulta/RelatoriosFiscalizacaoBI" class="">
+                    <i class="menu-icon fa fa-book"></i>
+                    <span class="menu-text">
+                        Relat&#243;rios de Fiscal.
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_GestaoMunicipal_GestaoMunicipal_GestaoFocoBI_GET_Gest&#227;o em Foco_" href="/GestaoMunicipal/GestaoMunicipal/GestaoFocoBI" class="">
+                    <i class="menu-icon fa fa-pie-chart"></i>
+                    <span class="menu-text">
+                        Gest&#227;o em Foco
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a id="_Home_Index_GET_In&#237;cio_Dados_DadosConsulta_Consulta_GET_Download de Dados_" href="/Dados/DadosConsulta/Consulta" class="dropdown-toggle">
+                    <i class="menu-icon fa fa fa-database"></i>
+                    <span class="menu-text">
+                        Download de Dados
+                    </span>
+                        <b class="arrow fa fa-angle-down"></b>
+                </a>
+                <b class="arrow"></b>
+
+
+<ul class="submenu">
+            <li class=" ">
+                <a href="/Dados/DadosConsulta/Consulta" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                    <span class="menu-text">
+                        Munic&#237;pios
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+            <li class=" ">
+                <a href="/Dados/DadosConsulta/Consolidado" class="">
+                    <i class="menu-icon fa fa-caret-right"></i>
+                    <span class="menu-text">
+                        Consolidado
+                    </span>
+                </a>
+                <b class="arrow"></b>
+            </li>
+</ul>            </li>
+    </ul>
+
+
+            <div class="sidebar-toggle sidebar-collapse" id="sidebar-collapse">
+                <i class="ace-icon fa fa-angle-double-left" data-icon1="ace-icon fa fa-angle-double-left" data-icon2="ace-icon fa fa-angle-double-right"></i>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="breadcrumbs">
+                <!-- breadcrumbs goes here -->
+                <i class="menu-icon fa fa-home"></i>
+                
+    <ul class="breadcrumb">
+                <li><a href="/">In&#237;cio</a></li>
+                <li><a href="/Obra/ObraConsulta/Index">Obras</a></li>
+                    <li class="active">Detalhe de Obras</li>
+    </ul>
+
+                <!--div class="nav-search" id="nav-search">
+                    <form class="form-search">
+                        <span class="input-icon">
+                            <input type="text" placeholder="ID Atividade" class="nav-search-input" id="nav-search-input" autocomplete="off">
+                            <i class="ace-icon fa fa-search nav-search-icon"></i>
+                        </span>
+                    </form>
+                </div-->
+            </div>
+
+            <div class="page-content">
+                <!-- setting box goes here if needed -->
+
+                <div class="row">
+                    <div class="col-xs-12">
+                        
+<script src="/Scripts/AreaObraDetalhes?v=iOj58fGih13zUcustaGj4WCgYlGUXs27xO4l3FnaNvY1"></script>
+
+<style type="text/css">
+    .tema-tc .panel-grid .table {
+        padding: 0 3px !important;
+    }
+
+    .tema-tc .panel-grid tr th {
+        background-color: #c2d4e5 !important;
+        color: #585858 !important;
+        border: 1px solid #c2d4e5 !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+    }
+
+    .tema-tc table.tce-grid th,
+    .tema-tc table.tce-grid td {
+        border: 1px solid #c2d4e5 !important;
+        font-weight: lighter !important;
+    }
+
+        .tema-tc table.tce-grid td > a > i {
+            color: #484848 !important;
+            margin-right: 4px !important;
+        }
+</style>
+
+
+    <div class="col-xs-12">
+        <div class="alert alert-warning text-center" style="font-weight: bold;">
+            As informações são declaradas pelas entidades jurisdicionadas e são de sua inteira responsabilidade.
+        </div>
+    </div>
+    <div class="col-xs-12">
+        <div class="panel-default panel-grid">
+            <div class="panel-heading panel-consulta panel-default panel-grid" style="min-height: 31px; border: none;">
+                <div class="atalhos"><a class='fa fa-file-excel-o bigger-150 green' title='Exportar para Excel' data-placement='TopLeft' href='/Obra/ObraDetalhes/GerarRelatorio/128504?tipoExibicao=ExportarXLS'></a></div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12">
+
+<div class="col-xs-12">
+    <div class="divHead col-xs-12 col-sm-12 col-md-12 col-lg-12 ">
+
+        <span class="dados">MUNIC&#205;PIO DE SERTAN&#211;POLIS</span>
+        <span data-toggle='tooltip' id='tootipClassificacaoJuridica'>Entidade da Administra&#231;&#227;o P&#250;blica Municipal de Direito P&#250;blico Integrante da Administra&#231;&#227;o Direta - Poder Executivo - o Munic&#237;pio</span>
+        <span class="ultimoEnvioResult" style="font-style: normal;">
+            <strong>SERTAN&#211;POLIS                            </strong>, população de <strong>16.228 habitantes</strong>.
+            <strong>ANA RUTH SECCO MATESCO                                                                                                                                                                                                                                    </strong> (Exercício <strong>2026</strong>)
+        </span>
+        <span class="ultimoEnvioResult" style="font-style: normal;">
+            O último envio de informações desta entidade foi
+            <strong>23/11/2026</strong>,
+            dados estes referentes a <strong>10/2026</strong>
+        </span>
+
+    </div>
+    <div class="divHead col-xs-12 col-sm-12 col-md-12 col-lg-12">
+        <span class="dados">CONSTRU&#199;&#195;O DE BARRAC&#195;O PARA FEIRA LIVRE DE SERTAN&#211;POLIS</span>
+        <span class="descricao">Nome da Obra</span>
+    </div>
+
+    <div class="divHead col-xs-12 col-sm-4 col-md-4 col-lg-4">
+        <span class="dados">12541-3-2024</span>
+        <span class="descricao">Código da Intervenção</span>
+    </div>
+    <div class="divHead col-xs-12 col-sm-4 col-md-4 col-lg-4">
+        <span class="dados">R$ 748.900,00 - 15/05/2024</span>
+        <span class="descricao">Valor Estimado - Data Base (1)</span>
+    </div>
+
+            <div class="divHead col-xs-12 col-sm-4 col-md-4 col-lg-4" style="background-color: #E74C3C !important">
+                <span class="dados">Paralisada</span>
+                <span class="descricao">Situação em - 19/11/2026</span>
+            </div>
+
+
+    <div class="divHead col-xs-12 col-sm-4 col-md-4 col-lg-4">
+            <span class="dados">15/05/2024</span>
+        <span class="descricao">Data Início</span>
+    </div>
+    <div class="divHead col-xs-12 col-sm-4 col-md-4 col-lg-4">
+        <span class="dados">16/05/2025</span>
+        <span class="descricao">Data Estimada Término</span>
+    </div>
+    <div class="divHead col-xs-12 col-sm-4 col-md-4 col-lg-4">
+        <span class="dados">SEM MEDI&#199;&#195;O</span>
+        <span class="descricao">Última Medição</span>
+    </div>
+    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" style="padding: 0px;">
+        <span class="dados">(1) Valor total da intervenção, estimado antes de seu início - Data de elaboração da planilha orçamentária que originou o valor estimado ou data da tabela de referência de preços utilizada na elaboração do orçamento.</span>
+    </div>
+</div>
+
+        <div class="col-xs-12" style="margin-top: 10px;">
+            <div class="divDadosSimples col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                <span class="descricao" style="background: #FFF !important; font-weight: lighter !important;">Motivo da Paralisação</span>
+                <span class="dados" style="font-size: 15px;">Aus&#234;ncia/ Atraso na libera&#231;&#227;o de recursos do conv&#234;nio</span>
+            </div>
+        </div>
+
+<div class="col-xs-12" style="margin-top: 10px;">
+    <div class="divDadosSimples col-xs-12 col-sm-12 col-md-12 col-lg-12">
+        <span class="descricao" style="background: #FFF !important; font-weight: lighter !important;">Descrição do Objeto</span>
+        <span class="dados" style="font-size: 15px;">Contrata&#231;&#227;o de empresa especializada em servi&#231;os de engenharia para constru&#231;&#227;o do barrac&#227;o para feira livre de Sertan&#243;polis, com &#225;rea a ser constru&#237;da de 520,00 metros quadrados, com fornecimento de pe&#231;as, equipamentos, materiais, m&#227;o de obra e demais equipamentos que atendem a completa execu&#231;&#227;o do objeto, conforme Contrato de Repasse n&#176; 914310/2021/MAPA/CAIXA</span>
+    </div>
+</div>
+
+<div class="col-xs-12" style="margin-top: 10px;">
+    <table class="tableDadosEntidade">
+        <tbody>
+
+            
+            
+            <tr>
+                <td>Regime de Execução</td>
+                <td>Indireto</td>
+            </tr>
+            <tr>
+                <td>Prazo de Execução</td>
+                <td>366 dias</td>
+            </tr>
+            <tr>
+                <td>Dimensão</td>
+                <td>520,00 m&#178;</td>
+            </tr>
+            <tr>
+                <td>Tipo da Intervenção</td>
+                <td>Execu&#231;&#227;o de Obra</td>
+            </tr>
+            <tr>
+                <td>Classificação da Intervenção</td>
+                <td>Constru&#231;&#227;o</td>
+            </tr>
+            <tr>
+                <td>Tipo da Obra</td>
+                <td>Edifica&#231;&#227;o</td>
+            </tr>
+            <tr>
+                <td>Classificação da Obra</td>
+                <td>Outros Edif&#237;cios</td>
+            </tr>
+            <tr>
+
+                <td colspan="2" style="background-color: white;"><span style="color: red; float: right; font-style: italic;">As informações desta obra foram cadastradas dia 21/06/2024, sua última atualização foi dia 19/11/2026, com informações referentes a 10/2026</span></td>
+            </tr>
+
+        </tbody>
+    </table>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#tootipClassificacaoJuridica").tooltip({
+            placement: 'top',
+            title: '<a href="http://www1.tce.pr.gov.br/multimidia/2013/1/doc/00240606.doc" target="_blank" style="color: white;">Classificação jurídica da entidade de acordo com a instrução normativa n.86 de 20 de dezembro de 2012</a>',
+            html: true,
+            delay: { hide: 900 },
+            trigger: 'hover focus'
+        });
+    });
+</script>
+
+
+
+
+
+
+
+
+        </div>
+    </div>
+
+            <div class="panel-default panel-grid">
+                <div class="panel panel-heading tableLightHeading" style="margin-bottom: 0; margin-top: 15px; min-height: 31px;">
+                    <h2 class="panel-title"><span>Pagamento Consolidado</span></h2>
+                    <div class="atalhos"><a class='fa fa-file-excel-o bigger-150 green' title='Exportar para Excel' data-placement='TopLeft' href='/Obra/ObraDetalhes/PagamentosConsolidados/128504?idIntervencao=128504&tipoExibicao=ExportarXLS'></a><a class='fa fa-print bigger-150 blue' data-toggle='popup' title='Imprimir' data-placement='TopLeft' href='/Obra/ObraDetalhes/PagamentosConsolidados/128504?idIntervencao=128504&tipoExibicao=Imprimir'></a></div>
+                </div>
+
+                <div class="table-responsive">
+                    
+
+
+<div class="mvc-grid" data-name="Grid" data-using-cardtable="0" data-ajax-url="/Obra/ObraDetalhes/PagamentosConsolidados/128504?idIntervencao=128504&amp;tipoExibicao=Ajax" data-loading-text="" data-loading-gif="" id="mvc-grid-Grid"
+     data-totalrows="1" data-reloadendedclient="" data-reloadfailedclient="" data-editable-url=""
+     data-reloadstartedclient="" data-rowclickedclient="" data-initclient=""
+     data-rowexpandedclient="" data-disable-cardtable="0" data-rowcollapsedclient="" data-rowexpandingclient="" data-rowcollapsingclient="">
+    <table class="table mvc-grid-table table-striped table-hover stacktable large-only tableLightBlue" border="1">
+        <thead>
+            <tr id="4930a7678ea64ffa0135" data-id="4930a7678ea64ffa0135">
+                            <th class="mvc-grid-header"
+                                data-name="vlSomaEmpenho"
+                                data-filterable="False"
+                                data-filter-name="Number"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format="{0:N}"
+                                data-sortable="False"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="text-align: right;">
+                                <span class="mvc-grid-header-title">Empenhado Total (R$)</span>
+                                                            </th>
+                            <th class="mvc-grid-header"
+                                data-name="vlSomaLiquidacao"
+                                data-filterable="False"
+                                data-filter-name="Number"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format="{0:N}"
+                                data-sortable="False"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="text-align: right;">
+                                <span class="mvc-grid-header-title">Liquidado Total (R$)</span>
+                                                            </th>
+                            <th class="mvc-grid-header"
+                                data-name="vlSomaPagamento"
+                                data-filterable="False"
+                                data-filter-name="Number"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format="{0:N}"
+                                data-sortable="False"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="text-align: right;">
+                                <span class="mvc-grid-header-title">Pago Total (R$)</span>
+                                                            </th>
+                            <th class="mvc-grid-header"
+                                data-name="percentualPagoEmpenhado"
+                                data-filterable="False"
+                                data-filter-name="Number"
+                                data-filter-multi=""
+                                data-filter-first-type=""
+                                data-filter-first-val=""
+                                data-filter-operator=""
+                                data-filter-second-type=""
+                                data-filter-second-val=""
+                                data-filter-format="{0:N}"
+                                data-sortable="False"
+                                data-sort-order=""
+                                data-sort-first=""
+                                rowspan="1"
+                                style="text-align: right;">
+                                <span class="mvc-grid-header-title">Pago/Empenhado (%)</span>
+                                                            </th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr class="mvc-grid-row" id="4918a9655e3ddfc2fc10" data-id="4918a9655e3ddfc2fc10" data-editable-keys="" data-keys="">
+                                    <td style="text-align: right;" >
+                                            223.650,00
+                                    </td>
+                                    <td style="text-align: right;" >
+                                            0,00
+                                    </td>
+                                    <td style="text-align: right;" >
+                                            0,00
+                                    </td>
+                                    <td style="text-align: right;" >
+                                            0,00
+                                    </td>
+                    </tr>
+        </tbody>
+    </table>
+
+
+
+</div>
+                </div>
+            </div>
+
+
+
+<div class="tabbable" id="tabbable_Obras">
+    <ul class="nav nav-tabs hide-element-xs show-element-sm show-element-lg">
+        <li class="active">
+            <a id="btnAcompanhamento" data-toggle="tab" href="#divTabAcompanhamento" data-url="/Obra/ObraDetalhes/Acompanhamento?idIntervencao=128504">Acompanhamento</a>
+        </li>
+        <li>
+            <a id="btnLicitacao" data-toggle="tab" href="#divTabLicitacao" data-url="/Obra/ObraDetalhes/Licitacao?idIntervencao=128504">Licitação</a>
+        </li>
+        <li>
+            <a id="btnContrato" data-toggle="tab" href="#divTabContrato" data-url="/Obra/ObraDetalhes/Contrato?idIntervencao=128504">Contrato</a>
+        </li>
+        <li>
+            <a id="btnConvenio" data-toggle="tab" href="#divTabConvenio" data-url="/Obra/ObraDetalhes/Convenio?idIntervencao=128504">Convênio</a>
+        </li>
+        <li>
+            <a id="btnPagamento" data-toggle="tab" href="#divTabPagamento" data-url="/Obra/ObraDetalhes/Pagamentos?idIntervencao=128504">Empenho</a>
+        </li>
+        <li>
+            <a id="btnFonteRecursos" data-toggle="tab" href="#divTabFonteRecursos" data-url="/Obra/ObraDetalhes/FonteRecursos?idIntervencao=128504&amp;idPessoa=12541">Fonte de Recursos</a>
+        </li>
+        <li>
+            <a id="btnAcao" data-toggle="tab" href="#divTabAcao" data-url="/Obra/ObraDetalhes/Acao?idIntervencao=128504">Ação</a>
+        </li>
+        <li>
+            <a id="btnBemPatrimonial" data-toggle="tab" href="#divTabBemPatrimonial" data-url="/Obra/ObraDetalhes/BemPatrimonial?idIntervencao=128504">Bem Patrimonial</a>
+        </li>
+        <li>
+            <a id="btnPlanilhaOrcamentaria" data-toggle="tab" href="#divTabPlanilhaOrcamentaria" data-url="/Obra/ObraDetalhes/PlanilhaOrcamentaria?idIntervencao=128504">Planilha Orçamentária</a>
+        </li>
+        <li>
+            <a id="btnResponsavel" data-toggle="tab" href="#divTabResponsavel" data-url="/Obra/ObraDetalhes/Responsavel?idIntervencao=128504">Responsáveis</a>
+        </li>
+
+    </ul>
+    <div class="tab-content tab-content-royal no-padding-xs">
+
+        <a id="btnAcompanhamento-small" class="show-element-xs hide-element-sm hide-element-lg tab-small" data-toggle="tab" href="#divTabAcompanhamento" data-url="/Obra/ObraDetalhes/Acompanhamento?idIntervencao=128504">Acompanhamento</a>
+        <div id="divTabAcompanhamento" class="tab-pane fade active in padding-5-xs"></div>
+
+        <a id="btnLicitacao-small" class="show-element-xs hide-element-sm hide-element-lg tab-small" data-toggle="tab" href="#divTabLicitacao" data-url="/Obra/ObraDetalhes/Licitacao?idIntervencao=128504">Licitação</a>
+        <div id="divTabLicitacao" class="tab-pane fade active in padding-5-xs"></div>
+
+        <a id="btnContrato-small" class="show-element-xs hide-element-sm hide-element-lg tab-small" data-toggle="tab" href="#divTabContrato" data-url="/Obra/ObraDetalhes/Contrato?idIntervencao=128504">Contrato</a>
+        <div id="divTabContrato" class="tab-pane fade active in padding-5-xs"></div>
+
+        <a id="btnConvenio-small" class="show-element-xs hide-element-sm hide-element-lg tab-small" data-toggle="tab" href="#divTabConvenio" data-url="/Obra/ObraDetalhes/Convenio?idIntervencao=128504">Convênio</a>
+        <div id="divTabConvenio" class="tab-pane fade active in padding-5-xs"></div>
+
+        <a id="btnPagamento-small" class="show-element-xs hide-element-sm hide-element-lg tab-small" data-toggle="tab" href="#divTabPagamento" data-url="/Obra/ObraDetalhes/Pagamentos?idIntervencao=128504">Pagamento</a>
+        <div id="divTabPagamento" class="tab-pane fade active in padding-5-xs"></div>
+
+        <a id="btnFonteRecursos-small" class="show-element-xs hide-element-sm hide-element-lg tab-small" data-toggle="tab" href="#divTabFonteRecursos" data-url="/Obra/ObraDetalhes/FonteRecursos?idIntervencao=128504&amp;idPessoa=12541">Fonte de Recursos</a>
+        <div id="divTabFonteRecursos" class="tab-pane fade active in padding-5-xs"></div>
+
+        <a id="btnAcao-small" class="show-element-xs hide-element-sm hide-element-lg tab-small" data-toggle="tab" href="#divTabAcao" data-url="/Obra/ObraDetalhes/Acao?idIntervencao=128504">Ação</a>
+        <div id="divTabAcao" class="tab-pane fade active in padding-5-xs"></div>
+
+        <a id="btnBemPatrimonial-small" class="show-element-xs hide-element-sm hide-element-lg tab-small" data-toggle="tab" href="#divTabBemPatrimonial" data-url="/Obra/ObraDetalhes/BemPatrimonial?idIntervencao=128504">Bem Patrimonial</a>
+        <div id="divTabBemPatrimonial" class="tab-pane fade active in padding-5-xs"></div>
+
+        <a id="btnPlanilhaOrcamentaria-small" class="show-element-xs hide-element-sm hide-element-lg tab-small" data-toggle="tab" href="#divTabPlanilhaOrcamentaria" data-url="/Obra/ObraDetalhes/PlanilhaOrcamentaria?idIntervencao=128504">Planilha Orçamentária</a>
+        <div id="divTabPlanilhaOrcamentaria" class="tab-pane fade active in padding-5-xs"></div>
+
+        <a id="btnResponsavel-small" class="show-element-xs hide-element-sm hide-element-lg tab-small" data-toggle="tab" href="#divTabResponsavel" data-url="/Obra/ObraDetalhes/Responsavel?idIntervencao=128504">Responsáveis</a>
+        <div id="divTabResponsavel" class="tab-pane fade active in padding-5-xs"></div>
+    </div>
+
+    <span class="ultimoEnvioResult text-right" style="margin-top: 5px;">Informações declaradas pelas entidades jurisdicionadas são de sua inteira responsabilidade.</span>
+
+</div>
+                        <!-- page content goes here -->
+                    </div><!-- /.col -->
+                </div><!-- /.row -->
+            </div><!-- /.page-content -->
+        </div><!-- /.main-content -->
+        <div class="footer"><div class="footer-inner"><div class="footer-content bigger-120"><a href="http://www.tce.pr.gov.br/" class="blue">Tribunal de Contas do Estado do Paraná</a> - Portal de Informações para Todos - <small>v2024.4.19.0</small></div></div></div>
+        <!-- footer area -->
+
+    </div><!-- /.main-container -->
+    
+    
+    <div class="tabLoading" id="tabLoadingBase" style="display:none;"><span><img src="/Styles/images/imagem_carregamento.gif" />Carregando</span></div>
+</body>
+</html>
+
+<script>
+    (function (i, s, o, g, r, a, m) {
+        i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
+            (i[r].q = i[r].q || []).push(arguments)
+        }, i[r].l = 1 * new Date(); a = s.createElement(o),
+        m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
+    })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
+
+    ga('create', 'UA-2108192-16', 'auto');
+    ga('send', 'pageview');
+
+</script>
+
+<script type="text/javascript">
+    function login() {
+        var temp = window.location.href;
+        var urlEncoded = encodeURIComponent(temp);
+        var url = $("#btnLogin").data('url') + '?UrlRedirect=' + urlEncoded;
+
+        window.location.href = url;
+    }
+</script>
