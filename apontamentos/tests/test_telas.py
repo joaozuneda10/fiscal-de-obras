@@ -67,7 +67,7 @@ class TelasTest(TestCase):
         dados, totais = self.dados(municipio="4119152")
         self.assertEqual(len(dados["municipios"]), 2)
         self.assertEqual(dados["aberto"], "4119152")
-        self.assertEqual(totais["total"], 2)
+        self.assertEqual(totais["total"], 4)  # o resumo acima do mapa vale para o mapa inteiro
 
     def test_painel_do_municipio_tem_link_da_fonte(self):
         r = self.client.get(reverse("apontamentos:municipio", args=[4119152]))

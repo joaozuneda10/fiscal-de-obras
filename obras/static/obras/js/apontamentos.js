@@ -94,6 +94,8 @@ function adicionarCamadas(malha) {
   const maior = Math.max(1, ...Object.values(dados.municipios).map((m) => m.tcepr + m.tcu));
   mapa.addLayer({
     id: "apontamentos-circulo", type: "circle", source: "apontamentos",
+    // Círculos pequenos por cima dos grandes, para o município vizinho continuar clicável.
+    layout: { "circle-sort-key": ["-", 0, ["get", "n"]] },
     paint: {
       // Área proporcional ao número (raiz), com mínimo legível e máximo que não cobre vizinhos.
       "circle-radius": ["interpolate", ["linear"], ["sqrt", ["get", "n"]], 1, 7, Math.sqrt(maior), 26],
@@ -105,7 +107,7 @@ function adicionarCamadas(malha) {
   });
   mapa.addLayer({
     id: "apontamentos-numero", type: "symbol", source: "apontamentos",
-    layout: { "text-field": ["to-string", ["get", "n"]], "text-size": 11, "text-font": ["Noto Sans Bold"], "text-allow-overlap": true },
+    layout: { "text-field": ["to-string", ["get", "n"]], "text-size": 11, "text-font": ["Noto Sans Bold"], "text-allow-overlap": true, "symbol-sort-key": ["-", 0, ["get", "n"]] },
     paint: { "text-color": "#ffffff" },
   });
 }

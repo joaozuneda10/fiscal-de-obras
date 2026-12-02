@@ -25,6 +25,7 @@ def mapa(request):
     f, qs, ctx = _contexto(request)
     # O mapa mostra todos os municípios do recorte; o filtro de município só abre o painel dele.
     qs_mapa = consultas.recorte({k: v for k, v in f.items() if k != "municipio"})
+    ctx["totais"] = consultas.totais(qs_mapa)
     ctx["dados"] = {
         "municipios": consultas.por_municipio(qs_mapa),
         "url_painel": reverse("apontamentos:municipio", args=[0]).replace("/0/", "/__COD__/"),

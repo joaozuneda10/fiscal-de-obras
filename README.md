@@ -142,6 +142,23 @@ Decidido em 30/11/2026: obra conferida à mão (Portal, Transferegov.br, notíci
 
 Para entrar no admin, crie um usuário uma vez: `python manage.py createsuperuser`. Logado, o detalhe da obra mostra o link "Registrar verificação desta obra". As obras não aparecem no admin, de propósito.
 
+## Apontamentos do TCE-PR e do TCU (mapa separado)
+
+Página `/apontamentos/` (menu "Tribunais de contas"), separada das obras do Obrasgov.br: nada é
+pareado com elas. Mostra só apontamentos com ponta federal, que podem virar requerimento de
+informação (art. 50, §2º da CF), cada um com o link da fonte. Desenho em
+`docs/superpowers/specs/2026-12-02-mapa-apontamentos-design.md`.
+
+- `python manage.py sync_tcepr`: obras paralisadas declaradas ao PIT com recurso federal
+  (~188). Primeira rodada ~25 min (2,5 s entre consultas); depois só relê fichas com mais de 7 dias.
+- `python manage.py sync_tcu`: empresas e entidades do PR (só CNPJ) inidôneas ou com contas
+  julgadas irregulares. Pessoas físicas (CPF) não são gravadas.
+- As duas rodam no Mac (a nuvem não alcança PIT nem TCU). Ainda **não** estão na coleta das 03h15.
+- Item que sai da fonte fica marcado com a data, nunca apagado; queda de mais de 30% numa rodada
+  aborta sem gravar nada.
+- O ponto fica na sede do município (o PIT não informa o local da obra). "Cita a Itaipu" é
+  busca no texto da obra e do convênio (nomes de municípios com "Itaipu" não contam).
+
 ## Visual neutro (django-cotton-ui)
 
 - Trocado do saep-ds para django-cotton + django-cotton-ui em 29/11/2026, a pedido do usuário. A versão com o saep-ds está no PR #1.
