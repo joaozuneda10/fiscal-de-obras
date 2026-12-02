@@ -64,5 +64,17 @@ ganho. Este mapa é **separado** e não tenta casar nada com as obras do mapa pr
   repasses a entidades. Fica fora.
 - Município do TCU vem do endereço da própria lista; sem município, não entra no mapa e aparece
   só na lista, marcado "sem município".
-- O formato exato da resposta do TCU ainda não foi visto (a nuvem não alcança): o primeiro passo
-  da construção é capturar uma amostra pelo Mac.
+
+## Fonte do TCU (amostra capturada no Mac em 02/12/2026)
+
+- POST JSON `{"uf":"PR"}` em certidoes.apps.tcu.gov.br/api/publico/responsaveis-{inidoneos,
+  inabilitados,contas-irregulares}. Sem 429 com 3 s entre chamadas.
+- Campos: nome, tipoRegistro (CNPJ/CPF), numeroRegistro, municipio, uf, numeroProcessoFormatado,
+  numeroAcordaoFormatado, dataTransitoEmJulgado, linkDeliberacoesProcesso,
+  linkAcompanhamentoProcesso (+ dataAcordao e dataFinalSancao em inidôneos). Todo item tem
+  município: o TCU cai no mapa sem geocodificação.
+- PR, só CNPJ: 3 inidôneos e 270 registros de contas irregulares (206 CNPJs). Inabilitados são
+  todos CPF, então essa lista sai do recorte.
+- CPFs vêm completos: nem são gravados no banco (filtrados na coleta).
+- A certidão consolidada por CNPJ não traz contas irregulares: não serve no lugar da lista.
+- Link da fonte por item: acompanhamento do processo (conecta-tcu) e acórdão.
