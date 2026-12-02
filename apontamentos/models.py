@@ -55,7 +55,7 @@ class Apontamento(models.Model):
     entidade = models.CharField("contratada ou responsável", max_length=300, blank=True)
     cnpj = models.CharField("CNPJ", max_length=14, blank=True, db_index=True)
     valor = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
-    data_referencia = models.DateField("data", null=True, blank=True, help_text="Paralisação (TCE-PR) ou trânsito em julgado (TCU).")
+    data_referencia = models.DateField("data", null=True, blank=True, help_text="Última medição (TCE-PR) ou trânsito em julgado (TCU).")
     processo = models.CharField(max_length=40, blank=True)
     numero = models.CharField("convênio ou acórdão", max_length=120, blank=True)
     detalhe = models.TextField("motivo ou sanção", blank=True)
