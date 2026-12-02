@@ -172,14 +172,30 @@ def _entidade(beneficiario, nb, entidades):
     return Local(destino, cod, "conveniado", " ".join(beneficiario.split())[:200], "tabela de entidades")
 
 
-def classificar(beneficiario, objeto, municipios, entidades):
-    """`municipios`: {nome normalizado: cod_ibge} do PR. `entidades`: {nome normalizado:
-    (destino, cod_ibge)} da tabela manual."""
+def _indice(municipios):
     chave = id(municipios)
     if chave not in _cache or _cache[chave].original is not municipios:
         _cache.clear()
         _cache[chave] = _Indice(municipios)
-    indice = _cache[chave]
+    return _cache[chave]
+
+
+def municipios_citados(texto, municipios):
+    """{cod_ibge} dos municípios do PR citados no texto (mesmas regras de `classificar`)."""
+    return {a[3] for a in _indice(municipios).achar(normalizar(texto))}
+
+
+def entidade_citada(texto, entidades):
+    """Nome normalizado da entidade da tabela citada no texto (a mais longa), ou None."""
+    nb_c = _compacto(normalizar(texto))
+    casos = [k for k in entidades if re.search(rf"(?<![a-z0-9]){re.escape(k)}(?![a-z0-9])", nb_c)]
+    return max(casos, key=len) if casos else None
+
+
+def classificar(beneficiario, objeto, municipios, entidades):
+    """`municipios`: {nome normalizado: cod_ibge} do PR. `entidades`: {nome normalizado:
+    (destino, cod_ibge)} da tabela manual."""
+    indice = _indice(municipios)
     beneficiario, objeto = beneficiario or "", objeto or ""
     nb, no = normalizar(beneficiario), normalizar(objeto)
 

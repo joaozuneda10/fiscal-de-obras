@@ -26,7 +26,7 @@ from obras.sync.normalizacao import normalizar_nome
 from obras.sync.servico import DadoIncompleto, SincronizacaoEmAndamento
 
 from ..models import Arquivo, Coleta, Conjunto, EntidadeLocal, Instrumento, Publicacao
-from .destino import classificar
+from .destino import classificar, entidade_citada, municipios_citados
 from .fonte import URL_TRANSPARENCIA, baixar as baixar_url, listar_pdfs
 from .pdf import FormatoDesconhecido, linhas_convenios, linhas_patrocinios
 from .valores import ler_valor, ler_valor_patrocinio
@@ -51,9 +51,11 @@ ALERTA_NUMERO_REPETIDO = (
     "com sufixo “-2”, “-3”… depois do número"
 )
 ALERTA_ADITAMENTO_OUTRO_BENEFICIARIO = "há aditamento com beneficiário diferente do original: conferir no PDF"
-# Grafias do mesmo beneficiário ("…DE FOZ" e "…DE FOZ DO IGUAÇU.", "AMIGOS"/"AMIGO") não separam: um
-# nome estende o outro, ou têm as mesmas palavras com no máximo erros de digitação em cada uma.
-MESMA_PALAVRA = 0.8
+# Grafias do mesmo beneficiário não separam ("FPTI BR" e "ITAIPU - BR", "SELVAGEMN", "Instituto" e
+# "Sociedade"): um nome contém o outro, ou são parecidos (≥ 0,8), ou citam a mesma entidade da tabela.
+# Nomes que citam municípios diferentes do PR nunca são o mesmo (APAE de Cascavel × APAE de Corbélia).
+MESMO_BENEFICIARIO = 0.8
+_SEM_PESO = {"br", "brasil", "pr"}
 
 
 def categoria(conjunto, tipo):
@@ -218,23 +220,35 @@ def _base(conjunto, arquivo):
     return "itaipu" if (arquivo.ano, arquivo.mes) >= INICIO_VALOR_ITAIPU else "total"
 
 
-def _mesmo_beneficiario(a, b):
-    a, b = normalizar_nome(a), normalizar_nome(b)
-    if a == b or a.startswith(b + " ") or b.startswith(a + " "):
-        return True
-    pa, pb = a.split(), b.split()
-    # Palavra a palavra: "APAE DE CASCAVEL" e "APAE DE CORBÉLIA" são diferentes, por mais que o resto bata.
-    return len(pa) == len(pb) and all(x == y or difflib.SequenceMatcher(None, x, y).ratio() >= MESMA_PALAVRA for x, y in zip(pa, pb))
+class _Comparador:
+    def __init__(self, municipios, entidades):
+        self.municipios, self.entidades, self._cache = municipios, entidades, {}
+
+    def _chave(self, nome):
+        if nome not in self._cache:
+            limpo = " ".join(w for w in normalizar_nome(re.sub(r"\(.*?\)", " ", nome or "")).split() if w not in _SEM_PESO)
+            self._cache[nome] = (limpo, municipios_citados(nome or "", self.municipios), entidade_citada(nome or "", self.entidades))
+        return self._cache[nome]
+
+    def mesmo(self, a, b):
+        (na, ma, ea), (nb, mb, eb) = self._chave(a), self._chave(b)
+        if ma and mb and not ma & mb:
+            return False
+        if na == nb or (ea and ea == eb):
+            return True
+        if na and nb and (f" {na} " in f" {nb} " or f" {nb} " in f" {na} "):
+            return True
+        return difflib.SequenceMatcher(None, na, nb).ratio() >= MESMO_BENEFICIARIO
 
 
-def _separar(lista):
+def _separar(lista, mesmo):
     """Separa as publicações de um número em instrumentos. O normal é um só; quando o PDF repete o
     número para originais de beneficiários diferentes, cada beneficiário vira um, na ordem em que
     aparece. Aditamento vai para o do mesmo beneficiário; se não bater com nenhum, fica num à parte
     (sem original, fora da soma), para não mudar o valor de um instrumento que pode não ser o seu."""
     grupos = []  # [(beneficiário, [publicações])]
     for p in lista:
-        if p.categoria == Publicacao.Categoria.ORIGINAL and not any(_mesmo_beneficiario(p.beneficiario, b) for b, _ in grupos):
+        if p.categoria == Publicacao.Categoria.ORIGINAL and not any(mesmo(p.beneficiario, b) for b, _ in grupos):
             grupos.append((p.beneficiario, []))
     if len(grupos) <= 1:
         # Com um original só, tudo fica junto (o aditamento costuma abreviar o nome: "FPTI-BR"); o que
@@ -242,16 +256,16 @@ def _separar(lista):
         return [lista]
     orfas = []
     for p in lista:
-        destino = next((g for b, g in grupos if _mesmo_beneficiario(p.beneficiario, b)), None)
+        destino = next((g for b, g in grupos if mesmo(p.beneficiario, b)), None)
         (destino if destino is not None else orfas).append(p)
     return [g for _, g in grupos] + ([orfas] if orfas else [])
 
 
-def _por_instrumento(grupos):
+def _por_instrumento(grupos, mesmo):
     """(conjunto, número, publicações, número repetido?) de cada instrumento. O primeiro fica com o
     número do PDF; os seguintes, com "-2", "-3"…"""
     for (conjunto, numero), grupo in grupos.items():
-        partes = _separar(grupo)
+        partes = _separar(grupo, mesmo)
         for i, lista in enumerate(partes):
             yield conjunto, (numero if i == 0 else f"{numero}-{i + 1}"), lista, len(partes) > 1
 
@@ -276,7 +290,8 @@ def consolidar():
 
     Instrumento.objects.all().delete()
     novos, contagem = [], Counter()
-    for conjunto, numero, lista, repetido in _por_instrumento(grupos):
+    comparador = _Comparador(municipios, entidades)
+    for conjunto, numero, lista, repetido in _por_instrumento(grupos, comparador.mesmo):
         originais = [p for p in lista if p.categoria == Publicacao.Categoria.ORIGINAL]
         primeira = originais[0] if originais else lista[0]
         alertas = []
@@ -299,7 +314,7 @@ def consolidar():
         if repetido:
             alertas.append(ALERTA_NUMERO_REPETIDO)
         elif originais and any(
-            p.categoria != Publicacao.Categoria.ORIGINAL and p.beneficiario and not _mesmo_beneficiario(p.beneficiario, primeira.beneficiario)
+            p.categoria != Publicacao.Categoria.ORIGINAL and p.beneficiario and not comparador.mesmo(p.beneficiario, primeira.beneficiario)
             for p in lista
         ):
             alertas.append(ALERTA_ADITAMENTO_OUTRO_BENEFICIARIO)

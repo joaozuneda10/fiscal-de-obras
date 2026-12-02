@@ -132,6 +132,8 @@ class ConsolidarTest(TestCase):
     def setUp(self):
         self.coleta = Coleta.objects.create()
         self.arquivos = {}
+        for cod, nome, norm in ((4104808, "Cascavel", "cascavel"), (4106308, "Corbélia", "corbelia"), (4111704, "Ivatuba", "ivatuba")):
+            Municipio.objects.create(cod_ibge=cod, nome=nome, nome_normalizado=norm, lat=-25, lon=-53)
 
     def arquivo(self, ano, mes, conjunto="convenio"):
         chave = (ano, mes, conjunto)
@@ -285,6 +287,22 @@ class ConsolidarTest(TestCase):
         self.assertEqual(i.valor_atual, D("1200.00"))
         self.assertEqual(Publicacao.objects.get(tipo="Termo de Rerratificação").categoria, "aditamento")
 
+    def test_grafias_da_mesma_entidade_nao_separam(self):
+        # Casos reais da coleta: FPTI (4500059636) e SPVS (4500057292) republicadas com outra grafia.
+        casos = [("4500059636", "FUNDAÇÃO PARQUE TECNOLOGICO ITAIPU - FPTI BR", "FUNDAÇÃO PARQUE TECNOLÓGICO ITAIPU - BR"),
+                 ("4500057292", "INSTITUTO DE PESQUISA EM VIDA SELVAGEMN E EDUCAÇÃO AMBIENTAL",
+                  "SOCIEDADE DE PESQUISA EM VIDA SELVAGEM E EDUCAÇÃO AMBIENTAL")]
+        for linha, (numero, a, b) in enumerate(casos, 1):
+            self.pub(2020, 12, numero, "original", {"total": self.v("valor", "100.00")}, linha=linha, beneficiario=a)
+            self.pub(2021, 5, numero, "original", {"total": self.v("valor", "200.00")}, linha=linha, beneficiario=b)
+            self.pub(2022, 7, numero, "aditamento", {"itaipu": self.v("de_para", "300.00", "200.00", "300.00")}, linha=linha,
+                     beneficiario=b + " (ITAIPU PARQUETEC) - PR")
+        consolidar()
+        self.assertEqual(sorted(Instrumento.objects.values_list("numero", flat=True)), ["4500057292", "4500059636"])
+        for i in Instrumento.objects.all():
+            self.assertIn(ALERTA_REPUBLICADO, i.alertas)
+            self.assertNotIn(ALERTA_ADITAMENTO_OUTRO_BENEFICIARIO, i.alertas)
+
     def test_nomes_parecidos_de_municipios_diferentes_nao_se_juntam(self):
         self.pub(2024, 3, "4800000020", "original", {"itaipu": self.v("valor", "100.00")}, linha=1,
                  beneficiario="ASSOCIAÇÃO DE PAIS E AMIGOS DOS EXCEPCIONAIS DE CASCAVEL")
@@ -295,8 +313,10 @@ class ConsolidarTest(TestCase):
                          {"4800000020": D("100.00"), "4800000020-2": D("200.00")})
 
     def test_aditamento_de_outro_beneficiario_com_um_original_fica_com_alerta(self):
-        self.pub(2024, 3, "4800000021", "original", {"itaipu": self.v("valor", "100.00")}, beneficiario="MUNICÍPIO DE CASCAVEL")
-        self.pub(2024, 9, "4800000021", "aditamento", {"itaipu": self.v("de_para", "900.00", "100.00", "900.00")}, beneficiario="MUNICÍPIO DE IBEMA")
+        self.pub(2024, 3, "4800000021", "original", {"itaipu": self.v("valor", "100.00")},
+                 beneficiario="ASSOCIAÇÃO DOS PRODUTORES DE AGRICULTURA E PECUÁRIA DE SÃO MIGUEL")
+        self.pub(2024, 9, "4800000021", "aditamento", {"itaipu": self.v("de_para", "900.00", "100.00", "900.00")},
+                 beneficiario="FUNDAÇÃO PARQUE TECNOLÓGICO ITAIPU - FPTI - PR")
         consolidar()
         i = Instrumento.objects.get()
         self.assertIn(ALERTA_ADITAMENTO_OUTRO_BENEFICIARIO, i.alertas)
