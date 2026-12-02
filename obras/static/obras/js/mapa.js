@@ -126,12 +126,13 @@ function doMunicipio(cod) {
 function limitesFaixas(valores) {
   const v = valores.filter((x) => x > 0).sort((a, b) => a - b);
   if (!v.length) return [];
-  const redondo = (x) => {
+  const redondo = (x, arredondar = Math.round) => {
     if (metrica === "n") return Math.max(1, Math.round(x));
     const base = 10 ** Math.floor(Math.log10(x));
-    return Math.round(x / base) * base;
+    return arredondar(x / base) * base;
   };
-  const limites = [redondo(v[0])];
+  // A 1ª faixa arredonda para baixo: R$ 160 viraria R$ 200 e ficaria com a cor do zero.
+  const limites = [redondo(v[0], Math.floor)];
   for (const q of [0.5, 0.8, 0.95]) {
     const x = redondo(v[Math.min(v.length - 1, Math.floor(q * v.length))]);
     if (x > limites[limites.length - 1]) limites.push(x);
@@ -146,11 +147,11 @@ function estiloOffline() {
 }
 
 async function estiloFundo() {
+  const parar = new AbortController();
+  // O prazo vale até o corpo chegar: um servidor que manda o cabeçalho e trava não segura o mapa.
+  const prazo = setTimeout(() => parar.abort(), 6000);
   try {
-    const parar = new AbortController();
-    const prazo = setTimeout(() => parar.abort(), 6000);
     const r = await fetch(ESTILO_FUNDO, { signal: parar.signal });
-    clearTimeout(prazo);
     if (!r.ok) throw new Error(r.status);
     const estilo = await r.json();
     // Sem escudos de rodovia, aeroportos e nomes de estados vizinhos: tiram atenção das obras.
@@ -158,6 +159,8 @@ async function estiloFundo() {
     return estilo;
   } catch {
     return estiloOffline();
+  } finally {
+    clearTimeout(prazo);
   }
 }
 
@@ -465,17 +468,26 @@ function trocarMunicipio(codigo) {
   campo.dispatchEvent(new Event("change", { bubbles: true }));  // o HTMX filtra no "change" e a caixa do filtro se atualiza
 }
 
+// Cada abertura do balão ganha um número; resposta de uma abertura anterior (outra obra, ou
+// balão já fechado) é descartada em vez de aparecer no balão de agora.
+let aberturaBalao = 0;
+
 function carregarResumo(id) {
+  const abertura = ++aberturaBalao;
   if (resumos[id]) { balao.setHTML(resumos[id]); return; }
+  const atual = () => abertura === aberturaBalao && balao.isOpen();
   fetch(dados.url_resumo.replace("__ID__", encodeURIComponent(id)), { headers: { "HX-Request": "true" } })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then((html) => { resumos[id] = html; if (balao.isOpen()) balao.setHTML(html); })
-    .catch(() => balao.setHTML('<p class="text-ink-600">Não foi possível carregar o resumo. Clique na obra de novo.</p>'));
+    .then((html) => { resumos[id] = html; if (atual()) balao.setHTML(html); })
+    .catch(() => { if (atual()) balao.setHTML('<p class="text-ink-600">Não foi possível carregar o resumo. Clique na obra de novo.</p>'); });
 }
 
 function ligarEventos() {
   dica = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: "fiscal-dica", maxWidth: "16rem" });
-  balao = new maplibregl.Popup({ offset: 12, maxWidth: "20rem", focusAfterOpen: true });
+  // Sem closeOnClick: o MapLibre fecharia o balão recém-aberto ao clicar de uma obra em outra
+  // (o fechamento da obra anterior roda no mesmo clique). O clique fora de obra fecha abaixo.
+  balao = new maplibregl.Popup({ offset: 12, maxWidth: "20rem", focusAfterOpen: true, closeOnClick: false });
+  balao.on("close", () => { aberturaBalao++; });
 
   mapa.on("mousemove", (e) => {
     // No toque o navegador simula um mousemove antes do clique; aqui só o clique conta.
@@ -496,8 +508,8 @@ function ligarEventos() {
     dica.remove();
     mapa.setFilter("obra-foco", ["==", ["get", "id"], ""]);
     const municipio = mapa.queryRenderedFeatures(e.point, { layers: ["municipios"] })[0];
-    // Só município com obra no filtro é clicável: filtrar um vazio não leva a nada.
-    mapa.getCanvas().style.cursor = municipio && dados.municipios[municipio.properties.cod_ibge] ? "pointer" : "";
+    // Só município com obra visível é clicável: filtrar um vazio não leva a nada.
+    mapa.getCanvas().style.cursor = municipio && doMunicipio(municipio.properties.cod_ibge).n ? "pointer" : "";
     const cod = municipio ? municipio.properties.cod_ibge : null;
     if (cod !== emFoco) focar(cod);
   });
@@ -516,10 +528,11 @@ function ligarEventos() {
       carregarResumo(obra.properties.id);
       return;
     }
+    balao.remove();
     const municipio = mapa.queryRenderedFeatures(e.point, { layers: ["municipios"] })[0];
     const cod = municipio && municipio.properties.cod_ibge;
     if (TOQUE && cod !== emFoco) return focar(cod);  // 1º toque: só mostra os números
-    if (cod && cod !== dados.municipio_ativo_cod && dados.municipios[cod]) trocarMunicipio(cod);
+    if (cod && cod !== dados.municipio_ativo_cod && doMunicipio(cod).n) trocarMunicipio(cod);
   });
 
   mapa.on("render", atualizarGrupos);
@@ -568,10 +581,12 @@ function redesenhar() {
 
 function aoFiltrar() {
   const novos = lerDados();
-  if (!novos || !mapa || !mapa.getSource("obras")) return;
+  if (!novos) return;
+  // Guarda já: filtro que chega enquanto o fundo carrega é o que o "style.load" vai desenhar.
   dados = novos;
   // Situação que sumiu do filtro não fica "oculta" escondida para a próxima vez.
   for (const c of [...ocultas]) if (!dados.legenda.some((i) => i.c === c)) ocultas.delete(c);
+  if (!mapa || !mapa.getSource("obras")) return;
   balao.remove();
   redesenhar();
   enquadrar(MOVIMENTO);
@@ -610,7 +625,12 @@ async function iniciar() {
   mapa.once("idle", () => mapa.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
   // "style.load" e não "load": os dados entram assim que o estilo existe, sem esperar os
   // tiles do fundo (que podem demorar ou nem vir, sem internet).
+  // Estilo de fora que o MapLibre recusa não dispara "style.load": sem isto, o mapa ficaria sem
+  // municípios e obras. O erro antes do "style.load" troca pelo fundo liso (só uma vez).
+  const estiloRecusado = () => { mapa.off("error", estiloRecusado); mapa.setStyle(estiloOffline(), { diff: false }); };
+  mapa.on("error", estiloRecusado);
   mapa.once("style.load", () => {
+    mapa.off("error", estiloRecusado);
     adicionarCamadas();
     ligarEventos();
     redesenhar();
