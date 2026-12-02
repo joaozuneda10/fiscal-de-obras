@@ -6,6 +6,7 @@ MUNICIPIOS = {
     "ibema": 4109757, "foz do iguacu": 4108304, "araucaria": 4101804, "santa terezinha de itaipu": 4123501,
     "ramilandia": 4121356, "santa helena": 4123501 + 1, "assis chateaubriand": 4102000, "ouro verde do oeste": 4117453,
     "palmas": 4117602, "guaira": 4108809, "diamante d oeste": 4107157, "cascavel": 4104808,
+    "alvorada do sul": 4100707, "rio negro": 4122305, "palmeira": 4117602 + 1, "corbelia": 4106308, "ivatuba": 4111704,
 }
 FPTI = {"fundacao parque tecnologico itaipu": ("municipio_pr", 4108304), "secretaria de estado de obras publi": ("fora_pr", None)}
 
@@ -26,14 +27,19 @@ class DestinoTest(SimpleTestCase):
         l = c("MUNICÍPIO DE ASSIS CHATEUBRIAND")
         self.assertEqual((l.destino, l.cod_ibge), ("municipio_pr", 4102000))
         self.assertIn("aproximado", l.regra)
-        self.assertEqual(c("MUNICÍPIO DE OURO VERDE").cod_ibge, 4117453)
-        self.assertEqual(c("MUNICÍPIO DE GAUÍRA").cod_ibge, 4108809)
-        self.assertEqual(c("MUNICÍPIO DE SANTA TEREZINHA - PR").cod_ibge, 4123501)
-        self.assertEqual(c("MUNICÍPIO DE SÃO JORGINHO - PR").destino, "sem_local")
+        # Só lembra um nome do PR: fica sem local, para conferir, em vez de chutar o município.
+        for texto in ("MUNICÍPIO DE OURO VERDE", "MUNICÍPIO DE GAUÍRA", "MUNICÍPIO DE SANTA TEREZINHA - PR",
+                      "MUNICÍPIO DE SÃO JORGINHO - PR"):
+            with self.subTest(texto=texto):
+                l = c(texto)
+                self.assertEqual((l.destino, l.cod_ibge), ("sem_local", None))
+                self.assertIn("conferir", l.regra)
 
     def test_prefeitura_de_fora(self):
         for texto in ("MUNICIPIO DE BELEM", "MUNICÍPIO DE MUNDO NOVO",
-                      "MUNICIPIO DE PONTA PORA. / SECRETARIA DE ESTADO DA CIDADANIA DO MATO GROSSO DO SUL."):
+                      "MUNICIPIO DE PONTA PORA. / SECRETARIA DE ESTADO DA CIDADANIA DO MATO GROSSO DO SUL.",
+                      "MUNICÍPIO DE NOVA ALVORADA DO SUL", "MUNICÍPIO DE PALMEIRA DAS MISSÕES",
+                      "MUNICÍPIO DE JAPORÃ", "MUNICÍPIO DE FLORIANÓPOLIS", "MUNICÍPIO DE SIDROLÂNDIA"):
             with self.subTest(texto=texto):
                 l = c(texto)
                 self.assertEqual((l.destino, l.cod_ibge), ("fora_pr", None))
@@ -47,6 +53,20 @@ class DestinoTest(SimpleTestCase):
         ponte = c("ESTADO DO PARANÁ", "Nova ponte sobre o Rio Paraná, entre os estados do Paraná e do Mato Grosso do Sul")
         self.assertEqual(ponte.destino, "estado_pr")
         self.assertNotEqual(c("APMF", "zona rural do município de Sõo A'ligueido /guaçu/PR").destino, "fora_pr")
+
+    def test_casos_reais_da_revisao(self):
+        # Nome parecido com um do PR nunca vira município do PR.
+        l = c("ASSOCIAÇÃO X", "Obras no município de Santa Helena de Goiás")
+        self.assertEqual(l.destino, "fora_pr")
+        # Lista de entidades com Belém: a FPTI na tabela não leva para Foz.
+        self.assertNotEqual(c("BELÉM / FADESP / FPTI-BR", entidades=FPTI).destino, "municipio_pr")
+        self.assertEqual(c("BELÉM / FADESP / FPTI-BR", "Obras para a COP 30", entidades=FPTI).destino, "fora_pr")
+        # Rio Negrinho (SC) lembra Rio Negro (PR) só pela grafia: sem local, para conferir; nunca Rio Negro.
+        l = c("MUNICÍPIO DE RIO NEGRINHO")
+        self.assertEqual((l.destino, l.cod_ibge), ("sem_local", None))
+        self.assertEqual(c("FPTI + SANEPAR", entidades={"fpti": ("municipio_pr", 4108304)}).destino, "estado_pr")
+        # A entidade tem de abrir o nome; citada no meio não decide.
+        self.assertNotEqual(c("CONSÓRCIO COM A FUNDACAO PARQUE TECNOLOGICO ITAIPU", entidades=FPTI).regra, "tabela de entidades")
 
     def test_obra_da_cop30(self):
         l = c("SECRETARIA DE ESTADO DE OBRAS PUBLI", "Construção do complexo hoteleiro (Vila Líderes) para a COP 30")
