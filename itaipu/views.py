@@ -54,7 +54,7 @@ def mapa(request):
 def lista(request):
     _, qs, ctx = _contexto(request)
     ordem = request.GET.get("ordem")
-    qs = qs.order_by("-valor_atual", "numero") if ordem == "valor" else qs.order_by("-ano", "-mes", "numero")
+    qs = qs.order_by(F("valor_total").desc(nulls_last=True), "numero") if ordem == "valor" else qs.order_by("-ano", "-mes", "numero")
     ctx["page_obj"] = Paginator(qs, POR_PAGINA).get_page(request.GET.get("page"))
     ctx["ordem"] = ordem
     return render(request, "itaipu/lista.html", ctx)
@@ -78,7 +78,7 @@ def municipio(request, cod_ibge):
     TCE-PR no município que citam a Itaipu."""
     m = get_object_or_404(Municipio, pk=cod_ibge)
     f = {**consultas.filtros(request.GET), "municipio": m.pk}
-    itens = consultas.recorte(f).order_by("conjunto", "-soma", F("valor_atual").desc(nulls_last=True), "numero")
+    itens = consultas.recorte(f).order_by("conjunto", "-soma", F("valor_total").desc(nulls_last=True), "numero")
     obras = Apontamento.objects.filter(ativo=True, itaipu=True, municipio=m).order_by("-data_referencia", "pk")
     return render(request, "itaipu/_municipio.html", {
         "municipio": m, "itens": itens, "f": f, "totais": consultas.totais(itens), "obras_itaipu": obras,

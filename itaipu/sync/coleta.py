@@ -41,6 +41,9 @@ INICIO_VALOR_ITAIPU = (2022, 11)
 
 ALERTA_VALOR_TOTAL = "valor total (relatório antigo não separa a parte da Itaipu)"
 ALERTA_ILEGIVEL = "valor ilegível no PDF"
+ALERTA_ITAIPU_ILEGIVEL = "parte da Itaipu ilegível no PDF"
+ALERTA_TOTAL_NAO_INFORMADO = "o PDF não informa o valor total, só a parte da Itaipu: valor total fica sem número"
+ALERTA_TOTAL_SO_ITAIPU = "aditamento informa só a parte da Itaipu, sem o valor total: valor total fica sem número (conferir no PDF)"
 ALERTA_SEM_ORIGINAL = "original fora do período publicado (antes de nov/2019 ou não localizado)"
 ALERTA_REPUBLICADO = "publicado mais de uma vez como instrumento original"
 ALERTA_ADITAMENTO_SEM_DE_PARA = "aditamento com valor sem “De/Para”: conferir no PDF"
@@ -291,6 +294,43 @@ def _por_instrumento(grupos, mesmo, conflita):
             yield conjunto, (numero if i == 0 else f"{numero}-{i + 1}"), lista, len(partes) > 1
 
 
+def _valor_total(conjunto, lista, primeira, originais):
+    """(valor total original, valor total atual, alertas). O original dá o valor; De/Para troca pelo
+    "Para"; o termo de encerramento com valor dá o valor final; "sem alteração" mantém. Quando um
+    aditamento muda a parte da Itaipu e deixa o total em branco, o total fica sem número até um
+    De/Para do total: nunca é deduzido."""
+    coluna = "valor" if conjunto == Conjunto.PATROCINIO else "total"
+    alertas = []
+    v0 = primeira.valores.get(coluna, {})
+    original = _decimal(v0.get("valor")) if primeira in originais and v0.get("status") == "valor" else None
+    atual, so_itaipu = original, False
+    if originais and original is None:
+        if v0.get("status") not in ("sem_valor", "vazio"):
+            alertas.append(ALERTA_ILEGIVEL)
+        elif coluna == "total" and primeira.valores.get("itaipu", {}).get("status") == "valor":
+            alertas.append(ALERTA_TOTAL_NAO_INFORMADO)
+    for p in lista:
+        if (p is primeira and originais) or p.categoria not in (Publicacao.Categoria.ADITAMENTO, Publicacao.Categoria.ENCERRAMENTO):
+            continue
+        encerra = p.categoria == Publicacao.Categoria.ENCERRAMENTO
+        v = p.valores.get(coluna, {})
+        if v.get("status") == "de_para":
+            atual, so_itaipu = _decimal(v["para"]), False
+        elif v.get("status") == "valor" and encerra:
+            atual, so_itaipu = _decimal(v["valor"]), False
+        elif v.get("status") == "valor":
+            alertas.append(ALERTA_ADITAMENTO_SEM_DE_PARA)
+        elif v.get("status") == "ambiguo":
+            alertas.append(ALERTA_ILEGIVEL)
+        elif v.get("status") in (None, "vazio") and coluna == "total":
+            vi = p.valores.get("itaipu", {})
+            if vi.get("status") == "de_para" or (encerra and vi.get("status") == "valor"):
+                atual, so_itaipu = None, True
+    if so_itaipu:
+        alertas.append(ALERTA_TOTAL_SO_ITAIPU)
+    return original, atual, alertas
+
+
 def consolidar():
     """Refaz todos os instrumentos a partir das publicações ativas. Chamar dentro de uma transação."""
     municipios = {m.nome_normalizado: m.cod_ibge for m in Municipio.objects.all()}
@@ -321,9 +361,16 @@ def consolidar():
         v0 = primeira.valores.get(coluna, {})
         valor_original = _decimal(v0.get("valor")) if primeira in originais else None
         valor_atual = valor_original
-        sem_repasse = bool(originais) and v0.get("status") in ("sem_valor", "vazio")
-        if originais and valor_original is None and not sem_repasse:
-            alertas.append(ALERTA_ILEGIVEL)
+        total_original, valor_total, alertas_total = _valor_total(conjunto, lista, primeira, originais)
+        alertas += alertas_total
+        # Fora da soma só quando o PDF não traz valor nenhum ("não se aplica"): nem total, nem parte da Itaipu.
+        sem_repasse = bool(originais) and all(
+            primeira.valores.get(c, {}).get("status") in (None, "sem_valor", "vazio") for c in {coluna, "valor" if conjunto == Conjunto.PATROCINIO else "total"}
+        )
+        # A parte da Itaipu (quando é ela a base) tem alerta próprio; o do total sai de `_valor_total`.
+        ilegivel = ALERTA_ITAIPU_ILEGIVEL if coluna == "itaipu" else ALERTA_ILEGIVEL
+        if originais and valor_original is None and v0.get("status") not in ("sem_valor", "vazio") and coluna == "itaipu":
+            alertas.append(ilegivel)
         if sem_repasse:
             alertas.append(ALERTA_SEM_REPASSE)
         if v0.get("vazado"):
@@ -358,17 +405,18 @@ def consolidar():
             elif v.get("status") == "valor":
                 alertas.append(ALERTA_ADITAMENTO_SEM_DE_PARA)
             elif v.get("status") == "ambiguo":
-                alertas.append(ALERTA_ILEGIVEL)
+                alertas.append(ALERTA_ITAIPU_ILEGIVEL if coluna == "itaipu" else ALERTA_ILEGIVEL)
         if base == "total" and conjunto == Conjunto.CONVENIO:
             alertas.append(ALERTA_VALOR_TOTAL)
         local = classificar(primeira.beneficiario, primeira.objeto, municipios, entidades)
-        soma = bool(originais) and not (sem_repasse and valor_atual is None)
+        soma = bool(originais) and not (sem_repasse and valor_total is None)
         novos.append(Instrumento(
             conjunto=conjunto, numero=numero, numero_fonte=lista[0].numero, publicacoes=[p.pk for p in lista], tipo=primeira.tipo, soma=soma, objeto=primeira.objeto,
             beneficiario=primeira.beneficiario, beneficiario_normalizado=normalizar_nome(primeira.beneficiario)[:300],
             ano=primeira.arquivo.ano if originais else None, mes=primeira.arquivo.mes if originais else None,
+            valor_total_original=total_original, valor_total=valor_total,
             valor_original=valor_original, valor_atual=valor_atual, base_valor=base if soma else "",
-            valor_legivel=valor_atual is not None or not soma, alertas=sorted(set(alertas)),
+            valor_legivel=valor_total is not None or not soma, alertas=sorted(set(alertas)),
             destino=local.destino, municipio_id=local.cod_ibge,
             evidencia={"onde": local.onde, "trecho": local.trecho, "regra": local.regra},
             primeira_publicacao=primeira, n_publicacoes=len(lista),

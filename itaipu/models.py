@@ -119,10 +119,16 @@ class Instrumento(models.Model):
     beneficiario_normalizado = models.CharField(max_length=300, blank=True, db_index=True)
     ano = models.PositiveSmallIntegerField(null=True, blank=True, db_index=True)
     mes = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Valor total (com a contrapartida): existe nos dois formatos do PDF, então é a medida das
+    # somas, comparações entre anos e rankings. No patrocínio é o próprio valor.
+    valor_total_original = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
+    valor_total = models.DecimalField("valor total atual", max_digits=16, decimal_places=2, null=True, blank=True)
+    # Valor na coluna de `base_valor`: a parte da Itaipu quando o PDF a informa (nov/2022 em diante),
+    # senão o total. Nunca somar com `valor_total`.
     valor_original = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
     valor_atual = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
     base_valor = models.CharField(max_length=8, blank=True, help_text="itaipu, total ou vazio")
-    valor_legivel = models.BooleanField(default=True)
+    valor_legivel = models.BooleanField(default=True, help_text="falso quando entra nos totais mas o valor total ficou sem número")
     alertas = models.JSONField(default=list, blank=True)
     destino = models.CharField(max_length=12, choices=Destino, default=Destino.SEM_LOCAL, db_index=True)
     municipio = models.ForeignKey(Municipio, null=True, blank=True, on_delete=models.PROTECT, related_name="instrumentos_itaipu")

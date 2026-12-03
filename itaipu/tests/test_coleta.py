@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 
 from itaipu.models import Arquivo, Coleta, Conjunto, Instrumento, Publicacao
 from itaipu.sync.coleta import (
-    ALERTA_ADITAMENTO_OUTRO_BENEFICIARIO, ALERTA_ADITAMENTO_SEM_DE_PARA, ALERTA_NUMERO_REPETIDO, ALERTA_REPUBLICADO, ALERTA_RESCINDIDO, ALERTA_SEM_ORIGINAL, ALERTA_VALOR_TOTAL, consolidar, sincronizar_itaipu,
+    ALERTA_ADITAMENTO_OUTRO_BENEFICIARIO, ALERTA_ADITAMENTO_SEM_DE_PARA, ALERTA_ILEGIVEL, ALERTA_TOTAL_NAO_INFORMADO, ALERTA_TOTAL_SO_ITAIPU, ALERTA_NUMERO_REPETIDO, ALERTA_REPUBLICADO, ALERTA_RESCINDIDO, ALERTA_SEM_ORIGINAL, ALERTA_VALOR_TOTAL, consolidar, sincronizar_itaipu,
 )
 from itaipu.sync.fonte import listar_pdfs
 from obras.models import Municipio
@@ -355,6 +355,85 @@ class ConsolidarTest(TestCase):
         consolidar()
         i = Instrumento.objects.get()
         self.assertEqual((i.soma, i.valor_atual, i.valor_legivel), (True, None, False))
+
+
+    # Valor total: a medida que existe nos dois formatos do PDF (antes e depois de nov/2022).
+    def test_valor_total_no_formato_antigo(self):
+        self.pub(2021, 4, "4500000101", "original", {"total": self.v("valor", "1000.00")})
+        self.pub(2021, 9, "4500000101", "aditamento", {"total": self.v("de_para", "1500.00", "1000.00", "1500.00")})
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual((i.valor_total_original, i.valor_total, i.valor_atual, i.base_valor), (D("1000.00"), D("1500.00"), D("1500.00"), "total"))
+
+    def test_valor_total_no_formato_novo_e_a_parte_da_itaipu_a_parte(self):
+        self.pub(2023, 3, "4500000102", "original", {"total": self.v("valor", "1200.00"), "itaipu": self.v("valor", "1000.00"),
+                                                     "contrapartida": self.v("valor", "200.00")})
+        self.pub(2024, 5, "4500000102", "aditamento", {"total": self.v("de_para", "1500.00", "1200.00", "1500.00"),
+                                                       "itaipu": self.v("de_para", "1250.00", "1000.00", "1250.00")})
+        self.pub(2025, 1, "4500000102", "encerramento", {"total": self.v("valor", "1400.00"), "itaipu": self.v("valor", "1150.00")})
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual((i.valor_total_original, i.valor_total), (D("1200.00"), D("1400.00")))
+        self.assertEqual((i.valor_original, i.valor_atual, i.base_valor), (D("1000.00"), D("1150.00"), "itaipu"))
+        self.assertTrue(i.valor_legivel)
+
+    def test_aditamento_novo_de_instrumento_antigo_atualiza_o_total(self):
+        # Sanepar 4500059434: o aditamento de 2022 traz De/Para do total e da parte da Itaipu.
+        self.pub(2020, 12, "4500059434", "original", {"total": self.v("valor", "74404008.15")})
+        self.pub(2022, 12, "4500059434", "aditamento", {"total": self.v("de_para", "184452853.74", "74404008.15", "184452853.74"),
+                                                        "itaipu": self.v("de_para", "71327546.88", "32562280.49", "71327546.88")})
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual((i.valor_total_original, i.valor_total), (D("74404008.15"), D("184452853.74")))
+
+    def test_aditamento_so_com_a_parte_da_itaipu_deixa_o_total_sem_numero(self):
+        self.pub(2020, 6, "4500000103", "original", {"total": self.v("valor", "1000.00")})
+        self.pub(2023, 2, "4500000103", "aditamento", {"total": self.v("vazio"), "itaipu": self.v("de_para", "900.00", "800.00", "900.00")})
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual((i.soma, i.valor_total, i.valor_legivel), (True, None, False))
+        self.assertIn(ALERTA_TOTAL_SO_ITAIPU, i.alertas)
+
+    def test_de_para_do_total_depois_devolve_o_numero(self):
+        self.pub(2020, 6, "4500000104", "original", {"total": self.v("valor", "1000.00")})
+        self.pub(2023, 2, "4500000104", "aditamento", {"total": self.v("vazio"), "itaipu": self.v("de_para", "900.00", "800.00", "900.00")})
+        self.pub(2024, 2, "4500000104", "aditamento", {"total": self.v("de_para", "1300.00", "1100.00", "1300.00"),
+                                                       "itaipu": self.v("de_para", "950.00", "900.00", "950.00")})
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual((i.valor_total, i.valor_legivel), (D("1300.00"), True))
+        self.assertNotIn(ALERTA_TOTAL_SO_ITAIPU, i.alertas)
+
+    def test_total_sem_alteracao_fica_quando_so_a_parte_da_itaipu_muda(self):
+        self.pub(2023, 3, "4500000105", "original", {"total": self.v("valor", "1200.00"), "itaipu": self.v("valor", "1000.00"),
+                                                     "contrapartida": self.v("valor", "200.00")})
+        self.pub(2024, 5, "4500000105", "aditamento", {"total": self.v("sem_valor"), "itaipu": self.v("de_para", "1100.00", "1000.00", "1100.00"),
+                                                       "contrapartida": self.v("de_para", "100.00", "200.00", "100.00")})
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual((i.valor_total, i.valor_atual), (D("1200.00"), D("1100.00")))
+
+    def test_total_ilegivel_no_original_fica_sem_numero_mesmo_com_a_parte_da_itaipu(self):
+        self.pub(2026, 10, "4500085963", "original", {"total": self.v("ambiguo"), "itaipu": self.v("valor", "27000.00")})
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual((i.soma, i.valor_total, i.valor_atual, i.valor_legivel), (True, None, D("27000.00"), False))
+        self.assertIn(ALERTA_ILEGIVEL, i.alertas)
+
+    def test_total_em_branco_com_parte_da_itaipu_soma_sem_numero(self):
+        # 4500075195 (05/2024): o PDF traz "-" no total e na contrapartida, e R$ 5.050.000,00 na parte da Itaipu.
+        self.pub(2024, 5, "4500075195", "original", {"total": self.v("sem_valor"), "itaipu": self.v("valor", "5050000.00"),
+                                                     "contrapartida": self.v("sem_valor")})
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual((i.soma, i.valor_total, i.valor_atual, i.valor_legivel), (True, None, D("5050000.00"), False))
+        self.assertIn(ALERTA_TOTAL_NAO_INFORMADO, i.alertas)
+
+    def test_patrocinio_tem_valor_total_igual_ao_valor(self):
+        self.pub(2024, 6, "4800000101", "original", {"valor": self.v("valor", "50000.00")}, conjunto="patrocinio", tipo="Termo de Patrocínio")
+        consolidar()
+        i = Instrumento.objects.get()
+        self.assertEqual((i.valor_total_original, i.valor_total, i.valor_atual), (D("50000.00"), D("50000.00"), D("50000.00")))
 
 
 class BaixarTest(TestCase):

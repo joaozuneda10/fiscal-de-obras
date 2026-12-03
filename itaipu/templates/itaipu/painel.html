@@ -12,12 +12,12 @@
 {% include "itaipu/_filtros.html" %}
 {% if not totais.n_convenios and not totais.n_patrocinios %}{% include "itaipu/_vazio.html" %}{% else %}
 <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicadores">
-  <c-kpi rotulo="Convênios" icone="landmark" valor="{{ totais.convenios|reais_curto }}" meta="{{ totais.n_convenios|intcomma }} convênio{{ totais.n_convenios|pluralize }}{% if f.ano %} em {{ f.ano|unlocalize }}{% endif %}" />
+  <c-kpi rotulo="Convênios · valor total" icone="landmark" valor="{{ totais.convenios|reais_curto }}" meta="{{ totais.n_convenios|intcomma }} convênio{{ totais.n_convenios|pluralize }}{% if f.ano %} em {{ f.ano|unlocalize }}{% endif %}, com a contrapartida" />
   <c-kpi rotulo="Patrocínios" icone="presentation" valor="{{ totais.patrocinios|reais_curto }}" meta="{{ totais.n_patrocinios|intcomma }} patrocínio{{ totais.n_patrocinios|pluralize }}" />
   {% for d in por_destino %}{% if d.destino == "fora_pr" %}
   <c-kpi rotulo="Convênios fora do Paraná" icone="map-pin" valor="{{ d.valor|reais_curto }}" meta="{{ d.n|intcomma }} convênio{{ d.n|pluralize }} · {{ d.pct|floatformat:1 }}% do valor" href="{% url 'itaipu:lista' %}?destino=fora_pr&conjunto=convenio&ordem=valor{% if f.ano %}&ano={{ f.ano|unlocalize }}{% endif %}" />
   {% endif %}{% endfor %}
-  <c-kpi rotulo="Sem valor legível" icone="triangle-alert" valor="{{ totais.sem_valor|intcomma }}" meta="fora da soma: valor ilegível no PDF" nivel="{% if totais.sem_valor %}alerta{% endif %}" />
+  <c-kpi rotulo="Sem valor total" icone="triangle-alert" valor="{{ totais.sem_valor|intcomma }}" meta="fora da soma: valor ilegível ou não informado no PDF" nivel="{% if totais.sem_valor %}alerta{% endif %}" />
 </section>
 
 <div class="grid items-start gap-6 xl:grid-cols-2">
@@ -38,18 +38,22 @@
   <c-cartao titulo="Por ano do relatório">
     {% if por_ano %}
     <table class="w-full text-sm">
-      <thead><tr class="text-left text-xs text-ink-500"><th class="pb-2 font-medium">Ano</th><th class="pb-2 font-medium">Convênios</th><th class="pb-2 font-medium">Patrocínios</th></tr></thead>
+      <thead><tr class="text-left text-xs text-ink-500"><th class="pb-2 font-medium">Ano</th><th class="pb-2 font-medium">Convênios: <span class="inline-block size-2 rounded-full bg-ink-700 align-middle"></span> Valor total · <span class="inline-block size-2 rounded-full bg-ink-300 align-middle"></span> Parte da Itaipu</th><th class="pb-2 font-medium">Patrocínios</th></tr></thead>
       <tbody>
         {% for r in por_ano %}
         <tr class="align-middle{% if f.ano == r.ano %} font-semibold{% endif %}">
           <th scope="row" class="py-1 pr-3 text-left font-medium tabular-nums"><a href="{% querystring ano=r.ano|unlocalize %}" class="hover:underline">{{ r.ano|unlocalize }}</a></th>
-          <td class="w-1/2 py-1 pr-4"><span class="flex items-center gap-2"><span class="h-2.5 rounded-full bg-ink-700" style="width: {{ r.pct_convenios|unlocalize }}%; min-width: 2px"></span><span class="shrink-0 tabular-nums text-ink-700">{{ r.convenios|reais_curto }}</span></span></td>
+          <td class="w-1/2 py-1 pr-4">
+            <span class="flex items-center gap-2" title="Valor total: {{ r.convenios|reais }}"><span class="h-2.5 rounded-full bg-ink-700" style="width: {{ r.pct_convenios|unlocalize }}%; min-width: 2px"></span><span class="shrink-0 tabular-nums text-ink-700">{{ r.convenios|reais_curto }}</span></span>
+            {% if r.convenios_itaipu is not None %}<span class="mt-0.5 flex items-center gap-2 text-xs" title="Parte da Itaipu: {{ r.convenios_itaipu|reais }}"><span class="h-1.5 rounded-full bg-ink-300" style="width: {{ r.pct_convenios_itaipu|unlocalize }}%; min-width: 2px"></span><span class="shrink-0 tabular-nums text-ink-500"><span class="sr-only">Parte da Itaipu: </span>{{ r.convenios_itaipu|reais_curto }}</span></span>{% endif %}
+            {% if r.sem_total %}<span class="block text-xs text-orange-700">{{ r.sem_total }} sem valor total, fora da soma</span>{% endif %}
+          </td>
           <td class="w-1/2 py-1"><span class="flex items-center gap-2"><span class="h-2.5 rounded-full bg-ink-400" style="width: {{ r.pct_patrocinios|unlocalize }}%; min-width: 2px"></span><span class="shrink-0 tabular-nums text-ink-700">{{ r.patrocinios|reais_curto }}</span></span></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
-    <p class="mt-3 text-xs text-ink-500">Cada coluna tem a própria escala. Até out/2022 os relatórios só trazem o valor total do convênio (com a contrapartida); depois, a parte da Itaipu. Aditamento atualiza o valor e não conta como dinheiro novo.</p>
+    <p class="mt-3 text-xs text-ink-500">Convênios comparados pelo valor total (com a contrapartida), que os relatórios trazem em todos os anos. A parte da Itaipu só aparece a partir de nov/2022, quando os relatórios passam a separá-la; ela é parte do total, nunca se soma a ele. Convênios e patrocínios têm escalas próprias. Aditamento atualiza o valor e não conta como dinheiro novo.</p>
     {% endif %}
   </c-cartao>
 </div>

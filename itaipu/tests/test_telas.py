@@ -4,6 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apontamentos.models import Apontamento, Coleta as ColetaApontamentos, Fonte, Tipo
+from itaipu import consultas
 from itaipu.models import Arquivo, Coleta, Instrumento, Publicacao
 from obras.models import Municipio
 
@@ -36,6 +37,8 @@ class TelasTest(TestCase):
                                           valores={"itaipu": {"status": "valor", "valor": "1", "de": None, "para": None, "bruto": "R$ 1,00"}})
             padrao = {"soma": True, "ano": 2024, "mes": 5, "base_valor": "itaipu", "beneficiario": f"Entidade {numero}",
                       "beneficiario_normalizado": f"entidade {numero}", "objeto": "Objeto"}
+            campos.setdefault("valor_total", campos.get("valor_atual"))
+            campos.setdefault("valor_total_original", campos.get("valor_original"))
             return Instrumento.objects.create(conjunto=conjunto, numero=numero, primeira_publicacao=p, **{**padrao, **campos})
 
         inst("1", valor_atual=D("1000000"), valor_original=D("900000"), destino="municipio_pr", municipio=cls.foz,
@@ -103,7 +106,7 @@ class TelasTest(TestCase):
 
     def test_valor_sem_original_nao_e_ilegivel(self):
         self.assertContains(self.client.get(reverse("itaipu:detalhe", args=["convenio", "3"])), "Ilegível", count=0)
-        Instrumento.objects.filter(numero="3").update(valor_atual=None, valor_legivel=True)
+        Instrumento.objects.filter(numero="3").update(valor_atual=None, valor_total=None, valor_legivel=True)
         r = self.client.get(reverse("itaipu:detalhe", args=["convenio", "3"]))
         self.assertNotContains(r, "Ilegível")
         self.assertContains(r, "Não informado")
@@ -112,3 +115,66 @@ class TelasTest(TestCase):
         r = self.client.get(reverse("itaipu:lista"), {"municipio": "²", "ano": "abc", "destino": "x"})
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.context["f"], {})
+
+
+class ValorTotalTest(TestCase):
+    """Somas, séries e rankings usam o valor total; a parte da Itaipu é série à parte, só do formato novo."""
+
+    @classmethod
+    def setUpTestData(cls):
+        coleta = Coleta.objects.create(status=Coleta.Status.OK)
+        n = iter(range(1, 100))
+
+        def inst(numero, ano, mes, valor_total, valor_atual, base_valor, conjunto="convenio", **campos):
+            a = Arquivo.objects.create(conjunto=conjunto, url=f"https://www.itaipu.gov.br/{numero}.pdf", ano=ano, mes=mes,
+                                       sha256=numero.ljust(64, "0"), caminho="x.pdf", coleta=coleta)
+            p = Publicacao.objects.create(arquivo=a, pagina=1, linha=next(n), tipo="Convênio", categoria="original", numero=numero, valores={})
+            return Instrumento.objects.create(
+                conjunto=conjunto, numero=numero, primeira_publicacao=p, soma=True, ano=ano, mes=mes, beneficiario=f"Entidade {numero}",
+                beneficiario_normalizado=f"entidade {numero}", destino="sem_local", valor_total=valor_total, valor_atual=valor_atual,
+                base_valor=base_valor, valor_legivel=valor_total is not None, **campos)
+
+        inst("antigo", 2021, 5, D("1000"), D("1000"), "total")
+        inst("trocado", 2021, 8, D("3000"), D("900"), "itaipu")  # formato antigo; aditamento novo trouxe a parte da Itaipu
+        inst("novo", 2023, 4, D("2000"), D("1500"), "itaipu")
+        inst("sem_total", 2023, 6, None, D("700"), "itaipu")
+        inst("patro", 2023, 7, D("50"), D("50"), "valor", conjunto="patrocinio")
+
+    def test_totais_somam_o_valor_total(self):
+        t = consultas.totais(consultas.recorte({}))
+        self.assertEqual((t["convenios"], t["patrocinios"], t["sem_valor"]), (D("6000"), D("50"), 1))
+        self.assertEqual(t["convenios_itaipu"], D("2200"))  # só formato novo (nov/2022 em diante): 1500 + 700
+
+    def test_por_ano_tem_total_e_parte_da_itaipu_separados(self):
+        linhas = {r["ano"]: r for r in consultas.por_ano(consultas.recorte({}))}
+        self.assertEqual((linhas[2021]["convenios"], linhas[2021]["convenios_itaipu"]), (D("4000"), None))
+        self.assertEqual((linhas[2023]["convenios"], linhas[2023]["convenios_itaipu"], linhas[2023]["sem_total"]), (D("2000"), D("2200"), 1))
+        self.assertEqual(linhas[2023]["patrocinios"], D("50"))
+
+    def test_rankings_e_destino_usam_o_valor_total(self):
+        qs = consultas.recorte({})
+        self.assertEqual([i.numero for i in consultas.maiores(qs)], ["trocado", "novo", "antigo"])
+        self.assertEqual(consultas.maiores_beneficiarios(qs)[0]["valor"], D("3000"))
+        sem_local = next(d for d in consultas.por_destino(qs) if d["destino"] == "sem_local")
+        self.assertEqual(sem_local["valor"], D("6000"))
+
+    def test_lista_por_valor_ordena_pelo_total(self):
+        r = self.client.get(reverse("itaipu:lista"), {"conjunto": "convenio", "ordem": "valor"})
+        self.assertEqual([i.numero for i in r.context["page_obj"]][:3], ["trocado", "novo", "antigo"])
+
+    def test_painel_rotula_as_duas_medidas(self):
+        r = self.client.get(reverse("itaipu:painel"))
+        self.assertContains(r, "Valor total")
+        self.assertContains(r, "Parte da Itaipu")
+
+    def test_detalhe_e_lista_mostram_total_e_parte_da_itaipu(self):
+        r = self.client.get(reverse("itaipu:detalhe", args=["convenio", "novo"]))
+        self.assertContains(r, "R$ 2.000,00")
+        self.assertContains(r, "Parte da Itaipu")
+        self.assertContains(r, "R$ 1.500,00")
+        r = self.client.get(reverse("itaipu:detalhe", args=["convenio", "sem_total"]))
+        self.assertContains(r, "Sem número")
+        self.assertContains(r, "R$ 700,00")
+        r = self.client.get(reverse("itaipu:lista"), {"q": "novo"})
+        self.assertContains(r, "R$ 2.000,00")
+        self.assertContains(r, "parte da Itaipu R$ 1.500,00")
