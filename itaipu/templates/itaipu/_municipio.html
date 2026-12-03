@@ -1,0 +1,18 @@
+{% load humanize obras_formato l10n %}
+<div class="space-y-1">
+  <div class="flex items-start justify-between gap-2">
+    <h2 class="text-lg font-semibold text-ink-900">{{ municipio.nome }}</h2>
+    <a href="{% url 'itaipu:lista' %}{% querystring municipio=municipio.pk page=None %}" class="shrink-0 text-sm font-medium text-ink-700 underline underline-offset-2">Ver em lista</a>
+  </div>
+  <p class="text-sm text-ink-600"><strong class="text-ink-900">{{ totais.convenios|reais_curto }}</strong> em {{ totais.n_convenios }} convênio{{ totais.n_convenios|pluralize }} e {{ totais.patrocinios|reais_curto }} em {{ totais.n_patrocinios }} patrocínio{{ totais.n_patrocinios|pluralize }}{% if f.ano or f.conjunto or f.q %} com os filtros escolhidos{% endif %}.</p>
+</div>
+{% if obras_itaipu %}
+<section class="mt-3 rounded-box border border-amber-200 bg-amber-50 p-3">
+  <h3 class="text-sm font-semibold text-ink-900">{{ obras_itaipu|length }} obra{{ obras_itaipu|pluralize }} paralisada{{ obras_itaipu|pluralize }} no TCE-PR que cita{{ obras_itaipu|pluralize:"m" }} a Itaipu</h3>
+  <ul class="mt-1 space-y-1 text-sm text-ink-700">{% for a in obras_itaipu|slice:":5" %}<li>{{ a.titulo|truncatechars:110 }}{% if a.valor %} · {{ a.valor|reais_curto }}{% endif %}</li>{% endfor %}</ul>
+  <a href="{% url 'apontamentos:mapa' %}?municipio={{ municipio.pk|unlocalize }}&amp;itaipu=1" class="mt-1 inline-block text-sm font-medium text-ink-900 underline underline-offset-2">Ver no mapa de apontamentos</a>
+</section>
+{% endif %}
+{% if itens %}<div class="divide-y divide-ink-200">{% for i in itens|slice:":30" %}{% include "itaipu/_instrumento.html" %}{% endfor %}</div>
+{% if itens|length > 30 %}<p class="pt-2 text-sm"><a href="{% url 'itaipu:lista' %}{% querystring municipio=municipio.pk page=None ordem='valor' %}" class="font-medium text-ink-900 underline underline-offset-2">Ver os {{ itens|length }} na lista</a></p>{% endif %}
+{% else %}<p class="py-4 text-sm text-ink-600">Nenhum convênio ou patrocínio aqui com estes filtros.</p>{% endif %}

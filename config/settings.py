@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "django_cotton_ui",
     "obras",
     "apontamentos",
+    "itaipu",
 ]
 
 MIDDLEWARE = [
@@ -96,3 +97,6 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "loggers": {"obras": {"handlers": ["console"], "level": "INFO"}},
 }
+
+# Cópia local dos PDFs da Itaipu (prova do que foi lido; fora do git).
+ITAIPU_PDF_DIR = Path(os.environ.get("ITAIPU_PDF_DIR", BASE_DIR / "dados" / "itaipu"))

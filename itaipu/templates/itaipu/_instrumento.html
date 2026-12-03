@@ -1,0 +1,26 @@
+{% load obras_formato l10n %}
+{# Um convênio ou patrocínio: o que o PDF diz, o valor que soma e de onde saiu o local. #}
+<article class="space-y-1.5 py-3">
+  <p class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+    <span class="rounded-full bg-ink-900 px-2 py-0.5 text-white">{{ i.get_conjunto_display }}</span>
+    <span class="text-ink-700">{{ i.tipo|default:"" }} {{ i.numero }}</span>
+    {% if i.ano %}<span class="font-medium text-ink-500">· relatório de {{ i.mes|stringformat:"02d" }}/{{ i.ano|unlocalize }}</span>{% endif %}
+    <span class="rounded-full border border-ink-300 px-2 py-0.5 font-medium text-ink-700">{{ i.get_destino_display }}{% if i.municipio %}: {{ i.municipio.nome }}{% endif %}</span>
+  </p>
+  <h3 class="text-sm font-medium text-ink-900"><a href="{% url 'itaipu:detalhe' i.conjunto i.numero %}" class="hover:underline">{{ i.beneficiario|default:"(beneficiário não informado)"|truncatechars:140 }}</a></h3>
+  <p class="text-sm text-ink-700 wrap-anywhere">{{ i.objeto|truncatechars:220 }}</p>
+  <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs text-ink-600">
+    {% if i.soma %}
+      <dt>{% if i.conjunto == "patrocinio" %}Valor{% else %}Valor total{% endif %}</dt>
+      <dd class="tabular-nums">{% if i.valor_total is not None %}<strong class="text-ink-900">{{ i.valor_total|reais }}</strong>{% if i.valor_total_original is not None and i.valor_total_original != i.valor_total %} <span class="text-ink-500">(original {{ i.valor_total_original|reais }})</span>{% endif %}{% else %}<span class="text-orange-700">sem número, fora da soma</span>{% endif %}{% if i.conjunto == "convenio" and i.base_valor == "itaipu" and i.valor_atual is not None %} <span class="text-ink-500">· parte da Itaipu {{ i.valor_atual|reais }}</span>{% endif %}</dd>
+    {% else %}
+      <dt>Valor</dt><dd>não soma nos totais{% if i.valor_total is not None %} ({{ i.valor_total|reais }}){% endif %}</dd>
+    {% endif %}
+    {% if i.evidencia.trecho %}<dt>Local</dt><dd><span class="font-medium text-ink-700">{{ i.evidencia.regra }}</span>{% if i.evidencia.onde %} ({{ i.evidencia.onde }}){% endif %}: “{{ i.evidencia.trecho|truncatechars:160 }}”</dd>{% endif %}
+    {% if i.alertas %}<dt>Atenção</dt><dd class="text-orange-700">{{ i.alertas|join:"; " }}</dd>{% endif %}
+  </dl>
+  <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    <a href="{{ i.primeira_publicacao.url_pdf }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-medium text-ink-900 underline underline-offset-2">PDF da Itaipu<c-icone nome="external-link" class="size-3.5" /><span class="sr-only"> (abre em nova aba)</span></a>
+    {% if i.n_publicacoes > 1 %}<a href="{% url 'itaipu:detalhe' i.conjunto i.numero %}" class="text-ink-700 underline underline-offset-2">{{ i.n_publicacoes }} publicações</a>{% endif %}
+  </p>
+</article>

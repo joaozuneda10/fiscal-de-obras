@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static humanize obras_formato l10n %}
+{% block title %}Mapa da Itaipu{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'obras/vendor/maplibre/maplibre-gl.css' %}">
+<script type="module" src="{% static 'obras/js/itaipu.js' %}"></script>
+{% endblock %}
+{% block eyebrow %}<p class="text-xs font-semibold tracking-wider text-ink-500 uppercase">Itaipu Binacional · Paraná</p>{% endblock %}
+{% block page_title %}Onde a Itaipu aplicou o dinheiro dos convênios no Paraná{% endblock %}
+{% block subtitle %}<p class="max-w-3xl text-ink-600">Círculo na sede de cada município, do tamanho do valor. Clique para ver os convênios, os patrocínios e as obras paralisadas do TCE-PR ali que citam a Itaipu.</p>{% endblock %}
+{% block actions %}
+<c-ui.button href="{% url 'itaipu:painel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="inline-flex! items-center gap-2"><c-icone nome="landmark" class="size-4" />Painel</c-ui.button>
+<c-ui.button href="{% url 'itaipu:lista' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="inline-flex! items-center gap-2"><c-icone nome="list" class="size-4" />Ver em lista</c-ui.button>
+{% endblock %}
+{% block content %}
+{% include "itaipu/_filtros.html" %}
+<p class="text-sm text-ink-600">
+  {% for d in por_destino %}{% if d.destino == "municipio_pr" %}<strong class="text-ink-900 tabular-nums">{{ d.valor|reais_curto }}</strong> em {{ d.n|intcomma }} convênio{{ d.n|pluralize }} com município do PR no mapa.{% endif %}{% endfor %}
+  {% for d in por_destino %}{% if d.destino != "municipio_pr" and d.n %} <a class="underline underline-offset-2" href="{% url 'itaipu:lista' %}?destino={{ d.destino }}&amp;conjunto=convenio&amp;ordem=valor{% if f.ano %}&amp;ano={{ f.ano|unlocalize }}{% endif %}{% if f.q %}&amp;q={{ f.q|urlencode }}{% endif %}">{{ d.rotulo }}: {{ d.valor|reais_curto }}</a>{% if not forloop.last %};{% endif %}{% endif %}{% endfor %}
+</p>
+<div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_28rem]">
+  <div class="space-y-3">
+    <div class="overflow-hidden rounded-box border border-box-border bg-white shadow-[var(--shadow-box)]">
+      <div id="mapa-itaipu" class="fiscal-mapa" data-malha="{% static 'obras/municipios-pr.geojson' %}" role="region" aria-label="Mapa do valor dos convênios da Itaipu por município. A mesma informação está na lista."></div>
+    </div>
+    <p class="text-sm text-ink-600">A área do círculo cresce com o valor dos convênios. Município só com patrocínio aparece com círculo pequeno vazado. Convênios do Estado do PR com um único município no objeto contam nesse município.</p>
+    {% include "itaipu/_coleta.html" %}
+  </div>
+  <aside class="xl:sticky xl:top-20">
+    <c-ui.card padding="none">
+      <div id="painel-municipio" class="relative max-h-[min(calc(100dvh-8rem),48rem)] overflow-y-auto p-4" aria-live="polite">
+        <p class="text-sm text-ink-600">Clique num círculo do mapa para ver o que a Itaipu repassou àquele município.</p>
+      </div>
+    </c-ui.card>
+  </aside>
+</div>
+{{ dados|json_script:"itaipu-dados" }}
+{% endblock %}
